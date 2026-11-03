@@ -19,8 +19,8 @@ dependencies = [
   "squadi-data-explorer",
   "supervision>=0.27.0",
   "tensorrt>=11.2.1.2",
-  "torch==2.14.0+cu130",
-  "torchvision==0.29.0+cu130",
+  "torch==2.15.0+cu132",
+  "torchvision==0.29.2+cu132",
   "ultralytics>=8.4.6",
 ]
 
@@ -28,20 +28,20 @@ dependencies = [
 soccer-homography = "soccer_homography:main"
 
 [build-system]
-requires = ["uv_build>=0.12.3,<0.13.0"]
+requires = ["uv_build>=0.13.6,<0.14.0"]
 build-backend = "uv_build"
 
 [[tool.uv.index]]
-name = "pytorch-cu130"
-url = "https://download.pytorch.org/whl/cu130"
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
 explicit = true
 
 [tool.uv.sources]
 torch = [
-  { index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+  { index = "pytorch-cu132", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
 ]
 torchvision = [
-  { index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+  { index = "pytorch-cu132", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
 ]
 squadi-data-explorer = { git = "https://github.com/strattond/squadi-data-explorer.git", rev = "a64d1862744df7e791df85b9745d5f170e352a83" }
 
