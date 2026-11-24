@@ -30,7 +30,7 @@ from soccer_homography.inference.crop_inference import (
 )
 from soccer_homography.inference.vlm_model import MoondreamVLM
 from soccer_homography.log import logger
-from soccer_homography.ui.config.crop_worker import (
+from soccer_homography.crop_worker import (
     CropCache,
     CropExtractionWorker,
     CropJobMessage,

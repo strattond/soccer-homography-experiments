@@ -1,5 +1,6 @@
 import abc
 from collections.abc import Callable
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -17,6 +18,7 @@ class BaseVideoEncoder( abc.ABC ):
       source: cv2.VideoCapture,
       frames: list[ Image.Image ],
       progress: Callable[ [ int ], None ] | None = None,
+      output_path: str | Path | None = None,
   ) -> None:
     """Encode PIL frames using metadata from the source capture."""
 
@@ -39,6 +41,7 @@ class Mp4Encoder( BaseVideoEncoder ):
       source: cv2.VideoCapture,
       frames: list[ Image.Image ],
       progress: Callable[ [ int ], None ] | None = None,
+      output_path: str | Path | None = None,
   ) -> None:
     """Write PIL frames to an MP4 file using the source frame rate."""
     if not frames:
@@ -49,7 +52,11 @@ class Mp4Encoder( BaseVideoEncoder ):
 
     # Configure MP4 writer
     fourcc = cv2.VideoWriter.fourcc( *"mp4v" )
-    writer = cv2.VideoWriter( "saved_homography.mp4", fourcc, fps, ( width, height ) )
+    writer = cv2.VideoWriter( str( output_path or "saved_homography.mp4" ), fourcc, fps, ( width, height ) )
+    is_opened = getattr( writer, "isOpened", None )
+    if callable( is_opened ) and not is_opened():
+      writer.release()
+      raise OSError( f"Could not open video encoder for {output_path or 'saved_homography.mp4'}." )
 
     # Write frames
     try:
@@ -69,16 +76,19 @@ class GifEncoder( BaseVideoEncoder ):
       source: cv2.VideoCapture,
       frames: list[ Image.Image ],
       progress: Callable[ [ int ], None ] | None = None,
+      output_path: str | Path | None = None,
   ) -> None:
 
     if not frames:
       raise ValueError( "No frames provided to encoder." )
 
     fps = int( source.get( cv2.CAP_PROP_FPS ) )
+    if fps <= 0:
+      raise ValueError( "The source video must have a positive frame rate for GIF export." )
     duration = 1000 / fps
 
     frames[ 0 ].save(
-        "saved_homography.gif",
+        str( output_path or "saved_homography.gif" ),
         format="GIF",
         save_all=True,
         append_images=frames[ 1: ],

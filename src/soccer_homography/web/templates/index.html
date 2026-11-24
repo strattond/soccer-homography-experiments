@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Soccer Homography</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Soccer Homography</h1>
+        <p>Shared video calibration and tracking workspace</p>
+      </div>
+      <div class="top-actions">
+        <label for="clip-select">Registered clip</label>
+        <select id="clip-select"><option value="">Select a clip</option></select>
+        <button id="load-clip">Load clip</button>
+        <button id="refresh-state" class="secondary">Refresh</button>
+        <button id="logout" class="secondary">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <section class="toolbar panel">
+        <div class="frame-controls">
+          <button id="previous-frame" class="secondary">Previous frame</button>
+          <label for="frame-input">Frame</label>
+          <input id="frame-input" type="number" min="0" value="0">
+          <input id="frame-slider" type="range" min="0" max="0" value="0">
+          <button id="next-frame" class="secondary">Next frame</button>
+        </div>
+        <div class="range-controls">
+          <label for="range-start">From</label><input id="range-start" type="number" min="0" value="0">
+          <label for="range-end">To</label><input id="range-end" type="number" min="0" value="0">
+          <button id="detect-range">Detect range</button>
+          <button id="detect-frame" class="secondary">Detect this frame</button>
+          <button id="track-range">Track range</button>
+          <button id="collect-crops" class="secondary">Collect crops</button>
+          <button id="run-heatmap" class="secondary">Build heatmaps</button>
+          <button id="delete-tracks" class="danger">Delete tracks</button>
+          <button id="play-homography" class="secondary">Play homography</button>
+          <button id="export-mp4" class="secondary">Export MP4</button>
+          <button id="export-gif" class="secondary">Export GIF</button>
+        </div>
+        <div class="job-line">
+          <span id="job-status">No background job</span>
+          <progress id="job-progress" max="1" value="0"></progress>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="visual-column">
+          <section class="panel">
+            <div class="section-title">
+              <h2>Video frame</h2>
+              <span id="video-label">Load a clip to begin</span>
+            </div>
+            <div class="video-with-minimap">
+              <canvas id="video-canvas" width="1280" height="720" aria-label="Video frame calibration canvas"></canvas>
+              <div class="segment-minimap-wrap">
+                <canvas id="segment-minimap" width="800" height="48" aria-label="Track segment timeline; click to seek"></canvas>
+                <span id="segment-minimap-label">Select a track to view its segments</span>
+              </div>
+            </div>
+            <p class="hint">Click to select an image point. Then click its matching pitch location. Drag a marker to adjust it; right-click a marker to remove the pair.</p>
+          </section>
+          <section class="panel">
+            <div class="section-title">
+              <h2>Pitch map</h2>
+              <div class="button-row">
+                <button id="compute-homography" class="secondary">Recompute</button>
+                <button id="save-homography">Save calibration</button>
+                <button id="export-homography" class="secondary">Export JSON</button>
+                <label class="file-button secondary">Import JSON<input id="import-homography" type="file" accept="application/json"></label>
+              </div>
+            </div>
+            <canvas id="pitch-canvas" width="440" height="292" aria-label="Soccer pitch calibration canvas"></canvas>
+            <div class="mapping-status">
+              <span id="homography-status">No homography loaded</span>
+              <label><input id="fit-all" type="checkbox"> Fit all calibration points</label>
+            </div>
+            <div id="calibration-list" class="calibration-list"></div>
+          </section>
+          <section class="panel">
+            <div class="section-title"><h2>Bird's-eye tracking preview</h2><select id="heatmap-role"></select></div>
+            <div class="preview-wrap">
+              <canvas id="radar-canvas" width="440" height="292"></canvas>
+              <img id="heatmap-image" alt="Selected role heatmap">
+            </div>
+            <p class="hint">Markers use participant role colors; the selected role heatmap is overlaid when available.</p>
+          </section>
+        </div>
+
+        <div class="data-column">
+          <section class="panel">
+            <div class="section-title"><h2>Tracks</h2><span id="track-count">0</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Track</th><th>Frames</th><th>Person at frame</th></tr></thead>
+                <tbody id="track-rows"></tbody>
+              </table>
+            </div>
+            <div class="form-row">
+              <label for="track-select">Selected track</label>
+              <select id="track-select"><option value="">None</option></select>
+            </div>
+            <div class="form-row">
+              <label for="person-select">Participant</label>
+              <select id="person-select"><option value="">Unknown</option></select>
+              <button id="assign-person">Assign segment</button>
+            </div>
+            <div class="button-row">
+              <button id="previous-segment" class="secondary">Previous segment</button>
+              <button id="next-segment" class="secondary">Next segment</button>
+              <button id="split-segment" class="secondary">Split after current frame</button>
+              <button id="identify-clip" class="secondary">Suggest role (CLIP)</button>
+              <button id="identify-vlm" class="secondary">Suggest role (VLM)</button>
+            </div>
+            <div id="identification-results"></div>
+            <div id="crop-gallery" class="crop-gallery"></div>
+          </section>
+
+          <details class="panel" open>
+            <summary><h2>Options and image analysis</h2></summary>
+            <div class="options-grid">
+              <label><input id="show-hough" type="checkbox"> Show edge detection</label>
+              <label><input id="show-projected" type="checkbox" checked> Project pitch overlay</label>
+              <label><input id="pre-blur" type="checkbox" checked> Blur before detection</label>
+              <label><input id="remove-sky" type="checkbox" checked> Remove sky</label>
+              <label><input id="edge-enhance" type="checkbox" checked> Edge enhancement</label>
+              <label><input id="close-edges" type="checkbox" checked> Close edges</label>
+              <label>Edge type <select id="edge-type"><option>Canny</option><option>Scharr</option></select></label>
+              <label>Line type <select id="line-type"><option>LineSegmentDetector</option><option>Hough</option></select></label>
+              <label>Detector profile
+                <select id="detector-profile">
+                  <option value="quality">Quality - YOLO26x TensorRT 1280</option>
+                  <option value="balanced">Balanced - YOLO26m PyTorch 640</option>
+                  <option value="fast">Fast - YOLO26m PyTorch 320</option>
+                </select>
+              </label>
+              <label>Position smoother <select id="smoother"><option>Kalman</option><option>Exponential</option></select></label>
+              <label>Crop samples per segment <input id="crop-count" type="number" min="1" max="50" value="6"></label>
+              <label>Identification model <select id="identification-model"><option>CLIP</option><option>VLM</option></select></label>
+            </div>
+            <label for="identification-prompt">VLM prompt</label>
+            <textarea id="identification-prompt" rows="4"></textarea>
+            <div class="button-row"><button id="save-options" class="secondary">Save options</button><button id="save-prompt" class="secondary">Save prompt</button></div>
+          </details>
+
+          <details class="panel">
+            <summary><h2>Participants</h2></summary>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Person</th><th>Role</th><th>Update role</th></tr></thead>
+                <tbody id="participant-rows"></tbody>
+              </table>
+            </div>
+            <button id="add-generic" class="secondary">Add generic participants</button>
+          </details>
+
+          <details class="panel">
+            <summary><h2>Track plots</h2></summary>
+            <canvas id="plot-canvas" width="640" height="220"></canvas>
+          </details>
+
+          <details class="panel">
+            <summary><h2>Data maintenance</h2></summary>
+            <div class="maintenance-grid">
+              <form id="video-form">
+                <h3>Register video on server</h3>
+                <label>Video path<input name="file" required placeholder="D:\videos\match.mp4"></label>
+                <button type="submit">Add video</button>
+              </form>
+              <form id="match-form">
+                <h3>Add match</h3>
+                <label>Date<input name="date" placeholder="YYYY-MM-DD HH:MM"></label>
+                <label>Home<input name="home" required></label>
+                <label>Away<input name="away" required></label>
+                <label>Division<input name="division" required></label>
+                <button type="submit">Save match</button>
+              </form>
+              <form id="camera-form">
+                <h3>Add camera</h3>
+                <label>Camera name<input name="name" required></label>
+                <button type="submit">Save camera</button>
+              </form>
+              <form id="clip-form">
+                <h3>Register clip</h3>
+                <label>Video<select name="video_id" id="maintenance-video-select"></select></label>
+                <label>Match<select name="match_id" id="maintenance-match-select"></select></label>
+                <label>Camera<select name="camera_id" id="maintenance-camera-select"></select></label>
+                <button type="submit">Add clip</button>
+              </form>
+              <form id="squadi-form">
+                <h3>Import Squadi match details</h3>
+                <label>matchDetails.json<input name="matchDetails" type="file" accept="application/json" required></label>
+                <label>results.json (optional)<input name="results" type="file" accept="application/json"></label>
+                <label>Division index<input name="division_index" type="number" min="0" value="0"></label>
+                <button type="submit">Import division</button>
+              </form>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

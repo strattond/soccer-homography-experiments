@@ -14,6 +14,10 @@ class Point2D:
   x: float = 0.0
   y: float = 0.0
 
+  def __post_init__( self ) -> None:
+    self.x = float( self.x )
+    self.y = float( self.y )
+
   def __add__( self, other ):
     if not isinstance( other, Point2D ):
       return NotImplemented

@@ -11,6 +11,7 @@ dependencies = [
   "boxmot>=25.0.0",
   "duckdb>=1.5.5",
   "filterpy>=1.4.5",
+  "flask>=3.1.0,<4.0",
   "numpy>=2.4,<2.7",
   "nvidia-modelopt[all]>=0.45",
   "opencv-python>=4.13.0.90",
@@ -26,6 +27,7 @@ dependencies = [
 
 [project.scripts]
 soccer-homography = "soccer_homography:main"
+soccer-homography-web = "soccer_homography.web:main"
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]

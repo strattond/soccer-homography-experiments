@@ -38,9 +38,31 @@ uv sync
 
 ## Running it
 
+### Tkinter desktop app
+
 ```pwsh
-uv run python .\gui.py
+uv run soccer-homography
 ```
+
+### Flask web app
+
+The web app uses the same workspace, database, calibration, tracking, and export functionality. Set a login password and a separate random Flask session key before starting it:
+
+```pwsh
+$env:SOCCER_HOMOGRAPHY_WEB_PASSWORD = "choose-a-password"
+$env:SOCCER_HOMOGRAPHY_WEB_SECRET_KEY = (uv run python -c "import secrets; print(secrets.token_hex(32))")
+uv run soccer-homography-web
+```
+
+By default, the server listens on `127.0.0.1:5000` for local use. To share the workspace over your LAN, provide a TLS certificate and private key; HTTP LAN access is rejected:
+
+```pwsh
+uv run soccer-homography-web --host 0.0.0.0 --port 5000 --cert .\server.crt --key .\server.key
+```
+
+`SOCCER_HOMOGRAPHY_WEB_CERT` and `SOCCER_HOMOGRAPHY_WEB_KEY` can be used instead of `--cert` and `--key`. Set `SOCCER_HOMOGRAPHY_DB` to choose a database file; the default is `soccer_homography.db`. All signed-in browser sessions share one workspace and its changes, and only one long-running operation can modify it at a time.
+
+The web app does not enable Flask debug mode. Use a strong password and keep the session secret private, especially when making the app available on a network.
 
 ## Importing Squadi match details
 
