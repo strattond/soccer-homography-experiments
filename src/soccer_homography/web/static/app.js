@@ -1,6 +1,23 @@
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 const roles = ["home_player", "home_goalkeeper", "away_player", "away_goalkeeper", "referee", "unknown"];
-const state = { app: null, clips: [], maintenance: null, selectedTrack: null, pendingImage: null, drag: null, jobId: null, drawnJob: null };
+const state = {
+  app: null,
+  clips: [],
+  maintenance: null,
+  selectedTrack: null,
+  pendingImage: null,
+  drag: null,
+  videoViewport: { scale: 1, panX: 0, panY: 0 },
+  videoPanDrag: null,
+  panMode: false,
+  spacePressed: false,
+  houghRequestId: 0,
+  jobId: null,
+  playbackController: null,
+  displayedFrame: null,
+  drawnJob: null,
+  latestLogId: 0,
+};
 const videoCanvas = document.getElementById("video-canvas");
 const videoContext = videoCanvas.getContext("2d");
 const pitchCanvas = document.getElementById("pitch-canvas");
@@ -48,6 +65,10 @@ async function loadClip() {
   if (!clipId) throw new Error("Choose a registered clip first.");
   state.app = await requestJson("/api/clips/load", { method: "POST", body: jsonBody({ clip_id: Number(clipId) }) });
   state.selectedTrack = null;
+  state.pendingImage = null;
+  state.videoImage = null;
+  state.displayedFrame = null;
+  resetVideoView();
   syncControls();
   await setFrame(0);
   await loadMaintenance();
@@ -119,7 +140,7 @@ function syncTrackSelection() {
   }
 }
 
-function renderTracks() {
+function renderTracks({ loadCropImages = true } = {}) {
   const tracks = state.app?.tracks || [];
   document.getElementById("track-count").textContent = `${tracks.length} track(s)`;
   syncTrackSelection();
@@ -137,7 +158,7 @@ function renderTracks() {
     }
     tbody.append(row);
   }
-  renderCropGallery();
+  if (loadCropImages) renderCropGallery();
 }
 
 function renderCropGallery() {
@@ -183,13 +204,22 @@ function renderParticipants() {
           method: "PATCH", body: jsonBody({ role: roleSelect.value }),
         });
         syncControls();
-        await drawCurrentFrame();
+        renderVideoFrame();
       } catch (error) { notice(error.message, "error"); }
     });
     edit.append(roleSelect);
     row.append(person, role, edit);
     tbody.append(row);
   }
+  syncParticipantSelection();
+}
+
+function syncParticipantSelection() {
+  const frame = state.app?.frame;
+  const track = state.app?.tracks?.find((item) => item.id === state.selectedTrack);
+  const segment = track?.segments?.find((item) => item.frame_start <= frame && frame <= item.frame_end);
+  const personId = segment?.person_id;
+  document.getElementById("person-select").value = personId == null ? "" : String(personId);
 }
 
 function navigateSegment(direction) {
@@ -223,34 +253,104 @@ function renderCalibrationList() {
 }
 
 function fitTransform() {
+  const fitted = baseFitTransform();
+  if (!fitted) return null;
+  const viewport = state.videoViewport;
+  return {
+    scale: fitted.scale * viewport.scale,
+    x: fitted.x * viewport.scale + viewport.panX,
+    y: fitted.y * viewport.scale + viewport.panY,
+  };
+}
+
+function baseFitTransform() {
   const video = state.app?.video_info;
   if (!video) return null;
   const scale = Math.min(videoCanvas.width / video.width, videoCanvas.height / video.height);
   return { scale, x: (videoCanvas.width - video.width * scale) / 2, y: (videoCanvas.height - video.height * scale) / 2 };
 }
 
-async function drawCurrentFrame() {
-  videoContext.clearRect(0, 0, videoCanvas.width, videoCanvas.height);
+function constrainVideoPan() {
+  const video = state.app?.video_info;
+  if (!video || state.videoViewport.scale <= 1) {
+    state.videoViewport.panX = 0;
+    state.videoViewport.panY = 0;
+    return;
+  }
+  const fitted = baseFitTransform();
+  const scale = state.videoViewport.scale;
+  const contentWidth = video.width * fitted.scale * scale;
+  const contentHeight = video.height * fitted.scale * scale;
+  const offsetX = fitted.x * scale;
+  const offsetY = fitted.y * scale;
+  state.videoViewport.panX = contentWidth >= videoCanvas.width
+    ? Math.max(videoCanvas.width - offsetX - contentWidth, Math.min(-offsetX, state.videoViewport.panX))
+    : 0;
+  state.videoViewport.panY = contentHeight >= videoCanvas.height
+    ? Math.max(videoCanvas.height - offsetY - contentHeight, Math.min(-offsetY, state.videoViewport.panY))
+    : 0;
+}
+
+function syncVideoViewControls() {
+  document.getElementById("video-zoom-level").textContent = `${Math.round(state.videoViewport.scale * 100)}%`;
+  const disabled = !state.app?.video_info;
+  for (const id of ["video-zoom-in", "video-zoom-out", "video-view-reset"]) {
+    document.getElementById(id).disabled = disabled;
+  }
+  const canPan = !disabled && state.videoViewport.scale > 1;
+  for (const id of ["video-pan-left", "video-pan-up", "video-pan-down", "video-pan-right"]) {
+    document.getElementById(id).disabled = !canPan;
+  }
+  const panMode = document.getElementById("video-pan-mode");
+  panMode.disabled = disabled;
+  panMode.setAttribute("aria-pressed", String(state.panMode));
+  panMode.textContent = state.panMode ? "Pan mode on" : "Drag to pan";
+  videoCanvas.classList.toggle("pan-ready", state.panMode && !disabled);
+  for (const id of ["video-pan-left", "video-pan-up", "video-pan-down", "video-pan-right"]) {
+    document.getElementById(id).title = canPan ? `Pan ${id.replace("video-pan-", "")}` : "Zoom in before panning";
+  }
+}
+
+function zoomVideoAt(position, factor) {
   if (!state.app?.video_info) return;
-  const requestedFrame = state.app.frame;
-  const requestId = (state.frameRequestId || 0) + 1;
-  state.frameRequestId = requestId;
-  const image = new Image();
-  image.src = `/api/frame/${requestedFrame}.jpg?ts=${Date.now()}`;
-  await new Promise((resolve, reject) => {
-    image.onload = resolve;
-    image.onerror = () => reject(new Error("Could not load the current video frame."));
-  });
-  if (requestId !== state.frameRequestId) return;
-  state.app = await requestJson(`/api/state?frame=${requestedFrame}`);
-  if (requestId !== state.frameRequestId) return;
+  const current = fitTransform();
+  const fitted = baseFitTransform();
+  const sourceX = (position.x - current.x) / current.scale;
+  const sourceY = (position.y - current.y) / current.scale;
+  state.videoViewport.scale = Math.max(1, Math.min(8, state.videoViewport.scale * factor));
+  state.videoViewport.panX = position.x - (fitted.x + sourceX * fitted.scale) * state.videoViewport.scale;
+  state.videoViewport.panY = position.y - (fitted.y + sourceY * fitted.scale) * state.videoViewport.scale;
+  constrainVideoPan();
+  renderVideoFrame();
+}
+
+function resetVideoView() {
+  state.videoViewport = { scale: 1, panX: 0, panY: 0 };
+  renderVideoFrame();
+}
+
+function panVideoBy(deltaX, deltaY) {
+  if (!state.app?.video_info) return;
+  state.videoViewport.panX += deltaX;
+  state.videoViewport.panY += deltaY;
+  constrainVideoPan();
+  renderVideoFrame();
+}
+
+function renderVideoFrame() {
+  videoContext.clearRect(0, 0, videoCanvas.width, videoCanvas.height);
+  const video = state.app?.video_info;
+  const image = state.videoImage;
+  if (!video || !image) {
+    syncVideoViewControls();
+    return;
+  }
   const transform = fitTransform();
-  videoContext.drawImage(image, transform.x, transform.y, state.app.video_info.width * transform.scale, state.app.video_info.height * transform.scale);
+  videoContext.drawImage(image, transform.x, transform.y, video.width * transform.scale, video.height * transform.scale);
   if (state.app.options.image.showHough) {
-    const detected = await requestJson(`/api/options/hough/${requestedFrame}`);
     videoContext.strokeStyle = "#00eaff";
     videoContext.lineWidth = 2;
-    for (const [x1, y1, x2, y2] of detected.lines) {
+    for (const [x1, y1, x2, y2] of state.houghLines || []) {
       videoContext.beginPath();
       videoContext.moveTo(transform.x + x1 * transform.scale, transform.y + y1 * transform.scale);
       videoContext.lineTo(transform.x + x2 * transform.scale, transform.y + y2 * transform.scale);
@@ -260,6 +360,92 @@ async function drawCurrentFrame() {
   drawProjectedField();
   drawVideoBoxes();
   drawImageCalibration();
+  syncVideoViewControls();
+}
+
+function mergeFrameSnapshot(frameSnapshot) {
+  const previousTracks = new Map((state.app?.tracks || []).map((track) => [track.id, track]));
+  state.app = {
+    ...state.app,
+    ...frameSnapshot,
+    tracks: frameSnapshot.tracks.map((track) => ({
+      ...previousTracks.get(track.id),
+      ...track,
+    })),
+  };
+}
+
+async function loadFrameImage(frame, signal) {
+  const image = new Image();
+  const url = `/api/frame/${frame}.jpg?ts=${Date.now()}`;
+  if (!signal) {
+    image.src = url;
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error("Could not load the current video frame."));
+    });
+    return image;
+  }
+
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`Could not load the current video frame (${response.status}).`);
+  const objectUrl = URL.createObjectURL(await response.blob());
+  try {
+    image.src = objectUrl;
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error("Could not load the current video frame."));
+    });
+    return image;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+async function drawCurrentFrame({ signal } = {}) {
+  if (!state.app?.video_info) {
+    state.videoImage = null;
+    state.displayedFrame = null;
+    videoContext.clearRect(0, 0, videoCanvas.width, videoCanvas.height);
+    syncVideoViewControls();
+    return;
+  }
+  const requestedFrame = state.app.frame;
+  const requestId = (state.frameRequestId || 0) + 1;
+  state.frameRequestId = requestId;
+  const houghRequestId = ++state.houghRequestId;
+  const image = await loadFrameImage(requestedFrame, signal);
+  if (requestId !== state.frameRequestId) return;
+  const frameSnapshot = await requestJson(`/api/frame-state/${requestedFrame}`, { signal });
+  if (requestId !== state.frameRequestId) return;
+  mergeFrameSnapshot(frameSnapshot);
+  state.videoImage = image;
+  state.displayedFrame = requestedFrame;
+  state.houghLines = [];
+  renderVideoFrame();
+  if (state.app.options.image.showHough) {
+    const detected = await requestJson(`/api/options/hough/${requestedFrame}`, { signal });
+    if (houghRequestId !== state.houghRequestId || requestId !== state.frameRequestId) return;
+    state.houghLines = detected.lines;
+  }
+  if (requestId === state.frameRequestId) renderVideoFrame();
+}
+
+async function refreshHoughOverlay() {
+  const app = state.app;
+  const frame = app?.frame;
+  const requestId = ++state.houghRequestId;
+  if (!app?.video_info || !app.options.image.showHough) {
+    state.houghLines = [];
+    renderVideoFrame();
+    return;
+  }
+  state.houghLines = [];
+  renderVideoFrame();
+  const detected = await requestJson(`/api/options/hough/${frame}`);
+  if (requestId !== state.houghRequestId || state.app?.frame !== frame || !state.app.options.image.showHough) return;
+  state.houghLines = detected.lines;
+  renderVideoFrame();
 }
 
 function drawVideoBoxes() {
@@ -422,23 +608,12 @@ function pitchPointAtCursor(x, y) {
 function renderPitch() {
   pitchContext.clearRect(0, 0, pitchCanvas.width, pitchCanvas.height);
   if (pitchImage.complete && pitchImage.naturalWidth) pitchContext.drawImage(pitchImage, 0, 0, pitchCanvas.width, pitchCanvas.height);
-  drawPitchKeypoints(pitchContext);
+  drawPitchCandidates(pitchContext);
   const worldPoints = state.app?.homography.world_points || [];
   worldPoints.forEach((item, index) => drawPoint(pitchContext, worldToPitch(item.coords), index + 1, "#52e28a"));
-  if (state.pendingImage) {
-    pitchContext.fillStyle = "#ffe34a";
-    pitchContext.beginPath();
-    pitchContext.arc(pitchCanvas.width - 14, 14, 7, 0, Math.PI * 2);
-    pitchContext.fill();
-  }
-  for (const track of state.app?.tracks || []) {
-    if (!track.filtered_position) continue;
-    const point = worldToPitch(track.filtered_position);
-    drawPoint(pitchContext, point, track.id, roleColor(track.role), track.id === state.selectedTrack);
-  }
 }
 
-function drawPitchKeypoints(context) {
+function drawPitchCandidates(context) {
   const pitch = state.app?.pitch;
   if (!pitch) return;
   pitch.vertices.forEach(([x, y], index) => {
@@ -478,7 +653,6 @@ function roleColor(role) {
 function renderRadar() {
   radarContext.clearRect(0, 0, radarCanvas.width, radarCanvas.height);
   if (pitchImage.complete && pitchImage.naturalWidth) radarContext.drawImage(pitchImage, 0, 0, radarCanvas.width, radarCanvas.height);
-  drawPitchKeypoints(radarContext);
   for (const track of state.app?.tracks || []) {
     if (!track.filtered_position) continue;
     const transform = pitchTransform();
@@ -556,16 +730,25 @@ function nearestCalibration(canvas, event, coordinate) {
   return best;
 }
 
-async function setFrame(frame) {
+async function setFrame(frame, { signal } = {}) {
   if (!state.app?.video_info) return;
   const max = state.app.video_info.frames - 1;
   const value = Math.max(0, Math.min(max, Number(frame) || 0));
+  const previousFrame = state.app.frame;
   state.app.frame = value;
   document.getElementById("frame-input").value = String(value);
   document.getElementById("frame-slider").value = String(value);
-  await drawCurrentFrame();
-  renderTracks();
-  renderPitch();
+  try {
+    await drawCurrentFrame({ signal });
+  } catch (error) {
+    const restoredFrame = state.displayedFrame ?? previousFrame;
+    state.app.frame = restoredFrame;
+    document.getElementById("frame-input").value = String(restoredFrame);
+    document.getElementById("frame-slider").value = String(restoredFrame);
+    throw error;
+  }
+  renderTracks({ loadCropImages: false });
+  syncParticipantSelection();
   renderRadar();
   renderSegmentMinimap();
 }
@@ -573,11 +756,12 @@ async function setFrame(frame) {
 async function selectTrack(trackId) {
   state.selectedTrack = Number(trackId);
   document.getElementById("track-select").value = String(trackId);
-  renderTracks();
+  renderTracks({ loadCropImages: false });
+  syncParticipantSelection();
   renderPitch();
   renderRadar();
   renderSegmentMinimap();
-  await drawCurrentFrame();
+  renderVideoFrame();
   try { await drawPlot(); await loadCrops(); }
   catch (error) { notice(error.message, "error"); }
 }
@@ -586,31 +770,192 @@ async function drawPlot() {
   const context = document.getElementById("plot-canvas").getContext("2d");
   const canvas = context.canvas;
   context.clearRect(0, 0, canvas.width, canvas.height);
-  if (state.selectedTrack === null) return;
-  const plot = await requestJson(`/api/plots/${state.selectedTrack}`);
-  const values = plot.frames.filter((item) => item.filtered_position);
-  if (!values.length) return;
-  const xs = values.map((item) => item.filtered_position.x);
-  const ys = values.map((item) => item.filtered_position.y);
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
-  const frameMin = Math.min(...values.map((item) => item.frame));
-  const frameMax = Math.max(...values.map((item) => item.frame));
-  const points = (key) => values.filter((item) => item[key]).map((item) => ({
-    x: 30 + (item.frame - frameMin) / Math.max(1, frameMax - frameMin) * (canvas.width - 50),
-    y: canvas.height - 18 - (item[key].x - minX) / Math.max(.001, maxX - minX) * (canvas.height - 36),
-  }));
-  for (const [key, color] of [["raw_position", "#f29335"], ["filtered_position", "#2c7be5"]]) {
-    const line = points(key);
-    context.strokeStyle = color;
-    context.lineWidth = key === "filtered_position" ? 2 : 1;
-    context.beginPath();
-    line.forEach((point, index) => index ? context.lineTo(point.x, point.y) : context.moveTo(point.x, point.y));
-    context.stroke();
+  const minFrame = Number(document.getElementById("range-start").value || 0);
+  const maxFrame = Number(document.getElementById("range-end").value || 0);
+  if (state.selectedTrack === null) {
+    context.fillStyle = "#555";
+    context.fillText("Select a track with homography data to view plots", 12, 24);
+    return;
   }
-  context.fillStyle = "#3e4b55";
-  context.font = "12px Segoe UI";
-  context.fillText("Position X over frame · raw orange · smoothed blue", 8, 15);
+  if (minFrame > maxFrame) {
+    context.fillStyle = "#821f1f";
+    context.fillText("Start frame must not exceed finish frame", 12, 24);
+    return;
+  }
+  const selectedTrack = state.selectedTrack;
+  const plot = await requestJson(`/api/plots/${selectedTrack}`);
+  if (state.selectedTrack !== selectedTrack) return;
+  const values = plot.frames.filter((item) => item.frame >= minFrame && item.frame <= maxFrame);
+  if (!values.length) {
+    context.fillStyle = "#555";
+    context.fillText(`No track data between frames ${minFrame} and ${maxFrame}`, 12, 24);
+    return;
+  }
+  const seriesFor = (key, component, name, color, dashed = false) => ({
+    name,
+    color,
+    dashed,
+    points: values
+      .filter((item) => Number.isFinite(item[key]?.[component]))
+      .map((item) => ({ frame: item.frame, value: item[key][component] })),
+  });
+  const magnitudeSeries = (key, name, color, dashed = false) => ({
+    name,
+    color,
+    dashed,
+    points: values
+      .filter((item) => Number.isFinite(item[key]?.x) && Number.isFinite(item[key]?.y))
+      .map((item) => ({ frame: item.frame, value: Math.hypot(item[key].x, item[key].y) })),
+  });
+  const chartGap = 12;
+  const chartHeight = (canvas.height - chartGap) / 2;
+  drawPlotChart(context, {
+    left: 8,
+    top: 4,
+    width: canvas.width - 16,
+    height: chartHeight,
+    title: "Position (m)",
+    minFrame,
+    maxFrame,
+    frames: values.map((item) => item.frame),
+    series: [
+      seriesFor("raw_position", "x", "Raw X", "#d38b00", true),
+      seriesFor("filtered_position", "x", "Smoothed X", "#d38b00"),
+      seriesFor("raw_position", "y", "Raw Y", "#2864a5", true),
+      seriesFor("filtered_position", "y", "Smoothed Y", "#2864a5"),
+    ],
+  });
+  const measuredSpeed = magnitudeSeries("raw_velocity", "Measured", "#c62828", true);
+  drawPlotChart(context, {
+    left: 8,
+    top: chartHeight + chartGap,
+    width: canvas.width - 16,
+    height: chartHeight,
+    title: "Velocity (m/s)",
+    minFrame,
+    maxFrame,
+    frames: values.map((item) => item.frame),
+    series: [
+      seriesFor("filtered_velocity", "x", "Vx", "#d38b00"),
+      seriesFor("filtered_velocity", "y", "Vy", "#2864a5"),
+      magnitudeSeries("filtered_velocity", "Speed", "#333333"),
+      measuredSpeed,
+    ],
+    speedOutliers: measuredSpeed.points.length ? measuredSpeed.points : null,
+  });
+}
+
+function drawPlotChart(context, { left, top, width, height, title, minFrame, maxFrame, frames, series, speedOutliers }) {
+  const plotLeft = left + 52;
+  const plotRight = left + width - 8;
+  const plotTop = top + 44;
+  const plotBottom = top + height - 23;
+  context.fillStyle = "#17212b";
+  context.font = "bold 12px Segoe UI";
+  context.fillText(title, left + 4, top + 14);
+  if (!frames.length || plotRight <= plotLeft || plotBottom <= plotTop) return;
+
+  const samples = series.flatMap((item) => item.points.map((point) => point.value));
+  if (speedOutliers) samples.push(-10, 10, ...speedOutliers.map((point) => point.value));
+  if (!samples.length) {
+    context.fillStyle = "#555";
+    context.font = "11px Segoe UI";
+    context.textAlign = "left";
+    context.fillText("No homography data in this frame range", plotLeft, top + height / 2);
+    return;
+  }
+  let minValue = Math.min(...samples);
+  let maxValue = Math.max(...samples);
+  if (minValue === maxValue) {
+    minValue -= 0.5;
+    maxValue += 0.5;
+  }
+  const padding = (maxValue - minValue) * 0.08;
+  minValue -= padding;
+  maxValue += padding;
+  const frameEnd = maxFrame === minFrame ? maxFrame + 0.5 : maxFrame;
+  const frameStart = maxFrame === minFrame ? minFrame - 0.5 : minFrame;
+  const x = (frame) => plotLeft + (frame - frameStart) / (frameEnd - frameStart) * (plotRight - plotLeft);
+  const y = (value) => plotBottom - (value - minValue) / (maxValue - minValue) * (plotBottom - plotTop);
+
+  context.font = "10px Segoe UI";
+  context.textAlign = "right";
+  context.textBaseline = "middle";
+  context.strokeStyle = "#e5e5e5";
+  context.lineWidth = 1;
+  for (let tick = 0; tick <= 4; tick += 1) {
+    const fraction = tick / 4;
+    const tickY = plotBottom - fraction * (plotBottom - plotTop);
+    const value = minValue + fraction * (maxValue - minValue);
+    context.beginPath();
+    context.moveTo(plotLeft, tickY);
+    context.lineTo(plotRight, tickY);
+    context.stroke();
+    context.fillStyle = "#555";
+    context.fillText(value.toFixed(1), plotLeft - 6, tickY);
+  }
+  context.textAlign = "left";
+  context.textBaseline = "top";
+  context.fillText(String(minFrame), plotLeft, plotBottom + 5);
+  context.textAlign = "right";
+  context.fillText(String(maxFrame), plotRight, plotBottom + 5);
+  context.textAlign = "center";
+  context.fillText("Frame", (plotLeft + plotRight) / 2, plotBottom + 5);
+  context.textBaseline = "alphabetic";
+
+  if (speedOutliers) {
+    const thresholdY = y(10);
+    context.strokeStyle = "#c62828";
+    context.setLineDash([4, 3]);
+    context.beginPath();
+    context.moveTo(plotLeft, thresholdY);
+    context.lineTo(plotRight, thresholdY);
+    context.stroke();
+    context.setLineDash([]);
+    context.fillStyle = "#c62828";
+    context.textAlign = "right";
+    context.fillText("10 m/s", plotRight - 2, thresholdY - 3);
+  }
+
+  let legendX = plotLeft + 4;
+  for (const item of series) {
+    context.strokeStyle = item.color;
+    context.lineWidth = item.dashed ? 1 : 2;
+    context.setLineDash(item.dashed ? [3, 2] : []);
+    context.beginPath();
+    let active = false;
+    for (const point of item.points) {
+      if (!Number.isFinite(point.value)) {
+        active = false;
+        continue;
+      }
+      if (active) context.lineTo(x(point.frame), y(point.value));
+      else context.moveTo(x(point.frame), y(point.value));
+      active = true;
+    }
+    context.stroke();
+    context.setLineDash([]);
+    context.beginPath();
+    context.moveTo(legendX, top + 31);
+    context.lineTo(legendX + 12, top + 31);
+    context.stroke();
+    context.fillStyle = "#333";
+    context.textAlign = "left";
+    context.fillText(item.name, legendX + 16, top + 34);
+    legendX += item.name.length > 9 ? 108 : 82;
+  }
+  if (speedOutliers) {
+    context.fillStyle = "#c62828";
+    for (const point of speedOutliers) {
+      if (point.value > 10) {
+        context.beginPath();
+        context.arc(x(point.frame), y(point.value), 3, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+  }
+  context.textAlign = "start";
+  context.textBaseline = "alphabetic";
 }
 
 async function loadCrops() {
@@ -650,7 +995,7 @@ async function saveOptions() {
   };
   state.app = await requestJson("/api/options", { method: "POST", body: jsonBody({ image, model }) });
   syncControls();
-  await drawCurrentFrame();
+  await refreshHoughOverlay();
   renderPitch();
   renderRadar();
   renderSegmentMinimap();
@@ -661,18 +1006,51 @@ async function startJob(path, body = {}) {
   const result = await requestJson(path, { method: "POST", body: jsonBody(body) });
   state.jobId = result.id;
   document.getElementById("job-status").textContent = `${friendly(result.kind)} running`;
+  document.getElementById("cancel-job").disabled = false;
   notice(`${friendly(result.kind)} started.`);
 }
+
+document.getElementById("cancel-job").addEventListener("click", async () => {
+  try {
+    const job = await requestJson("/api/jobs/cancel", { method: "POST", body: "{}" });
+    document.getElementById("job-status").textContent = `${friendly(job.kind)} · ${job.status}`;
+    document.getElementById("cancel-job").disabled = true;
+  } catch (error) { notice(error.message, "error"); }
+});
+
+async function refreshLogs() {
+  const result = await requestJson(`/api/logs?after=${state.latestLogId}`);
+  const output = document.getElementById("logs-content");
+  if (result.records.length) {
+    const lines = result.records.map((record) =>
+      `${record.timestamp} ${record.level.padEnd(7)} ${record.logger}: ${record.message}`);
+    output.textContent = [...output.textContent.split("\n").filter(Boolean), ...lines].slice(-300).join("\n");
+    output.scrollTop = output.scrollHeight;
+  }
+  state.latestLogId = result.latest_id;
+}
+
+document.getElementById("refresh-logs").addEventListener("click", () => {
+  state.latestLogId = 0;
+  document.getElementById("logs-content").textContent = "";
+  refreshLogs().catch((error) => notice(error.message, "error"));
+});
+document.getElementById("clear-logs").addEventListener("click", () => {
+  document.getElementById("logs-content").textContent = "";
+});
 
 async function pollJob() {
   try {
     const { job } = await requestJson("/api/jobs");
     if (job) {
+      const active = job.status === "running" || job.status === "cancelling";
       document.getElementById("job-status").textContent = `${friendly(job.kind)} · ${job.status}${job.error ? `: ${job.error}` : ""}`;
+      document.getElementById("cancel-job").disabled = !active;
+      document.getElementById("cancel-job").textContent = job.status === "cancelling" ? "Cancelling..." : "Cancel job";
       const progress = document.getElementById("job-progress");
       progress.max = Math.max(1, job.total || 1);
       progress.value = job.completed || 0;
-      if (job.status !== "running" && state.drawnJob !== job.id) {
+      if (["completed", "failed", "cancelled"].includes(job.status) && state.drawnJob !== job.id) {
         state.drawnJob = job.id;
         if (job.status === "completed") {
           if (job.kind === "identification") showIdentification(job.result);
@@ -687,12 +1065,22 @@ async function pollJob() {
             download.className = "file-button secondary";
             document.getElementById("job-status").append(" ", download);
           }
+        } else if (job.status === "cancelled") {
+          notice(`${friendly(job.kind)} cancelled.`);
+          await refreshState();
         } else {
           notice(job.error || `${friendly(job.kind)} failed.`, "error");
         }
       }
+    } else {
+      document.getElementById("job-status").textContent = "No background job";
+      document.getElementById("cancel-job").disabled = true;
     }
   } catch (error) { notice(error.message, "error"); }
+  if (document.querySelector(".job-logs").open) {
+    try { await refreshLogs(); }
+    catch (error) { notice(error.message, "error"); }
+  }
 }
 
 function showIdentification(result) {
@@ -745,6 +1133,81 @@ function displayPointerPoint(canvas, event) {
   context.restore();
 }
 
+function isVideoPanGesture(event) {
+  return event.button === 1 || (event.button === 0 && (event.shiftKey || event.altKey || state.spacePressed || state.panMode));
+}
+
+videoCanvas.addEventListener("pointerdown", (event) => {
+  if (!isVideoPanGesture(event)) return;
+  const { panX, panY } = state.videoViewport;
+  state.videoPanDrag = { pointerId: event.pointerId, button: event.button, clientX: event.clientX, clientY: event.clientY, panX, panY };
+  videoCanvas.setPointerCapture(event.pointerId);
+  videoCanvas.classList.remove("pan-ready");
+  videoCanvas.classList.add("panning");
+  event.preventDefault();
+});
+videoCanvas.addEventListener("pointermove", (event) => {
+  const drag = state.videoPanDrag;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  const rect = videoCanvas.getBoundingClientRect();
+  state.videoViewport.panX = drag.panX + (event.clientX - drag.clientX) * videoCanvas.width / rect.width;
+  state.videoViewport.panY = drag.panY + (event.clientY - drag.clientY) * videoCanvas.height / rect.height;
+  constrainVideoPan();
+  renderVideoFrame();
+});
+videoCanvas.addEventListener("pointerup", (event) => {
+  const drag = state.videoPanDrag;
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  state.videoPanDrag = null;
+  videoCanvas.classList.remove("panning");
+  state.suppressClick = drag.button === 0;
+  syncVideoViewControls();
+  renderVideoFrame();
+});
+videoCanvas.addEventListener("pointercancel", () => {
+  state.videoPanDrag = null;
+  videoCanvas.classList.remove("panning");
+  syncVideoViewControls();
+});
+videoCanvas.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  zoomVideoAt(canvasPoint(videoCanvas, event), Math.exp(-event.deltaY * 0.001));
+}, { passive: false });
+for (const [id, factor] of [["video-zoom-in", 1.25], ["video-zoom-out", 0.8]]) {
+  document.getElementById(id).addEventListener("click", () => {
+    zoomVideoAt({ x: videoCanvas.width / 2, y: videoCanvas.height / 2 }, factor);
+  });
+}
+document.getElementById("video-view-reset").addEventListener("click", resetVideoView);
+for (const [id, deltaX, deltaY] of [
+  ["video-pan-left", -40, 0],
+  ["video-pan-up", 0, -40],
+  ["video-pan-down", 0, 40],
+  ["video-pan-right", 40, 0],
+]) {
+  document.getElementById(id).addEventListener("click", () => panVideoBy(deltaX, deltaY));
+}
+document.getElementById("video-pan-mode").addEventListener("click", () => {
+  state.panMode = !state.panMode;
+  syncVideoViewControls();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && state.pendingImage) {
+    event.preventDefault();
+    state.pendingImage = null;
+    syncControls();
+    renderVideoFrame();
+    return;
+  }
+  const isFormControl = event.target instanceof Element && event.target.closest("input, select, textarea, button");
+  if (event.code !== "Space" || isFormControl) return;
+  state.spacePressed = true;
+});
+document.addEventListener("keyup", (event) => {
+  if (event.code === "Space") state.spacePressed = false;
+});
+window.addEventListener("blur", () => { state.spacePressed = false; });
+
 videoCanvas.addEventListener("click", async (event) => {
   if (state.suppressClick) { state.suppressClick = false; return; }
   if (state.drag) return;
@@ -752,7 +1215,7 @@ videoCanvas.addEventListener("click", async (event) => {
   if (!point) return;
   state.pendingImage = point;
   document.getElementById("homography-status").textContent = "Image point selected; click its pitch location.";
-  await drawCurrentFrame();
+  renderVideoFrame();
 });
 
 pitchCanvas.addEventListener("click", async (event) => {
@@ -775,14 +1238,14 @@ pitchCanvas.addEventListener("click", async (event) => {
     });
     state.pendingImage = null;
     syncControls();
-    await drawCurrentFrame();
-    renderPitch();
+    renderVideoFrame();
   } catch (error) { notice(error.message, "error"); }
 });
 
 function installCalibrationDrag(canvas, coordinate) {
   canvas.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
+    if (canvas === videoCanvas && isVideoPanGesture(event)) return;
     const candidate = nearestCalibration(canvas, event, coordinate);
     if (!candidate) return;
     state.drag = { canvas, coordinate, index: candidate.index };
@@ -802,8 +1265,7 @@ function installCalibrationDrag(canvas, coordinate) {
         method: "PATCH", body: jsonBody({ coordinate, point }),
       });
       syncControls();
-      await drawCurrentFrame();
-      renderPitch();
+      renderVideoFrame();
     } catch (error) { notice(error.message, "error"); }
   });
   canvas.addEventListener("contextmenu", async (event) => {
@@ -814,8 +1276,7 @@ function installCalibrationDrag(canvas, coordinate) {
       state.app = await requestJson(`/api/calibration/points/${candidate.index}`, { method: "DELETE" });
       state.pendingImage = null;
       syncControls();
-      await drawCurrentFrame();
-      renderPitch();
+      renderVideoFrame();
     } catch (error) { notice(error.message, "error"); }
   });
 }
@@ -849,7 +1310,7 @@ document.getElementById("compute-homography").addEventListener("click", async ()
     state.app = await requestJson("/api/calibration/compute", {
       method: "POST", body: jsonBody({ fit_all: document.getElementById("fit-all").checked }),
     });
-    syncControls(); await drawCurrentFrame(); renderPitch(); renderRadar();
+    syncControls(); renderVideoFrame(); renderRadar();
   } catch (error) { notice(error.message, "error"); }
 });
 document.getElementById("fit-all").addEventListener("change", () => {
@@ -868,7 +1329,7 @@ document.getElementById("import-homography").addEventListener("change", async (e
   try {
     const imported = JSON.parse(await file.text());
     const result = await requestJson("/api/calibration/import", { method: "POST", body: jsonBody({ homography: imported }) });
-    state.app = result.state; syncControls(); await drawCurrentFrame(); renderPitch();
+    state.app = result.state; syncControls(); renderVideoFrame();
     notice(`Imported and saved homography ${result.homography_id}.`);
   } catch (error) { notice(error.message, "error"); }
   event.target.value = "";
@@ -886,24 +1347,60 @@ document.getElementById("collect-crops").addEventListener("click", () => startJo
   max_crops: Number(document.getElementById("crop-count").value),
 }).catch((error) => notice(error.message, "error")));
 document.getElementById("run-heatmap").addEventListener("click", () => startJob("/api/jobs/heatmap").catch((error) => notice(error.message, "error")));
-document.getElementById("play-homography").addEventListener("click", async () => {
-  if (state.playing) return;
-  state.playing = true;
+async function playHomography() {
+  if (state.playing || !state.app?.video_info) return;
   const start = Number(document.getElementById("range-start").value);
   const end = Number(document.getElementById("range-end").value);
+  if (start > end) {
+    notice("Start frame must not exceed finish frame.", "error");
+    return;
+  }
+
+  state.playing = true;
+  const controller = new AbortController();
+  state.playbackController = controller;
+  const playButton = document.getElementById("play-homography");
+  const stopButton = document.getElementById("stop-homography-playback");
+  playButton.disabled = true;
+  playButton.textContent = "Playing...";
+  stopButton.disabled = false;
+  const fps = Number(state.app.video_info.fps) > 0 ? Number(state.app.video_info.fps) : 20;
+  const frameDuration = 1000 / fps;
+  let nextFrameAt = performance.now();
+
   try {
     for (let frame = start; frame <= end && state.playing; frame += 1) {
-      await setFrame(frame);
-      await new Promise((resolve) => window.setTimeout(resolve, 50));
+      await setFrame(frame, { signal: controller.signal });
+      nextFrameAt += frameDuration;
+      const delay = Math.max(0, nextFrameAt - performance.now());
+      if (delay > 0) await new Promise((resolve) => window.setTimeout(resolve, delay));
     }
-  } catch (error) { notice(error.message, "error"); }
-  finally { state.playing = false; }
+  } catch (error) {
+    if (error.name !== "AbortError") notice(error.message, "error");
+  } finally {
+    state.playing = false;
+    state.playbackController = null;
+    playButton.disabled = false;
+    playButton.textContent = "Play homography";
+    stopButton.disabled = true;
+    renderTracks();
+    syncParticipantSelection();
+    renderRadar();
+    renderSegmentMinimap();
+  }
+}
+
+document.getElementById("play-homography").addEventListener("click", () => playHomography());
+document.getElementById("stop-homography-playback").addEventListener("click", () => {
+  state.playing = false;
+  state.playbackController?.abort();
 });
 async function exportHomography(format) {
   await startJob("/api/jobs/export", {
     format, start: Number(document.getElementById("range-start").value),
     end: Number(document.getElementById("range-end").value),
-    include_heatmap: true, full_clip_range: false,
+    include_heatmap: document.getElementById("export-heatmap").checked,
+    full_clip_range: document.getElementById("export-full-clip").checked,
   });
 }
 document.getElementById("export-mp4").addEventListener("click", () => exportHomography("mp4").catch((error) => notice(error.message, "error")));
@@ -920,9 +1417,11 @@ document.getElementById("track-select").addEventListener("change", (event) => {
   }
   state.selectedTrack = null;
   renderTracks();
+  syncParticipantSelection();
   renderPitch();
   renderRadar();
   renderSegmentMinimap();
+  renderVideoFrame();
 });
 document.getElementById("assign-person").addEventListener("click", async () => {
   if (state.selectedTrack === null) return notice("Select a track first.", "error");
@@ -931,7 +1430,7 @@ document.getElementById("assign-person").addEventListener("click", async () => {
       method: "POST",
       body: jsonBody({ frame: state.app.frame, person_id: document.getElementById("person-select").value ? Number(document.getElementById("person-select").value) : null }),
     });
-    syncControls(); renderPitch(); renderRadar();
+    syncControls(); renderVideoFrame(); renderRadar();
   } catch (error) { notice(error.message, "error"); }
 });
 document.getElementById("split-segment").addEventListener("click", async () => {
@@ -940,7 +1439,7 @@ document.getElementById("split-segment").addEventListener("click", async () => {
     state.app = await requestJson(`/api/tracks/${state.selectedTrack}/split`, {
       method: "POST", body: jsonBody({ frame: state.app.frame }),
     });
-    syncControls(); renderPitch(); renderRadar();
+    syncControls(); renderVideoFrame(); renderRadar();
   } catch (error) { notice(error.message, "error"); }
 });
 document.getElementById("identify-clip").addEventListener("click", () => startJob("/api/jobs/identification", {
@@ -951,6 +1450,12 @@ document.getElementById("identify-vlm").addEventListener("click", () => startJob
   prompt: document.getElementById("identification-prompt").value,
 }).catch((error) => notice(error.message, "error")));
 document.getElementById("save-options").addEventListener("click", () => saveOptions().catch((error) => notice(error.message, "error")));
+document.getElementById("show-hough").addEventListener("change", () => saveOptions().catch((error) => notice(error.message, "error")));
+for (const rangeId of ["range-start", "range-end"]) {
+  document.getElementById(rangeId).addEventListener("change", () => {
+    if (state.selectedTrack !== null) drawPlot().catch((error) => notice(error.message, "error"));
+  });
+}
 for (const optionId of [
   "show-hough",
   "show-projected",
@@ -987,12 +1492,22 @@ document.getElementById("match-form").addEventListener("submit", (event) => subm
 document.getElementById("camera-form").addEventListener("submit", (event) => submitForm(event, "/api/maintenance/cameras"));
 document.getElementById("clip-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const form = Object.fromEntries(new FormData(event.currentTarget).entries());
+  const form = event.currentTarget;
+  const videoIds = Array.from(form.elements.namedItem("video_ids").selectedOptions, (option) => Number(option.value));
+  const matchId = Number(form.elements.namedItem("match_id").value);
+  const cameraId = Number(form.elements.namedItem("camera_id").value);
+  if (!videoIds.length || !matchId || !cameraId) {
+    notice("Select one or more videos, a match, and a camera.", "error");
+    return;
+  }
   try {
-    await requestJson("/api/maintenance/clips", { method: "POST", body: jsonBody({
-      video_id: Number(form.video_id), match_id: Number(form.match_id), camera_id: Number(form.camera_id),
-    }) });
-    await refreshClips(); await loadMaintenance(); notice("Clip registered.");
+    const result = await requestJson("/api/maintenance/clips", {
+      method: "POST",
+      body: jsonBody({ video_ids: videoIds, match_id: matchId, camera_id: cameraId }),
+    });
+    await refreshClips();
+    await loadMaintenance();
+    notice(`Added ${result.clips.length} clip(s); skipped ${result.skipped} already registered.`);
   } catch (error) { notice(error.message, "error"); }
 });
 document.getElementById("squadi-form").addEventListener("submit", async (event) => {
@@ -1007,28 +1522,189 @@ document.getElementById("squadi-form").addEventListener("submit", async (event) 
 
 async function submitForm(event, endpoint) {
   event.preventDefault();
-  const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+  const form = event.currentTarget;
+  const values = Object.fromEntries(new FormData(form).entries());
+  if ("id" in values) values.id = Number(values.id || 0);
   try {
     await requestJson(endpoint, { method: "POST", body: jsonBody(values) });
-    event.currentTarget.reset();
+    form.reset();
     await loadMaintenance();
     await refreshClips();
     notice("Saved.");
   } catch (error) { notice(error.message, "error"); }
 }
 
+function fillMaintenanceSelect(elementId, items, label, { allLabel = null, multiple = false } = {}) {
+  const select = document.getElementById(elementId);
+  const selected = multiple
+    ? Array.from(select.selectedOptions, (option) => option.value)
+    : select.value;
+  select.replaceChildren();
+  if (allLabel !== null) select.add(new Option(allLabel, ""));
+  else if (!multiple) select.add(new Option("Select...", ""));
+  for (const item of items) select.add(new Option(label(item), item.id));
+  if (multiple) {
+    for (const option of select.options) option.selected = selected.includes(option.value);
+  } else if (items.some((item) => String(item.id) === selected)) {
+    select.value = selected;
+  }
+}
+
+function renderMaintenance() {
+  const data = state.maintenance;
+  const videoRows = document.getElementById("maintenance-video-rows");
+  videoRows.replaceChildren();
+  for (const video of data.videos) {
+    const row = document.createElement("tr");
+    for (const value of [video.id, video.file]) {
+      const cell = document.createElement("td");
+      cell.textContent = String(value);
+      row.append(cell);
+    }
+    const action = document.createElement("td");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "danger";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", async () => {
+      if (!window.confirm(`Remove registered video ${video.id}?`)) return;
+      try {
+        await requestJson(`/api/maintenance/videos/${video.id}`, { method: "DELETE" });
+        await refreshClips();
+        await loadMaintenance();
+        notice("Video removed.");
+      } catch (error) { notice(error.message, "error"); }
+    });
+    action.append(remove);
+    row.append(action);
+    videoRows.append(row);
+  }
+
+  const matchRows = document.getElementById("maintenance-match-rows");
+  matchRows.replaceChildren();
+  for (const match of data.matches) {
+    const row = document.createElement("tr");
+    for (const value of [match.id, match.date, `${match.home} v ${match.away}`, match.division]) {
+      const cell = document.createElement("td");
+      cell.textContent = String(value);
+      row.append(cell);
+    }
+    row.addEventListener("click", () => {
+      const form = document.getElementById("match-form");
+      for (const [key, value] of Object.entries(match)) {
+        if (form.elements.namedItem(key)) form.elements.namedItem(key).value = value ?? "";
+      }
+    });
+    matchRows.append(row);
+  }
+
+  const cameraRows = document.getElementById("maintenance-camera-rows");
+  cameraRows.replaceChildren();
+  for (const camera of data.cameras) {
+    const row = document.createElement("tr");
+    for (const value of [camera.id, camera.name]) {
+      const cell = document.createElement("td");
+      cell.textContent = String(value);
+      row.append(cell);
+    }
+    row.addEventListener("click", () => {
+      const form = document.getElementById("camera-form");
+      form.elements.namedItem("id").value = camera.id;
+      form.elements.namedItem("name").value = camera.name;
+    });
+    cameraRows.append(row);
+  }
+
+  const personRows = document.getElementById("maintenance-person-rows");
+  personRows.replaceChildren();
+  for (const person of data.persons) {
+    const row = document.createElement("tr");
+    for (const value of [person.id, person.first_name, person.last_name]) {
+      const cell = document.createElement("td");
+      cell.textContent = String(value);
+      row.append(cell);
+    }
+    personRows.append(row);
+  }
+  renderMaintenanceClips();
+}
+
+function renderMaintenanceClips() {
+  const rows = document.getElementById("maintenance-clip-rows");
+  rows.replaceChildren();
+  if (!state.maintenance) return;
+  const matchFilter = document.getElementById("clip-filter-match").value;
+  const cameraFilter = document.getElementById("clip-filter-camera").value;
+  const clips = state.maintenance.clips
+    .filter((clip) => (!matchFilter || clip.match_id === Number(matchFilter))
+      && (!cameraFilter || clip.camera_id === Number(cameraFilter)))
+    .sort((left, right) => left.sequence - right.sequence || left.id - right.id);
+  for (const [index, clip] of clips.entries()) {
+    const row = document.createElement("tr");
+    for (const value of [clip.sequence, `${clip.video} · ${clip.match} · ${clip.camera}`]) {
+      const cell = document.createElement("td");
+      cell.textContent = String(value);
+      row.append(cell);
+    }
+    const action = document.createElement("td");
+    const buttons = document.createElement("div");
+    buttons.className = "maintenance-action";
+    for (const [label, offset] of [["Up", -1], ["Down", 1]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "secondary";
+      button.textContent = label;
+      button.disabled = !matchFilter || !cameraFilter || index + offset < 0 || index + offset >= clips.length;
+      button.addEventListener("click", () => moveMaintenanceClip(clips, index, offset));
+      buttons.append(button);
+    }
+    action.append(buttons);
+    row.append(action);
+    rows.append(row);
+  }
+}
+
+async function moveMaintenanceClip(clips, index, offset) {
+  const reordered = clips.map((clip) => clip.id);
+  const target = index + offset;
+  [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+  try {
+    await requestJson("/api/maintenance/clips/order", {
+      method: "PUT",
+      body: jsonBody({
+        match_id: Number(document.getElementById("clip-filter-match").value),
+        camera_id: Number(document.getElementById("clip-filter-camera").value),
+        clip_ids: reordered,
+      }),
+    });
+    await loadMaintenance();
+    await refreshClips();
+    notice("Clip order saved.");
+  } catch (error) { notice(error.message, "error"); }
+}
+
+for (const filterId of ["clip-filter-match", "clip-filter-camera"]) {
+  document.getElementById(filterId).addEventListener("change", renderMaintenanceClips);
+}
+for (const [buttonId, formId] of [["match-reset", "match-form"], ["camera-reset", "camera-form"]]) {
+  document.getElementById(buttonId).addEventListener("click", () => document.getElementById(formId).reset());
+}
+document.getElementById("maintenance-generic-people").addEventListener("click", async () => {
+  try {
+    const result = await requestJson("/api/maintenance/generic-people", { method: "POST", body: "{}" });
+    await loadMaintenance();
+    notice(`Created or verified ${result.count} generic people.`);
+  } catch (error) { notice(error.message, "error"); }
+});
+
 async function loadMaintenance() {
   state.maintenance = await requestJson("/api/maintenance");
-  const mapping = [
-    ["maintenance-video-select", state.maintenance.videos, (item) => `${item.id}: ${item.file}`],
-    ["maintenance-match-select", state.maintenance.matches, (item) => `${item.id}: ${item.home} v ${item.away}`],
-    ["maintenance-camera-select", state.maintenance.cameras, (item) => `${item.id}: ${item.name}`],
-  ];
-  for (const [elementId, items, label] of mapping) {
-    const select = document.getElementById(elementId);
-    select.replaceChildren();
-    for (const item of items) select.add(new Option(label(item), item.id));
-  }
+  fillMaintenanceSelect("maintenance-video-select", state.maintenance.videos, (item) => `${item.id}: ${item.file}`, { multiple: true });
+  fillMaintenanceSelect("maintenance-match-select", state.maintenance.matches, (item) => `${item.id}: ${item.date} ${item.home} v ${item.away}`);
+  fillMaintenanceSelect("maintenance-camera-select", state.maintenance.cameras, (item) => `${item.id}: ${item.name}`);
+  fillMaintenanceSelect("clip-filter-match", state.maintenance.matches, (item) => `${item.id}: ${item.home} v ${item.away}`, { allLabel: "All matches" });
+  fillMaintenanceSelect("clip-filter-camera", state.maintenance.cameras, (item) => `${item.id}: ${item.name}`, { allLabel: "All cameras" });
+  renderMaintenance();
 }
 
 async function initialize() {

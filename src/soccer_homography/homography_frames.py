@@ -1,4 +1,5 @@
 from collections.abc import Iterator, Mapping
+from copy import copy
 from dataclasses import dataclass
 
 import cv2
@@ -67,20 +68,32 @@ class HomographyFrameRenderer:
       width: int,
       height: int,
       include_heatmap: bool = True,
+      scale: int = 1,
   ) -> None:
-    self.pitch = pitch
-    self.width = width
-    self.height = height
+    if not isinstance( scale, int ) or scale < 1:
+      raise ValueError( "Render scale must be a positive integer." )
+    self.scale = scale
+    self.pitch = pitch if scale == 1 else copy( pitch )
+    if scale > 1:
+      self.pitch.width = pitch.width * scale
+      self.pitch.height = pitch.height * scale
+      self.pitch.padding = pitch.padding * scale
+      self.pitch.line_thickness = pitch.line_thickness * scale
+      self.pitch.point_radius = pitch.point_radius * scale
+      self.pitch.makeEmptyPitch()
+    self.width = width * scale
+    self.height = height * scale
     self.include_heatmap = include_heatmap
-    self.scale_width, self.scale_length = pitch.get_pitch_scale
+    self.scale_width, self.scale_length = self.pitch.get_pitch_scale
     self.heatmap = heatmap(
         1.0,
         int( pitch.cfg.STD_PITCH_WIDTH ),
         int( pitch.cfg.STD_PITCH_LENGTH ),
     )
-    self.heatmap_width = max( 1, width - 20 )
-    self.heatmap_height = max( 1, height - 20 )
-    self.heatmap_offset = ( 10, 10 )
+    margin = 10 * scale
+    self.heatmap_width = max( 1, self.width - 2 * margin )
+    self.heatmap_height = max( 1, self.height - 2 * margin )
+    self.heatmap_offset = ( margin, margin )
 
   def render( self, frame: HomographyFrame ) -> Image.Image:
     image = Image.fromarray( self.pitch.empty ).crop( ( 0, 0, self.width, self.height ) )
@@ -98,7 +111,7 @@ class HomographyFrameRenderer:
       image.alpha_composite( overlay, self.heatmap_offset )
     raw_overlay = Image.new( "RGBA", image.size, ( 0, 0, 0, 0 ) )
     raw_draw = ImageDraw.Draw( raw_overlay )
-    radius = 6
+    radius = 6 * self.scale
     for marker in frame.markers:
       x = int( marker.point.x * self.scale_width + self.pitch.padding )
       y = int( marker.point.y * self.scale_length + self.pitch.padding )
@@ -108,7 +121,7 @@ class HomographyFrameRenderer:
             ( x - radius, y - radius, x + radius, y + radius ),
             fill=( *tuple( bytes.fromhex( color.lstrip( "#" ) ) ), 128 ),
             outline=( 0, 0, 0, 128 ),
-            width=1,
+            width=self.scale,
         )
     image.alpha_composite( raw_overlay )
     draw = ImageDraw.Draw( image )
@@ -121,6 +134,6 @@ class HomographyFrameRenderer:
           ( x - radius, y - radius, x + radius, y + radius ),
           fill=role_colors.get( marker.role, "#000000" ),
           outline="black",
-          width=1,
+          width=self.scale,
       )
     return image.convert( "RGB" )

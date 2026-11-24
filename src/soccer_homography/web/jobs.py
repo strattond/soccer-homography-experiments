@@ -25,6 +25,7 @@ from soccer_homography.inference.crop_inference import (
 from soccer_homography.inference.vlm_model import MoondreamVLM
 from soccer_homography.encoder import GifEncoder, Mp4Encoder
 from soccer_homography.homography_frames import HomographyFrameRenderer, HomographyFrameSource
+from soccer_homography.log import logger
 from soccer_homography.SportsTracker import (
   Command,
   CommandType,
@@ -46,6 +47,10 @@ class ActiveJobError( RuntimeError ):
   pass
 
 
+class JobCancelled( RuntimeError ):
+  pass
+
+
 class WebJobManager:
   """Runs blocking inference, crop, heatmap, and export work outside Flask requests."""
 
@@ -53,6 +58,10 @@ class WebJobManager:
     self.workspace = workspace
     self._lock = threading.RLock()
     self._job: dict[ str, Any ] | None = None
+    self._cancel_event = threading.Event()
+    self._active_tracker: SportsTracker | None = None
+    self._active_crop_worker: CropExtractionWorker | None = None
+    self._active_inference_worker: CropInferenceWorker | None = None
     self.crop_cache: CropCache = {}
     self.crop_cache_clip_id: int | None = None
     self.identification_results: dict[ int, dict[ int, Any ] ] = {}
@@ -259,15 +268,31 @@ class WebJobManager:
     output_directory = Path( "web_exports" )
     output_directory.mkdir( parents=True, exist_ok=True )
     output_path = output_directory / f"{job_id}.{extension}"
-    renderer = HomographyFrameRenderer( pitch, pitch.width + 2 * pitch.padding, pitch.height + 2 * pitch.padding, include_heatmap )
+    renderer = HomographyFrameRenderer(
+        pitch,
+        pitch.width + 2 * pitch.padding,
+        pitch.height + 2 * pitch.padding,
+        include_heatmap,
+        scale=2,
+    )
     frame_source = HomographyFrameSource( tracks, roles_by_person )
     frames: list[ Image.Image ] = []
     try:
       for completed, frame in enumerate( frame_source.iterFrames( start, end + 1 ), start=1 ):
+        self._check_cancelled( job_id )
         frames.append( renderer.render( frame ) )
         self._update( job_id, completed=completed )
       encoder = Mp4Encoder() if file_format == "mp4" else GifEncoder()
-      encoder.save( capture, frames, output_path=output_path )
+      try:
+        encoder.save(
+            capture,
+            frames,
+            progress=lambda _completed: self._check_cancelled( job_id ),
+            output_path=output_path,
+        )
+      except JobCancelled:
+        output_path.unlink( missing_ok=True )
+        raise
     finally:
       capture.release()
     return { "filename": output_path.name }
@@ -283,13 +308,27 @@ class WebJobManager:
 
   def _ensure_idle( self ) -> None:
     with self._lock:
-      if self._job is not None and self._job[ "status" ] == "running":
+      if self._job is not None and self._job[ "status" ] in ( "running", "cancelling" ):
         raise ActiveJobError( f"The {self._job['kind']} job is still running." )
+
+  def cancel( self ) -> dict[ str, Any ]:
+    with self._lock:
+      if self._job is None or self._job[ "status" ] not in ( "running", "cancelling" ):
+        raise ValueError( "There is no active background job to cancel." )
+      self._cancel_event.set()
+      self._job[ "status" ] = "cancelling"
+      if self._active_tracker is not None:
+        self._active_tracker.in_queue.put( Command( CommandType.STOP ) )
+      if self._active_crop_worker is not None:
+        self._active_crop_worker.cancel()
+      if self._active_inference_worker is not None:
+        self._active_inference_worker.cancel()
+      return dict( self._job )
 
   def delete_tracks( self ) -> dict[ str, int ]:
     with self.workspace.lock:
       with self._lock:
-        if self._job is not None and self._job[ "status" ] == "running":
+        if self._job is not None and self._job[ "status" ] in ( "running", "cancelling" ):
           raise ActiveJobError( f"Wait for the {self._job['kind']} job to finish before deleting tracks." )
       clip_id = self.workspace.state.curClipID
       if clip_id <= 0:
@@ -314,9 +353,13 @@ class WebJobManager:
       work: Callable[ [ str ], Any ],
   ) -> dict[ str, Any ]:
     with self._lock:
-      if self._job is not None and self._job[ "status" ] == "running":
+      if self._job is not None and self._job[ "status" ] in ( "running", "cancelling" ):
         raise ActiveJobError( f"The {self._job['kind']} job is still running." )
       job_id = uuid.uuid4().hex
+      self._cancel_event = threading.Event()
+      self._active_tracker = None
+      self._active_crop_worker = None
+      self._active_inference_worker = None
       self._job = {
           "id": job_id,
           "kind": kind,
@@ -326,6 +369,7 @@ class WebJobManager:
           "error": None,
           "result": None,
       }
+      logger.info( f"Started {kind} job {job_id}." )
       thread = threading.Thread( target=self._run_job, args=( job_id, work ), daemon=True, name=f"web-{kind}-{job_id[:8]}" )
       thread.start()
       return dict( self._job )
@@ -333,10 +377,28 @@ class WebJobManager:
   def _run_job( self, job_id: str, work: Callable[ [ str ], Any ] ) -> None:
     try:
       result = work( job_id )
+    except JobCancelled:
+      logger.info( f"Cancelled background job {job_id}." )
+      self._update( job_id, status="cancelled", error=None )
+      return
     except Exception as error:
+      logger.exception( f"Background job {job_id} failed." )
       self._update( job_id, status="failed", error=str( error ) )
       return
+    if self._cancel_requested( job_id ):
+      logger.info( f"Cancelled background job {job_id}." )
+      self._update( job_id, status="cancelled", error=None )
+      return
+    logger.info( f"Completed background job {job_id}." )
     self._update( job_id, status="completed", completed=self._job[ "total" ] if self._job else 0, result=result )
+
+  def _cancel_requested( self, job_id: str ) -> bool:
+    with self._lock:
+      return self._job is not None and self._job[ "id" ] == job_id and self._cancel_event.is_set()
+
+  def _check_cancelled( self, job_id: str ) -> None:
+    if self._cancel_requested( job_id ):
+      raise JobCancelled( "The background job was cancelled." )
 
   def _run_tracker(
       self,
@@ -350,6 +412,8 @@ class WebJobManager:
   ) -> None:
     tracker = SportsTracker( self.workspace.state.mdlOpts, video_file )
     tracker.start()
+    with self._lock:
+      self._active_tracker = tracker
     try:
       tracker.in_queue.put( Command( CommandType.SET_CLIP_ID, payload=clip_id ) )
       if mode == CommandType.RUN_BBOX:
@@ -359,11 +423,20 @@ class WebJobManager:
         tracker.in_queue.put( Command( mode, start, end ) )
       tracker.in_queue.put( Command( CommandType.RESUME ) )
       completed = 0
+      last_frame = start - 1
+      stop_sent = False
       while True:
+        if self._cancel_requested( job_id ) and not stop_sent:
+          tracker.in_queue.put( Command( CommandType.STOP ) )
+          stop_sent = True
         try:
           output: Output = tracker.out_queue.get( timeout=0.25 )
         except queue.Empty:
           if not tracker.thread.is_alive():
+            if self._cancel_requested( job_id ):
+              if completed:
+                self._persist_job_chunks( mode, clip_id, start, last_frame )
+              raise JobCancelled( "The tracking job was cancelled." )
             raise RuntimeError( "The tracking worker exited before reporting completion." )
           continue
         if output.type == OutputType.FRAME_BATCH and isinstance( output.data, list ):
@@ -371,6 +444,7 @@ class WebJobManager:
             for result in output.data:
               if not isinstance( result, FrameResult ):
                 raise TypeError( "Tracking worker returned an invalid frame result." )
+              last_frame = max( last_frame, result.frame )
               if result.mode == CommandType.RUN_BBOX:
                 self.workspace.state.boxes[ result.frame ] = list( result.boxes )
               else:
@@ -385,7 +459,15 @@ class WebJobManager:
         elif output.type == OutputType.COMPLETED:
           break
         elif output.type == OutputType.STOP:
+          if self._cancel_requested( job_id ):
+            if completed:
+              self._persist_job_chunks( mode, clip_id, start, last_frame )
+            raise JobCancelled( "The tracking job was cancelled." )
           raise RuntimeError( "The tracking worker stopped before completing the job." )
+      if self._cancel_requested( job_id ):
+        if completed:
+          self._persist_job_chunks( mode, clip_id, start, last_frame )
+        raise JobCancelled( "The tracking job was cancelled." )
       self._persist_job_chunks( mode, clip_id, start, end )
       if mode == CommandType.RUN_TRACK:
         with self.workspace.lock:
@@ -394,6 +476,9 @@ class WebJobManager:
       if tracker.thread.is_alive():
         tracker.in_queue.put( Command( CommandType.STOP ) )
         tracker.thread.join( timeout=5 )
+      with self._lock:
+        if self._active_tracker is tracker:
+          self._active_tracker = None
 
   def _persist_job_chunks(
       self,
@@ -431,21 +516,31 @@ class WebJobManager:
   ) -> None:
     messages: queue.Queue[ CropJobMessage ] = queue.Queue()
     worker = CropExtractionWorker( 1, video_file, segments, messages, clip_id=clip_id, max_crops=max_crops )
+    with self._lock:
+      self._active_crop_worker = worker
     worker.start()
-    while worker.is_alive() or not messages.empty():
-      try:
-        message = messages.get( timeout=0.2 )
-      except queue.Empty:
-        continue
-      if message.kind == "progress":
-        self._update( job_id, completed=message.completed, total=message.total )
-      elif message.kind == "error":
-        raise RuntimeError( f"Crop collection failed: {message.error}" )
-      elif message.kind == "done":
-        self.crop_cache = message.crops or {}
-        self.crop_cache_clip_id = clip_id
-        return
-    raise RuntimeError( "Crop collection ended without a completion result." )
+    try:
+      while worker.is_alive() or not messages.empty():
+        if self._cancel_requested( job_id ):
+          worker.cancel()
+        try:
+          message = messages.get( timeout=0.2 )
+        except queue.Empty:
+          continue
+        if message.kind == "progress":
+          self._update( job_id, completed=message.completed, total=message.total )
+        elif message.kind == "error":
+          raise RuntimeError( f"Crop collection failed: {message.error}" )
+        elif message.kind == "done":
+          self.crop_cache = message.crops or {}
+          self.crop_cache_clip_id = clip_id
+          return
+      self._check_cancelled( job_id )
+      raise RuntimeError( "Crop collection ended without a completion result." )
+    finally:
+      with self._lock:
+        if self._active_crop_worker is worker:
+          self._active_crop_worker = None
 
   def _run_identification(
       self,
@@ -459,43 +554,53 @@ class WebJobManager:
     messages: queue.Queue[ CropInferenceJobMessage ] = queue.Queue()
     model = ClipRoleClassifier() if model_name == "CLIP" else MoondreamVLM()
     worker = CropInferenceWorker( 1, clip_id, track_id, crops, prompt, model, messages )
+    with self._lock:
+      self._active_inference_worker = worker
     worker.start()
     answers = []
-    while worker.is_alive() or not messages.empty():
-      try:
-        message = messages.get( timeout=0.2 )
-      except queue.Empty:
-        continue
-      if message.kind == "progress":
-        self._update( job_id, completed=message.completed, total=message.total )
-      elif message.kind == "answer" and message.image_result is not None:
-        answers.append( message.image_result )
-        self.identification_results.setdefault( track_id, {} )[ message.image_result.frame_number ] = message.image_result
-      elif message.kind == "error":
-        raise RuntimeError( f"{model_name} identification failed: {message.error}" )
-      elif message.kind == "done":
-        from soccer_homography.inference.crop_inference import mostLikelyRole, roleVoteCounts
+    try:
+      while worker.is_alive() or not messages.empty():
+        if self._cancel_requested( job_id ):
+          worker.cancel()
+        try:
+          message = messages.get( timeout=0.2 )
+        except queue.Empty:
+          continue
+        if message.kind == "progress":
+          self._update( job_id, completed=message.completed, total=message.total )
+        elif message.kind == "answer" and message.image_result is not None:
+          answers.append( message.image_result )
+          self.identification_results.setdefault( track_id, {} )[ message.image_result.frame_number ] = message.image_result
+        elif message.kind == "error":
+          raise RuntimeError( f"{model_name} identification failed: {message.error}" )
+        elif message.kind == "done":
+          from soccer_homography.inference.crop_inference import mostLikelyRole, roleVoteCounts
 
-        votes = roleVoteCounts( answers )
-        role = mostLikelyRole( votes )
-        self._update(
-            job_id,
-            result={
-                "track_id": track_id,
-                "role": role,
-                "votes": votes,
-                "answers": [
-                    {
-                        "frame": answer.frame_number,
-                        "role": answer.role,
-                        "confidence": getattr( answer, "confidence", None ),
-                    }
-                    for answer in answers
-                ],
-            },
-        )
-        return
-    raise RuntimeError( "Identification ended without a completion result." )
+          votes = roleVoteCounts( answers )
+          role = mostLikelyRole( votes )
+          self._update(
+              job_id,
+              result={
+                  "track_id": track_id,
+                  "role": role,
+                  "votes": votes,
+                  "answers": [
+                      {
+                          "frame": answer.frame_number,
+                          "role": answer.role,
+                          "confidence": getattr( answer, "confidence", None ),
+                      }
+                      for answer in answers
+                  ],
+              },
+          )
+          return
+      self._check_cancelled( job_id )
+      raise RuntimeError( "Identification ended without a completion result." )
+    finally:
+      with self._lock:
+        if self._active_inference_worker is worker:
+          self._active_inference_worker = None
 
   def _run_heatmap(
       self,
@@ -508,6 +613,7 @@ class WebJobManager:
       for heatmap in self.workspace.state.heatmaps.values():
         heatmap.reset()
       for index, track in enumerate( tracks, start=1 ):
+        self._check_cancelled( job_id )
         for position, box in zip( track.filtered_position, track.boxes ):
           if position is not None:
             role = track.roleAt( box.frame, roles_by_person )

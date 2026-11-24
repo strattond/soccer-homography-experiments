@@ -73,16 +73,34 @@ main { padding: 14px; }
 .frame-controls #frame-input { width: 92px; }
 .frame-controls #frame-slider { flex: 1; min-width: 140px; }
 .range-controls input { width: 90px; }
+.inline-option { display: inline-flex; align-items: center; gap: 5px; }
+.inline-option input { margin: 0; }
 .job-line { display: flex; align-items: center; gap: 10px; min-height: 20px; font-size: .88rem; }
 .job-line progress { width: min(460px, 55vw); height: 15px; }
+.job-logs summary { cursor: pointer; }
+.job-logs .button-row { margin: 8px 0; }
+#logs-content { max-height: 240px; overflow: auto; margin: 0; padding: 8px; border-radius: 4px; color: #e6edf3; background: #18232d; font: 12px/1.45 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .workspace-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(360px, 1fr); align-items: start; gap: 12px; }
 .visual-column, .data-column { min-width: 0; }
 canvas { display: block; max-width: 100%; background: #f7f9fa; }
-#video-canvas { width: 100%; height: auto; border: 1px solid #c7d0d7; }
+#video-canvas { width: 100%; height: auto; border: 1px solid #c7d0d7; touch-action: none; cursor: crosshair; }
+#video-canvas.panning { cursor: grabbing; }
+#video-canvas.pan-ready { cursor: grab; }
 #segment-minimap { width: 100%; height: auto; border: 1px solid #c7d0d7; cursor: crosshair; }
 .video-with-minimap { display: grid; gap: 7px; }
-.segment-minimap-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
-.segment-minimap-wrap span { color: #596874; font-size: .78rem; white-space: nowrap; }
+.segment-minimap-wrap { display: grid; gap: 5px; }
+.segment-minimap-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.segment-minimap-toolbar span { color: #596874; font-size: .78rem; }
+.segment-minimap-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.segment-minimap-actions button { min-height: 30px; padding: 4px 8px; }
+.video-view-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+.video-view-controls #video-label { margin-right: auto; }
+.video-view-controls button { min-width: 34px; }
+.video-pan-controls { display: inline-flex; align-items: center; gap: 3px; }
+.video-pan-controls span { color: #596874; font-size: .8rem; }
+.video-pan-controls button { min-width: 30px; min-height: 30px; padding: 3px 6px; }
+.video-pan-controls #video-pan-mode[aria-pressed="true"] { color: #fff; border-color: #176a43; background: #1d8052; }
+#video-zoom-level { min-width: 44px; text-align: center; color: #596874; font-size: .84rem; }
 #pitch-canvas, #radar-canvas { width: min(100%, 440px); height: auto; border: 1px solid #c7d0d7; }
 #plot-canvas { width: 100%; height: auto; border: 1px solid #c7d0d7; }
 #video-label, .hint { color: #596874; font-size: .84rem; }
@@ -116,6 +134,12 @@ details > summary h2 { display: inline-block; margin-bottom: 12px; }
 .crop-gallery img { width: 90px; height: 110px; object-fit: contain; background: #edf1f3; }
 .maintenance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .maintenance-grid form { display: grid; align-content: start; gap: 7px; padding: 9px; border: 1px solid #e0e5e9; border-radius: 5px; }
+.maintenance-section { display: grid; align-content: start; gap: 7px; min-width: 0; padding: 9px; border: 1px solid #e0e5e9; border-radius: 5px; }
+.maintenance-section .table-wrap { max-height: 220px; }
+.clip-filters { display: flex; gap: 8px; }
+.clip-filters label { flex: 1; }
+.maintenance-action { display: flex; gap: 4px; }
+.maintenance-action button { min-height: 28px; padding: 3px 7px; }
 .file-button { position: relative; overflow: hidden; min-height: 34px; }
 .file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .notice { display: none; margin-bottom: 10px; padding: 9px 12px; border-radius: 5px; }
@@ -136,6 +160,8 @@ details > summary h2 { display: inline-block; margin-bottom: 12px; }
   main { padding: 8px; }
   .topbar { padding: 12px; }
   .top-actions select { flex: 1; min-width: 160px; }
+  .video-section-title { align-items: flex-start; flex-direction: column; }
+  .video-view-controls { width: 100%; justify-content: flex-start; }
   .options-grid, .maintenance-grid { grid-template-columns: minmax(0, 1fr); }
   .form-row { grid-template-columns: 1fr; }
   .mapping-status { align-items: flex-start; flex-direction: column; }

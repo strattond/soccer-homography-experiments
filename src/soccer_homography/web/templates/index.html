@@ -43,30 +43,63 @@
           <button id="run-heatmap" class="secondary">Build heatmaps</button>
           <button id="delete-tracks" class="danger">Delete tracks</button>
           <button id="play-homography" class="secondary">Play homography</button>
+          <button id="stop-homography-playback" class="danger" disabled>Stop playback</button>
           <button id="export-mp4" class="secondary">Export MP4</button>
           <button id="export-gif" class="secondary">Export GIF</button>
+          <label class="inline-option"><input id="export-heatmap" type="checkbox" checked> Include heatmap</label>
+          <label class="inline-option"><input id="export-full-clip" type="checkbox"> Full clip range</label>
         </div>
         <div class="job-line">
           <span id="job-status">No background job</span>
           <progress id="job-progress" max="1" value="0"></progress>
+          <button id="cancel-job" class="danger" disabled>Cancel job</button>
         </div>
+        <details class="job-logs">
+          <summary>Application logs</summary>
+          <div class="button-row">
+            <button id="refresh-logs" class="secondary">Refresh logs</button>
+            <button id="clear-logs" class="secondary">Clear view</button>
+          </div>
+          <pre id="logs-content" aria-live="polite"></pre>
+        </details>
       </section>
 
       <section class="workspace-grid">
         <div class="visual-column">
           <section class="panel">
-            <div class="section-title">
+            <div class="section-title video-section-title">
               <h2>Video frame</h2>
-              <span id="video-label">Load a clip to begin</span>
+              <div class="video-view-controls">
+                <span id="video-label">Load a clip to begin</span>
+                <button id="video-zoom-out" class="secondary" aria-label="Zoom out">−</button>
+                <span id="video-zoom-level">100%</span>
+                <button id="video-zoom-in" class="secondary" aria-label="Zoom in">+</button>
+                <button id="video-view-reset" class="secondary">Reset view</button>
+                <div class="video-pan-controls" role="group" aria-label="Pan video">
+                  <span>Pan</span>
+                  <button id="video-pan-left" class="secondary" aria-label="Pan left" title="Pan left">←</button>
+                  <button id="video-pan-up" class="secondary" aria-label="Pan up" title="Pan up">↑</button>
+                  <button id="video-pan-down" class="secondary" aria-label="Pan down" title="Pan down">↓</button>
+                  <button id="video-pan-right" class="secondary" aria-label="Pan right" title="Pan right">→</button>
+                  <button id="video-pan-mode" class="secondary" aria-pressed="false">Drag to pan</button>
+                </div>
+              </div>
             </div>
             <div class="video-with-minimap">
               <canvas id="video-canvas" width="1280" height="720" aria-label="Video frame calibration canvas"></canvas>
               <div class="segment-minimap-wrap">
                 <canvas id="segment-minimap" width="800" height="48" aria-label="Track segment timeline; click to seek"></canvas>
-                <span id="segment-minimap-label">Select a track to view its segments</span>
+                <div class="segment-minimap-toolbar">
+                  <span id="segment-minimap-label">Select a track to view its segments</span>
+                  <div class="segment-minimap-actions">
+                    <button id="previous-segment" class="secondary">Previous segment</button>
+                    <button id="next-segment" class="secondary">Next segment</button>
+                    <button id="split-segment" class="secondary">Split after current frame</button>
+                  </div>
+                </div>
               </div>
             </div>
-            <p class="hint">Click to select an image point. Then click its matching pitch location. Drag a marker to adjust it; right-click a marker to remove the pair.</p>
+            <p class="hint">Click to select an image point, then its pitch location. Press Escape to cancel a pending point. Drag calibration markers to adjust them; right-click a marker to remove it. Zoom with the wheel or controls, then pan with the arrows, Drag to pan mode, Shift+drag, or the middle mouse button.</p>
           </section>
           <section class="panel">
             <div class="section-title">
@@ -114,9 +147,6 @@
               <button id="assign-person">Assign segment</button>
             </div>
             <div class="button-row">
-              <button id="previous-segment" class="secondary">Previous segment</button>
-              <button id="next-segment" class="secondary">Next segment</button>
-              <button id="split-segment" class="secondary">Split after current frame</button>
               <button id="identify-clip" class="secondary">Suggest role (CLIP)</button>
               <button id="identify-vlm" class="secondary">Suggest role (VLM)</button>
             </div>
@@ -164,10 +194,12 @@
 
           <details class="panel">
             <summary><h2>Track plots</h2></summary>
-            <canvas id="plot-canvas" width="640" height="220"></canvas>
+            <canvas id="plot-canvas" width="800" height="440"></canvas>
           </details>
+        </div>
+      </section>
 
-          <details class="panel">
+      <details class="panel maintenance-panel">
             <summary><h2>Data maintenance</h2></summary>
             <div class="maintenance-grid">
               <form id="video-form">
@@ -175,26 +207,56 @@
                 <label>Video path<input name="file" required placeholder="D:\videos\match.mp4"></label>
                 <button type="submit">Add video</button>
               </form>
+              <section class="maintenance-section">
+                <h3>Registered videos</h3>
+                <div class="table-wrap">
+                  <table><thead><tr><th>ID</th><th>Path</th><th>Action</th></tr></thead><tbody id="maintenance-video-rows"></tbody></table>
+                </div>
+              </section>
               <form id="match-form">
-                <h3>Add match</h3>
+                <h3>Match</h3>
+                <input name="id" type="hidden">
                 <label>Date<input name="date" placeholder="YYYY-MM-DD HH:MM"></label>
                 <label>Home<input name="home" required></label>
                 <label>Away<input name="away" required></label>
                 <label>Division<input name="division" required></label>
-                <button type="submit">Save match</button>
+                <div class="button-row"><button type="submit">Save match</button><button id="match-reset" type="button" class="secondary">New</button></div>
               </form>
+              <section class="maintenance-section">
+                <h3>Registered matches (select to edit)</h3>
+                <div class="table-wrap">
+                  <table><thead><tr><th>ID</th><th>Date</th><th>Match</th><th>Division</th></tr></thead><tbody id="maintenance-match-rows"></tbody></table>
+                </div>
+              </section>
               <form id="camera-form">
-                <h3>Add camera</h3>
+                <h3>Camera</h3>
+                <input name="id" type="hidden">
                 <label>Camera name<input name="name" required></label>
-                <button type="submit">Save camera</button>
+                <div class="button-row"><button type="submit">Save camera</button><button id="camera-reset" type="button" class="secondary">New</button></div>
               </form>
+              <section class="maintenance-section">
+                <h3>Registered cameras (select to edit)</h3>
+                <div class="table-wrap">
+                  <table><thead><tr><th>ID</th><th>Name</th></tr></thead><tbody id="maintenance-camera-rows"></tbody></table>
+                </div>
+              </section>
               <form id="clip-form">
-                <h3>Register clip</h3>
-                <label>Video<select name="video_id" id="maintenance-video-select"></select></label>
+                <h3>Add clips</h3>
+                <label>Videos (select one or more)<select name="video_ids" id="maintenance-video-select" multiple size="5" required></select></label>
                 <label>Match<select name="match_id" id="maintenance-match-select"></select></label>
                 <label>Camera<select name="camera_id" id="maintenance-camera-select"></select></label>
-                <button type="submit">Add clip</button>
+                <button type="submit">Add selected videos as clips</button>
               </form>
+              <section class="maintenance-section">
+                <h3>Clips (filter and reorder)</h3>
+                <div class="clip-filters">
+                  <label>Match<select id="clip-filter-match"></select></label>
+                  <label>Camera<select id="clip-filter-camera"></select></label>
+                </div>
+                <div class="table-wrap">
+                  <table><thead><tr><th>Sequence</th><th>Video</th><th>Action</th></tr></thead><tbody id="maintenance-clip-rows"></tbody></table>
+                </div>
+              </section>
               <form id="squadi-form">
                 <h3>Import Squadi match details</h3>
                 <label>matchDetails.json<input name="matchDetails" type="file" accept="application/json" required></label>
@@ -202,10 +264,15 @@
                 <label>Division index<input name="division_index" type="number" min="0" value="0"></label>
                 <button type="submit">Import division</button>
               </form>
+              <section class="maintenance-section">
+                <h3>Persons</h3>
+                <div class="table-wrap">
+                  <table><thead><tr><th>ID</th><th>First name</th><th>Last name</th></tr></thead><tbody id="maintenance-person-rows"></tbody></table>
+                </div>
+                <button id="maintenance-generic-people" type="button" class="secondary">Add generic people</button>
+              </section>
             </div>
-          </details>
-        </div>
-      </section>
+      </details>
     </main>
   </body>
 </html>

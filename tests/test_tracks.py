@@ -297,6 +297,33 @@ def test_homography_playback_draws_raw_markers_half_transparent_and_smoothed_mar
   assert image.getpixel( smooth_xy ) == ( 255, 0, 0 )
 
 
+def test_homography_export_renderer_renders_at_double_resolution_without_mutating_pitch():
+  pitch = SoccerPitchImage( padding=10 )
+  pitch.makeEmptyPitch()
+  original_pitch = pitch.empty.copy()
+  track = Track(
+      clip=1,
+      id=8,
+      boxes=[ BoundingBox( 1, 2, 3, 4, 0.9, 0, 0 ) ],
+      segments=[ TrackSegment( 0, 0, 17 ) ],
+      raw_position=[ Point2D( 1, 1 ) ],
+      filtered_position=[ Point2D( 50, 30 ) ],
+  )
+  frame = next( HomographyFrameSource( { track.id: track }, { 17: "home_player" } ).iterFrames( 0, 1 ) )
+  renderer = HomographyFrameRenderer( pitch, 440, 292, include_heatmap=False, scale=2 )
+
+  image = renderer.render( frame )
+  smooth_xy = (
+      int( 50 * renderer.scale_width + renderer.pitch.padding ),
+      int( 30 * renderer.scale_length + renderer.pitch.padding ),
+  )
+
+  assert image.size == ( 880, 584 )
+  assert image.getpixel( smooth_xy ) == ( 255, 0, 0 )
+  assert ( pitch.width, pitch.height, pitch.padding ) == ( 420, 272, 10 )
+  np.testing.assert_array_equal( pitch.empty, original_pitch )
+
+
 def test_track_plots_mark_speed_outliers():
   track = Track(
       clip=1,

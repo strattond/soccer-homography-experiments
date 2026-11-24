@@ -65,6 +65,7 @@ class ApplicationWorkspace:
       self.state.db = initDB( db_path )
     self.video_data: VideoData | None = None
     self.current_frame = 0
+    self._capture_frame_index: int | None = None
     self.selected_track_id: int | None = None
     self.participation_roles: dict[ int, ParticipationRole ] = {}
     self.smoother_type = KalmanSmoother
@@ -76,6 +77,7 @@ class ApplicationWorkspace:
       if self.state.cap is not None:
         self.state.cap.release()
         self.state.cap = None
+      self._capture_frame_index = None
       if self.state.db is not None:
         self.state.db.close()
         self.state.db = None
@@ -138,6 +140,7 @@ class ApplicationWorkspace:
       if self.state.cap is not None:
         self.state.cap.release()
       self.state.cap = capture
+      self._capture_frame_index = None
       self.state.videoFile = video.file
       self.state.curClipID = clip_id
       self.state.curHomographyID = None
@@ -166,15 +169,42 @@ class ApplicationWorkspace:
         raise RuntimeError( "Load a video clip before requesting a frame." )
       if self.video_data is None or not 0 <= frame_index < self.video_data.frames:
         raise ValueError( f"Frame {frame_index} is outside the loaded video." )
-      capture.set( cv2.CAP_PROP_POS_FRAMES, frame_index )
+      if self._capture_frame_index != frame_index - 1:
+        capture.set( cv2.CAP_PROP_POS_FRAMES, frame_index )
       success, frame = capture.read()
       if not success:
+        self._capture_frame_index = None
         raise OSError( f"Could not read frame {frame_index} from {self.state.videoFile}." )
       encoded, image = cv2.imencode( ".jpg", frame )
       if not encoded:
         raise RuntimeError( f"Could not encode frame {frame_index}." )
+      self._capture_frame_index = frame_index
       self.current_frame = frame_index
       return image.tobytes()
+
+  def frame_snapshot( self ) -> dict[ str, Any ]:
+    with self.lock:
+      current_frame = self.current_frame
+      tracks = []
+      for track in sorted( self.state.tracks.values(), key=lambda item: item.id ):
+        box = track.getByIndex( current_frame )
+        track_index = track.getListIndex( current_frame )
+        raw = track.raw_position[ track_index ] if track_index is not None and track_index < len( track.raw_position ) else None
+        filtered = track.filtered_position[ track_index ] if track_index is not None and track_index < len( track.filtered_position ) else None
+        segment = track.segmentAt( current_frame )
+        tracks.append( {
+            "id": track.id,
+            "boxes": box.to_dict() if box is not None else None,
+            "person_id": segment.person_id if segment is not None else None,
+            "role": track.roleAt( current_frame, self.participation_roles ),
+            "raw_position": asdict( raw ) if raw is not None else None,
+            "filtered_position": asdict( filtered ) if filtered is not None else None,
+        } )
+      return {
+          "frame": current_frame,
+          "boxes": [ item.to_dict() for item in self.state.boxes.get( current_frame, [] ) ],
+          "tracks": tracks,
+      }
 
   def add_calibration_pair( self, image: Point2D, world: Point2D ) -> int:
     self._validate_point( image, "image" )
