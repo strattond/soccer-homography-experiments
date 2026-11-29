@@ -16,63 +16,61 @@ import cv2
 import duckdb
 import numpy as np
 from flask import (
-  Flask,
-  Response,
-  abort,
-  jsonify,
-  redirect,
-  render_template,
-  request,
-  send_file,
-  session,
-  url_for,
+    Flask,
+    Response,
+    abort,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    session,
+    url_for,
 )
 
 from soccer_homography.data import ParticipationRole, Point2D, roles
 from soccer_homography.db import (
-  Camera,
-  ClipDB,
-  Match,
-  Video,
-  deleteVideo,
-  ensureGenericPersons,
-  getCameraByID,
-  importSquadiDivision,
-  listCameras,
-  listClips,
-  listMatches,
-  listPersons,
-  listVideos,
-  parseMatchDate,
-  reorderClips,
-  upsertCamera,
-  upsertClip,
-  upsertMatch,
-  upsertVideo,
+    Camera,
+    ClipDB,
+    Match,
+    Video,
+    deleteVideo,
+    ensureGenericPersons,
+    getCameraByID,
+    importSquadiDivision,
+    listCameras,
+    listClips,
+    listMatches,
+    listPersons,
+    listVideos,
+    parseMatchDate,
+    reorderClips,
+    upsertCamera,
+    upsertClip,
+    upsertMatch,
+    upsertVideo,
 )
 from soccer_homography.inference.crop_inference import (
-  DEFAULT_IDENTIFICATION_PROMPT,
-  loadIdentificationPrompt,
-  saveIdentificationPrompt,
+    loadIdentificationPrompt,
+    saveIdentificationPrompt,
 )
-from soccer_homography.log import logger
 from soccer_homography.LineDetector import LineDetector
-from soccer_homography.crop_worker import deleteTrackCrops
+from soccer_homography.log import logger
 from soccer_homography.web.jobs import ActiveJobError, WebJobManager
 from soccer_homography.workspace import ApplicationWorkspace
 
-
-ROLE_VALUES: tuple[ ParticipationRole, ... ] = roles
+ROLE_VALUES: tuple[ ParticipationRole, ...] = roles
 DETECTOR_PROFILES = {
-  "quality": ( "x", "engine", ( 1280, 1280 ), 1 ),
-  "balanced": ( "m", "pt", ( 640, 640 ), 8 ),
-  "fast": ( "m", "pt", ( 320, 320 ), 8 ),
+    "quality": ( "x", "engine", ( 1280, 1280 ), 1 ),
+    "balanced": ( "m", "pt", ( 640, 640 ), 8 ),
+    "fast": ( "m", "pt", ( 320, 320 ), 8 ),
 }
 UNSAFE_METHODS = { "POST", "PUT", "PATCH", "DELETE" }
 _WEB_LOG_BUFFER_SIZE = 500
 
 
 class _WebLogHandler( logging.Handler ):
+
   def __init__( self ) -> None:
     super().__init__( level=logging.INFO )
     self._lock = threading.Lock()
@@ -123,9 +121,7 @@ def create_app(
       SESSION_COOKIE_SECURE=session_cookie_secure,
       MAX_CONTENT_LENGTH=16 * 1024 * 1024,
   )
-  app_workspace = workspace or ApplicationWorkspace(
-      os.getenv( "SOCCER_HOMOGRAPHY_DB", "soccer_homography.db" )
-  )
+  app_workspace = workspace or ApplicationWorkspace( os.getenv( "SOCCER_HOMOGRAPHY_DB", "soccer_homography.db" ) )
   jobs = WebJobManager( app_workspace )
   application_logger = logging.getLogger( "SportsTracker" )
   if not any( handler is _web_log_handler for handler in application_logger.handlers ):
@@ -142,16 +138,16 @@ def create_app(
       return None
     if not session.get( "authenticated" ):
       if request.path.startswith( "/api/" ):
-        return jsonify( { "error": "Authentication required." } ), 401
+        return jsonify( { "error": "Authentication required."} ), 401
       return redirect( url_for( "login" ) )
     if request.method in UNSAFE_METHODS:
       expected = session.get( "csrf_token", "" )
       supplied = request.headers.get( "X-CSRF-Token", "" )
       if not expected or not hmac.compare_digest( expected, supplied ):
-        return jsonify( { "error": "Invalid or missing CSRF token." } ), 400
+        return jsonify( { "error": "Invalid or missing CSRF token."} ), 400
       job = jobs.status()
       if job is not None and job[ "status" ] in ( "running", "cancelling" ) and request.endpoint not in ( "logout", "api_cancel_job" ):
-        return jsonify( { "error": f"Wait for the {job['kind']} job to finish before changing the workspace." } ), 409
+        return jsonify( { "error": f"Wait for the {job['kind']} job to finish before changing the workspace."} ), 409
     return None
 
   @app.after_request
@@ -168,21 +164,21 @@ def create_app(
 
   @app.errorhandler( ValueError )
   def invalid_request( error: ValueError ):
-    return jsonify( { "error": str( error ) } ), 400
+    return jsonify( { "error": str( error )} ), 400
 
   @app.errorhandler( ActiveJobError )
   def active_job_conflict( error: ActiveJobError ):
-    return jsonify( { "error": str( error ) } ), 409
+    return jsonify( { "error": str( error )} ), 409
 
   @app.errorhandler( duckdb.Error )
   def database_error( error: duckdb.Error ):
     logger.exception( "Web request failed while accessing DuckDB." )
-    return jsonify( { "error": str( error ) } ), 500
+    return jsonify( { "error": str( error )} ), 500
 
   @app.errorhandler( OSError )
   def os_error( error: OSError ):
     logger.exception( "Web request failed while accessing a local file." )
-    return jsonify( { "error": str( error ) } ), 400
+    return jsonify( { "error": str( error )} ), 400
 
   @app.get( "/login" )
   def login():
@@ -318,9 +314,7 @@ def create_app(
     if profile is not None and profile not in DETECTOR_PROFILES:
       raise ValueError( "Unsupported detector profile." )
     crop_count = model.get( "crops_per_segment" )
-    if crop_count is not None and (
-        isinstance( crop_count, bool ) or not isinstance( crop_count, int ) or not 1 <= crop_count <= 50
-    ):
+    if crop_count is not None and ( isinstance( crop_count, bool ) or not isinstance( crop_count, int ) or not 1 <= crop_count <= 50 ):
       raise ValueError( "crops_per_segment must be an integer from 1 to 50." )
     identification_model = model.get( "identification_model" )
     if identification_model is not None and identification_model not in ( "CLIP", "VLM" ):
@@ -353,7 +347,7 @@ def create_app(
     with app_workspace.lock:
       options = app_workspace.state.imgOpts
       if not options.showHough:
-        return jsonify( { "lines": [] } )
+        return jsonify( { "lines": []} )
       encoded = app_workspace.frame_jpeg( frame_index )
       image = cv2.imdecode( np.frombuffer( encoded, dtype=np.uint8 ), cv2.IMREAD_COLOR )
       if image is None:
@@ -361,16 +355,16 @@ def create_app(
       gray = cv2.cvtColor( image, cv2.COLOR_BGR2GRAY )
       lines = LineDetector( options ).getLines( gray )
       coordinates = [] if lines is None else lines.reshape( -1, 4 ).tolist()
-      return jsonify( { "lines": coordinates } )
+      return jsonify( { "lines": coordinates} )
 
   @app.get( "/api/identification-prompt" )
   def api_get_identification_prompt():
-    return jsonify( { "prompt": loadIdentificationPrompt() } )
+    return jsonify( { "prompt": loadIdentificationPrompt()} )
 
   @app.post( "/api/calibration/save" )
   def api_save_calibration():
     homography_id = app_workspace.save_homography()
-    return jsonify( { "homography_id": homography_id } )
+    return jsonify( { "homography_id": homography_id} )
 
   @app.get( "/api/calibration/export" )
   def api_export_calibration():
@@ -379,7 +373,7 @@ def create_app(
     return Response(
         json.dumps( payload, indent=2 ),
         mimetype="application/json",
-        headers={ "Content-Disposition": "attachment; filename=homography.json" },
+        headers={ "Content-Disposition": "attachment; filename=homography.json"},
     )
 
   @app.post( "/api/calibration/import" )
@@ -392,7 +386,7 @@ def create_app(
       app_workspace.state.data.load_dict( homography )
       app_workspace.compute_homography()
       homography_id = app_workspace.save_homography()
-    return jsonify( { "homography_id": homography_id, "state": app_workspace.snapshot() } )
+    return jsonify( { "homography_id": homography_id, "state": app_workspace.snapshot()} )
 
   @app.post( "/api/jobs/detection" )
   def api_detection():
@@ -437,7 +431,7 @@ def create_app(
     if not isinstance( prompt, str ) or not prompt.strip():
       raise ValueError( "The identification prompt cannot be empty." )
     saveIdentificationPrompt( prompt )
-    return jsonify( { "prompt": prompt.strip() } )
+    return jsonify( { "prompt": prompt.strip()} )
 
   @app.post( "/api/jobs/heatmap" )
   def api_heatmap():
@@ -450,13 +444,15 @@ def create_app(
     include_heatmap = payload.get( "include_heatmap", True )
     if not isinstance( full_clip_range, bool ) or not isinstance( include_heatmap, bool ):
       raise ValueError( "full_clip_range and include_heatmap must be booleans." )
-    return jsonify( jobs.start_export(
-        integer( payload, "start", minimum=0, default=0 ),
-        integer( payload, "end", minimum=0, default=0 ),
-        str( payload.get( "format", "mp4" ) ),
-        include_heatmap,
-        full_clip_range,
-    ) ), 202
+    return jsonify(
+        jobs.start_export(
+            integer( payload, "start", minimum=0, default=0 ),
+            integer( payload, "end", minimum=0, default=0 ),
+            str( payload.get( "format", "mp4" ) ),
+            include_heatmap,
+            full_clip_range,
+        )
+    ), 202
 
   @app.get( "/api/exports/<job_id>" )
   def api_download_export( job_id: str ):
@@ -469,7 +465,7 @@ def create_app(
 
   @app.get( "/api/jobs" )
   def api_job_status():
-    return jsonify( { "job": jobs.status() } )
+    return jsonify( { "job": jobs.status()} )
 
   @app.post( "/api/jobs/cancel" )
   def api_cancel_job():
@@ -481,7 +477,7 @@ def create_app(
     if not raw_after.isdecimal():
       raise ValueError( "after must be a non-negative integer." )
     records, latest_id = _web_log_handler.after( int( raw_after ) )
-    return jsonify( { "records": records, "latest_id": latest_id } )
+    return jsonify( { "records": records, "latest_id": latest_id} )
 
   @app.get( "/api/heatmaps/<role>.png" )
   def api_heatmap_image( role: str ):
@@ -498,7 +494,7 @@ def create_app(
     raw_track_id = request.args.get( "track_id", "" )
     if not raw_track_id.isdecimal():
       raise ValueError( "track_id must be a positive integer." )
-    return jsonify( { "crops": jobs.crops( int( raw_track_id ) ) } )
+    return jsonify( { "crops": jobs.crops( int( raw_track_id ) )} )
 
   @app.post( "/api/tracks/<int:track_id>/person" )
   def api_assign_person( track_id: int ):
@@ -533,7 +529,7 @@ def create_app(
   @app.post( "/api/participants/generic" )
   def api_add_generic():
     count = app_workspace.add_generic_people()
-    return jsonify( { "added": count, "state": app_workspace.snapshot() } )
+    return jsonify( { "added": count, "state": app_workspace.snapshot()} )
 
   @app.patch( "/api/participants/<int:person_id>" )
   def api_update_participant( person_id: int ):
@@ -551,23 +547,21 @@ def create_app(
       if track is None:
         raise ValueError( f"Track {track_id} was not found." )
       return jsonify( {
-          "track_id": track_id,
-          "frames": [
-              {
-                  "frame": box.frame,
-                  "raw_position": as_point( track.raw_position, index ),
-                  "raw_velocity": as_point( track.raw_velocity, index ),
-                  "filtered_position": as_point( track.filtered_position, index ),
-                  "filtered_velocity": as_point( track.filtered_velocity, index ),
-              }
-              for index, box in enumerate( track.boxes )
-          ],
+          "track_id":
+              track_id,
+          "frames": [ {
+              "frame": box.frame,
+              "raw_position": as_point( track.raw_position, index ),
+              "raw_velocity": as_point( track.raw_velocity, index ),
+              "filtered_position": as_point( track.filtered_position, index ),
+              "filtered_velocity": as_point( track.filtered_velocity, index ),
+          } for index, box in enumerate( track.boxes ) ],
       } )
 
   @app.get( "/api/maintenance" )
   def api_maintenance():
     with app_workspace.lock:
-      conn = app_workspace._connection()
+      conn = app_workspace.connection()
       videos = listVideos( conn )
       matches = listMatches( conn )
       cameras = listCameras( conn )
@@ -575,36 +569,36 @@ def create_app(
       matches_by_id = { item.id: item for item in matches }
       cameras_by_id = { item.id: item for item in cameras }
       return jsonify( {
-          "videos": [ { "id": item.id, "file": item.file } for item in videos ],
-          "matches": [
-              {
-                  "id": item.id,
-                  "date": item.date.isoformat( " " ) if item.date else "",
-                  "home": item.home,
-                  "away": item.away,
-                  "division": item.division,
-              } for item in matches
-          ],
-          "cameras": [ { "id": item.id, "name": item.name } for item in cameras ],
-          "clips": [
-              {
-                  "id": item.id,
-                  "video_id": item.video_id,
-                  "match_id": item.match_id,
-                  "camera_id": item.camera_id,
-                  "sequence": item.sequence,
-                  "video": videos_by_id[ item.video_id ].file if item.video_id in videos_by_id else f"Video {item.video_id}",
-                  "match": (
-                      f"{matches_by_id[item.match_id].home} v {matches_by_id[item.match_id].away}"
-                      if item.match_id in matches_by_id else f"Match {item.match_id}"
-                  ),
-                  "camera": cameras_by_id[ item.camera_id ].name if item.camera_id in cameras_by_id else f"Camera {item.camera_id}",
-              } for item in listClips( conn )
-          ],
-          "persons": [
-              { "id": item.id, "first_name": item.first_name, "last_name": item.last_name }
-              for item in listPersons( conn )
-          ],
+          "videos": [ {
+              "id": item.id,
+              "file": item.file
+          } for item in videos ],
+          "matches": [ {
+              "id": item.id,
+              "date": item.date.isoformat( " " ) if item.date else "",
+              "home": item.home,
+              "away": item.away,
+              "division": item.division,
+          } for item in matches ],
+          "cameras": [ {
+              "id": item.id,
+              "name": item.name
+          } for item in cameras ],
+          "clips": [ {
+              "id": item.id,
+              "video_id": item.video_id,
+              "match_id": item.match_id,
+              "camera_id": item.camera_id,
+              "sequence": item.sequence,
+              "video": videos_by_id[ item.video_id ].file if item.video_id in videos_by_id else f"Video {item.video_id}",
+              "match": ( f"{matches_by_id[item.match_id].home} v {matches_by_id[item.match_id].away}" if item.match_id in matches_by_id else f"Match {item.match_id}" ),
+              "camera": cameras_by_id[ item.camera_id ].name if item.camera_id in cameras_by_id else f"Camera {item.camera_id}",
+          } for item in listClips( conn ) ],
+          "persons": [ {
+              "id": item.id,
+              "first_name": item.first_name,
+              "last_name": item.last_name
+          } for item in listPersons( conn ) ],
       } )
 
   @app.post( "/api/maintenance/videos" )
@@ -619,20 +613,20 @@ def create_app(
     if not opened:
       raise ValueError( "OpenCV could not open the selected video file." )
     with app_workspace.lock:
-      upsertVideo( app_workspace._connection(), Video( 0, filename.strip() ) )
-      app_workspace._connection().commit()
-    return jsonify( { "saved": True } ), 201
+      upsertVideo( app_workspace.connection(), Video( 0, filename.strip() ) )
+      app_workspace.connection().commit()
+    return jsonify( { "saved": True} ), 201
 
   @app.delete( "/api/maintenance/videos/<int:video_id>" )
   def api_delete_video( video_id: int ):
     with app_workspace.lock:
-      conn = app_workspace._connection()
+      conn = app_workspace.connection()
       try:
         deleteVideo( conn, video_id )
         conn.commit()
       except duckdb.ConstraintException:
-        return jsonify( { "error": "Remove the video's clips before removing the video." } ), 409
-    return jsonify( { "deleted": True } )
+        return jsonify( { "error": "Remove the video's clips before removing the video."} ), 409
+    return jsonify( { "deleted": True} )
 
   @app.post( "/api/maintenance/matches" )
   def api_save_match():
@@ -645,15 +639,15 @@ def create_app(
           away=required_string( payload, "away" ),
           division=required_string( payload, "division" ),
       )
-      result = upsertMatch( app_workspace._connection(), match )
-      app_workspace._connection().commit()
-    return jsonify( { "id": result.id } ), 201
+      result = upsertMatch( app_workspace.connection(), match )
+      app_workspace.connection().commit()
+    return jsonify( { "id": result.id} ), 201
 
   @app.post( "/api/maintenance/cameras" )
   def api_save_camera():
     payload = object_payload()
     with app_workspace.lock:
-      conn = app_workspace._connection()
+      conn = app_workspace.connection()
       camera = Camera(
           integer( payload, "id", minimum=0, default=0 ),
           required_string( payload, "name" ),
@@ -669,8 +663,8 @@ def create_app(
           result = upsertCamera( conn, camera )
           conn.commit()
       except duckdb.ConstraintException:
-        return jsonify( { "error": "A camera with that name already exists or is still referenced." } ), 409
-    return jsonify( { "id": result.id } ), 201
+        return jsonify( { "error": "A camera with that name already exists or is still referenced."} ), 409
+    return jsonify( { "id": result.id} ), 201
 
   @app.post( "/api/maintenance/clips" )
   def api_add_clip():
@@ -679,11 +673,7 @@ def create_app(
     if raw_video_ids is None:
       video_ids = [ integer( payload, "video_id", minimum=1 ) ]
     else:
-      if (
-          not isinstance( raw_video_ids, list )
-          or not raw_video_ids
-          or any( isinstance( item, bool ) or not isinstance( item, int ) or item < 1 for item in raw_video_ids )
-      ):
+      if ( not isinstance( raw_video_ids, list ) or not raw_video_ids or any( isinstance( item, bool ) or not isinstance( item, int ) or item < 1 for item in raw_video_ids ) ):
         raise ValueError( "video_ids must be a non-empty array of positive video IDs." )
       if len( set( raw_video_ids ) ) != len( raw_video_ids ):
         raise ValueError( "video_ids must not contain duplicates." )
@@ -691,7 +681,7 @@ def create_app(
     match_id = integer( payload, "match_id", minimum=1 )
     camera_id = integer( payload, "camera_id", minimum=1 )
     with app_workspace.lock:
-      conn = app_workspace._connection()
+      conn = app_workspace.connection()
       existing = listClips( conn, match_id=match_id, camera_id=camera_id )
       existing_video_ids = { clip.video_id for clip in existing }
       known_video_ids = { video.id for video in listVideos( conn ) }
@@ -702,19 +692,19 @@ def create_app(
       next_sequence = max( ( clip.sequence for clip in existing ), default=-1 ) + 1
       conn.execute( "BEGIN TRANSACTION" )
       try:
-        added = [
-            upsertClip(
-                conn,
-                ClipDB( 0, video_id, match_id, camera_id, next_sequence + offset ),
-            )
-            for offset, video_id in enumerate( to_add )
-        ]
+        added = [ upsertClip(
+            conn,
+            ClipDB( 0, video_id, match_id, camera_id, next_sequence + offset ),
+        ) for offset, video_id in enumerate( to_add ) ]
         conn.commit()
       except Exception:
         conn.rollback()
         raise
     return jsonify( {
-        "clips": [ { "id": clip.id, "sequence": clip.sequence } for clip in added ],
+        "clips": [ {
+            "id": clip.id,
+            "sequence": clip.sequence
+        } for clip in added ],
         "skipped": len( video_ids ) - len( added ),
     } ), 201
 
@@ -725,7 +715,7 @@ def create_app(
     if not isinstance( clip_ids, list ) or any( isinstance( item, bool ) or not isinstance( item, int ) for item in clip_ids ):
       raise ValueError( "clip_ids must be an array of clip IDs." )
     with app_workspace.lock:
-      conn = app_workspace._connection()
+      conn = app_workspace.connection()
       clips = listClips(
           conn,
           match_id=integer( payload, "match_id", minimum=1 ),
@@ -735,13 +725,13 @@ def create_app(
       if set( clip_ids ) != set( by_id ) or len( clip_ids ) != len( by_id ):
         raise ValueError( "The submitted clip order must include each filtered clip exactly once." )
       reorderClips( conn, [ ClipDB( by_id[ clip_id ].id, 0, 0, 0, sequence ) for sequence, clip_id in enumerate( clip_ids ) ] )
-    return jsonify( { "saved": True } )
+    return jsonify( { "saved": True} )
 
   @app.post( "/api/maintenance/generic-people" )
   def api_ensure_generic():
     with app_workspace.lock:
-      people = ensureGenericPersons( app_workspace._connection() )
-    return jsonify( { "count": len( people ) } )
+      people = ensureGenericPersons( app_workspace.connection() )
+    return jsonify( { "count": len( people )} )
 
   @app.post( "/api/maintenance/import-squadi" )
   def api_import_squadi():
@@ -780,7 +770,7 @@ def create_app(
               for fixture in round_fixtures.matches:
                 match_teams[ int( fixture.id ) ] = ( fixture.home, fixture.away )
       with app_workspace.lock:
-        result = importSquadiDivision( app_workspace._connection(), division, match_teams )
+        result = importSquadiDivision( app_workspace.connection(), division, match_teams )
       return jsonify( {
           "matches_created": result.matches_created,
           "persons_created": result.persons_created,
@@ -805,16 +795,10 @@ def _apply_identified_role(
       raise ValueError( f"Track {track_id} has no segment at frame {frame}." )
     if role in ( "home_player", "home_goalkeeper", "away_player", "away_goalkeeper" ):
       assigned_ids = {
-          item.person_id
-          for other_track in workspace.state.tracks.values()
-          for item in other_track.segments
-          if item.person_id is not None and not ( other_track is track and item is segment )
+          item.person_id for other_track in workspace.state.tracks.values() for item in other_track.segments if item.person_id is not None and not ( other_track is track and item is segment )
       }
       participant = next(
-          (
-              item for item in workspace._connection_participants()
-              if item.is_placeholder and item.role == role and item.person_id.id not in assigned_ids
-          ),
+          ( item for item in workspace.connection_participants() if item.is_placeholder and item.role == role and item.person_id.id not in assigned_ids ),
           None,
       )
       if participant is None:
@@ -834,10 +818,7 @@ def _rename_referenced_camera(
   conn.begin()
   try:
     replacement = upsertCamera( conn, Camera( 0, camera.name ) )
-    clips_by_match = {
-        match_id: listClips( conn, match_id=match_id, camera_id=replacement.id )
-        for match_id in { clip.match_id for clip in referenced_clips }
-    }
+    clips_by_match = { match_id: listClips( conn, match_id=match_id, camera_id=replacement.id ) for match_id in { clip.match_id for clip in referenced_clips } }
     minimum_sequence = min( ( clip.sequence for clip in referenced_clips ), default=0 )
     temporary_sequence = minimum_sequence - len( referenced_clips ) - 1
     for offset, clip in enumerate( referenced_clips ):
@@ -941,7 +922,7 @@ def point_value( payload: dict[ str, Any ], key: str ) -> Point2D:
 def as_point( points: list[ Point2D ], index: int ) -> dict[ str, float ] | None:
   if index >= len( points ) or points[ index ] is None:
     return None
-  return { "x": points[ index ].x, "y": points[ index ].y }
+  return { "x": points[ index ].x, "y": points[ index ].y}
 
 
 def main() -> None:

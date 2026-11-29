@@ -49,14 +49,14 @@ class ModelOptions:
 @dataclass
 class AppState:
   # yapf: disable
-  
+
   # Point tracking
   last_image_click: SelectionPoint | None            = None
   sel_world_point:  SelectionPoint | None            = None
-  
+
   # Current homography
   data:             Homography                       = field( default_factory=Homography )
-  
+
   # Soccer pitch controls
   cfg:              SoccerPitchConfiguration         = field( default_factory=SoccerPitchConfiguration )
   colors:           SoccerPitchColors                = field( default_factory=SoccerPitchColors )

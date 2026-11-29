@@ -2,10 +2,8 @@
 
 import json
 import queue
-import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
-from typing import Any
 
 import cv2
 import duckdb
@@ -13,69 +11,64 @@ import pyarrow as pa
 from PIL import Image, ImageTk
 
 from soccer_homography.appState import AppState
+from soccer_homography.crop_worker import deleteTrackCrops
 from soccer_homography.data import (
-  CHUNK_SIZE,
-  BoundingBox,
-  Homography,
-  ParticipationRole,
-  SelectionPoint,
-  Track,
-  TrackData,
-  TrackSegment,
-  VideoData,
+    CHUNK_SIZE,
+    BoundingBox,
+    Homography,
+    ParticipationRole,
+    SelectionPoint,
+    Track,
+    TrackData,
+    TrackSegment,
+    VideoData,
 )
 from soccer_homography.db import (
-  TrackSegmentDB,
-  addGenericPeopleToMatch,
-  deleteTrackingChunks,
-  deleteTrackSegments,
-  getCameraByID,
-  getClipByID,
-  getClipHomography,
-  getMatchByID,
-  getVideoByID,
-  initDB,
-  listClipParticipants,
-  listClips,
-  listTrackSegments,
-  readDetectionChunks,
-  readTrackingChunks,
-  replaceTrackSegments,
-  saveClipHomography,
-  writeBatchDetections,
-  writeBatchTracking,
+    TrackSegmentDB,
+    addGenericPeopleToMatch,
+    deleteTrackingChunks,
+    deleteTrackSegments,
+    getCameraByID,
+    getClipByID,
+    getClipHomography,
+    getMatchByID,
+    getVideoByID,
+    initDB,
+    listClipParticipants,
+    listClips,
+    listTrackSegments,
+    readDetectionChunks,
+    readTrackingChunks,
+    replaceTrackSegments,
+    saveClipHomography,
+    writeBatchDetections,
+    writeBatchTracking,
 )
 from soccer_homography.db.chunk_writer import AsyncChunkWriter
 from soccer_homography.encoder import BaseVideoEncoder
 from soccer_homography.log import logger, logging
 from soccer_homography.SportsTracker import (
-  Command,
-  CommandType,
-  FrameResult,
-  Output,
-  OutputType,
-  SportsTracker,
+    Command,
+    CommandType,
+    FrameResult,
+    Output,
+    OutputType,
+    SportsTracker,
 )
 from soccer_homography.ui import (
-  Configuration,
-  DataMaintenance,
-  FrameMinimap,
-  HomographyUI,
-  LabelledSpinBox,
-  LivePreview,
-  MainCanvasController,
-  ProgressBarETA,
-  RadarCanvas,
-  Slider,
+    Configuration,
+    DataMaintenance,
+    FrameMinimap,
+    HomographyUI,
+    LabelledSpinBox,
+    LivePreview,
+    MainCanvasController,
+    ProgressBarETA,
+    RadarCanvas,
+    Slider,
 )
-from soccer_homography.crop_worker import deleteTrackCrops
 from soccer_homography.ui.frameminimap import TrackingType
 from soccer_homography.workspace import ApplicationWorkspace
-
-
-def _compatibility_dependency( name: str, fallback: Any ) -> Any:
-  package = sys.modules.get( "soccer_homography" )
-  return getattr( package, name, fallback ) if package is not None else fallback
 
 
 class App:
@@ -459,8 +452,8 @@ class App:
         self.appState.data.load_dict( stored_homography.payload )
         self.appState.curHomographyID = stored_homography.homography_id
     try:
-      self.appState.boxes.update( _compatibility_dependency( "readDetectionChunks", readDetectionChunks )( clip_id ) )
-      self.appState.tracks.update( _compatibility_dependency( "readTrackingChunks", readTrackingChunks )( clip_id ) )
+      self.appState.boxes.update( readDetectionChunks( clip_id ) )
+      self.appState.tracks.update( readTrackingChunks( clip_id ) )
       if self.appState.db is not None:
         segments_by_track: dict[ int, list[ TrackSegment ] ] = {}
         for saved in listTrackSegments( self.appState.db, clip_id ):
@@ -468,8 +461,7 @@ class App:
         for track_id, segments in segments_by_track.items():
           if track_id in self.appState.tracks:
             self.appState.tracks[ track_id ].segments = segments
-        participants = _compatibility_dependency( "listClipParticipants", listClipParticipants )
-        self.participationRoles = { participant.person_id.id: participant.role for participant in participants( self.appState.db, clip_id ) }
+        self.participationRoles = { participant.person_id.id: participant.role for participant in listClipParticipants( self.appState.db, clip_id ) }
     except ( duckdb.Error, OSError, ValueError, pa.ArrowException ) as error:
       logger.exception( f"Could not load tracking data for clip {clip_id}." )
       messagebox.showerror( "Load tracking data failed", str( error ), parent=self.root )
@@ -491,7 +483,7 @@ class App:
       self.minimap.markFramesAsDone( list( processed_frames ) )
     self.minimap.setCurrentFrame( 0 )
     if self.appState.tracks and self.appState.data.hom4k is not None:
-      self.refreshHomographyData( 0, )
+      self.refreshHomographyData( 0,)
     workspace = getattr( self, "workspace", None )
     if workspace is not None:
       workspace.video_data = vidData
@@ -522,8 +514,7 @@ class App:
   def onRoleChanged( self ) -> None:
     self.tabData.tabTracks.refreshPeople()
     if self.appState.db is not None and self.appState.curClipID > 0:
-      participants = _compatibility_dependency( "listClipParticipants", listClipParticipants )
-      self.participationRoles = { participant.person_id.id: participant.role for participant in participants( self.appState.db, self.appState.curClipID ) }
+      self.participationRoles = { participant.person_id.id: participant.role for participant in listClipParticipants( self.appState.db, self.appState.curClipID ) }
       workspace = getattr( self, "workspace", None )
       if workspace is not None:
         workspace.participation_roles = dict( self.participationRoles )
@@ -795,7 +786,7 @@ class App:
         if frame_numbers:
           self.minimap.markFramesAsDone( frame_numbers )
           self.minimap.redraw()
-        if selected_track_updated:
+        if selected_track_updated and self.curTrackID is not None:
           track = self.appState.tracks.get( self.curTrackID )
           if track is not None:
             self.minimap.setTrackSegments( track.segments )
@@ -901,9 +892,9 @@ class App:
 
     try:
       self.tracking_writer.waitForPending()
-      deleted_chunks = _compatibility_dependency( "deleteTrackingChunks", deleteTrackingChunks )( clip_id )
-      deleted_crops = _compatibility_dependency( "deleteTrackCrops", deleteTrackCrops )( clip_id )
-      _compatibility_dependency( "deleteTrackSegments", deleteTrackSegments )( self.appState.db, clip_id )
+      deleted_chunks = deleteTrackingChunks( clip_id )
+      deleted_crops = deleteTrackCrops( clip_id )
+      deleteTrackSegments( self.appState.db, clip_id )
     except ( duckdb.Error, OSError, RuntimeError, ValueError ) as error:
       logger.exception( f"Could not delete tracks for clip {clip_id}." )
       messagebox.showerror( "Delete tracks failed", str( error ), parent=self.root )

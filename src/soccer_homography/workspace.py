@@ -7,40 +7,38 @@ from pathlib import Path
 from typing import Any
 
 import cv2
-import numpy as np
-import pyarrow as pa
 import duckdb
+import pyarrow as pa
 
 from soccer_homography.appState import AppState
 from soccer_homography.data import (
-  ExponentialSmoother,
-  Homography,
-  KalmanSmoother,
-  ParticipationRole,
-  Point2D,
-  SelectionPoint,
-  Track,
-  TrackSegment,
-  VideoData,
+    ExponentialSmoother,
+    Homography,
+    KalmanSmoother,
+    ParticipationRole,
+    Point2D,
+    SelectionPoint,
+    TrackSegment,
+    VideoData,
 )
 from soccer_homography.db import (
-  PersonParticipationDB,
-  TrackSegmentDB,
-  addGenericPeopleToMatch,
-  getCameraByID,
-  getClipByID,
-  getClipHomography,
-  getMatchByID,
-  getVideoByID,
-  initDB,
-  listClipParticipants,
-  listClips,
-  listTrackSegments,
-  readDetectionChunks,
-  readTrackingChunks,
-  replaceTrackSegments,
-  saveClipHomography,
-  upsertPersonParticipation,
+    PersonParticipationDB,
+    TrackSegmentDB,
+    addGenericPeopleToMatch,
+    getCameraByID,
+    getClipByID,
+    getClipHomography,
+    getMatchByID,
+    getVideoByID,
+    initDB,
+    listClipParticipants,
+    listClips,
+    listTrackSegments,
+    readDetectionChunks,
+    readTrackingChunks,
+    replaceTrackSegments,
+    saveClipHomography,
+    upsertPersonParticipation,
 )
 from soccer_homography.log import logger
 
@@ -84,7 +82,7 @@ class ApplicationWorkspace:
 
   def clips( self ) -> list[ dict[ str, Any ] ]:
     with self.lock:
-      conn = self._connection()
+      conn = self.connection()
       result = []
       for clip in listClips( conn ):
         video = getVideoByID( conn, clip.video_id )
@@ -105,7 +103,7 @@ class ApplicationWorkspace:
 
   def load_clip( self, clip_id: int ) -> VideoData:
     with self.lock:
-      conn = self._connection()
+      conn = self.connection()
       clip = getClipByID( conn, clip_id )
       if clip is None:
         raise ValueError( f"Clip {clip_id} was not found." )
@@ -123,13 +121,8 @@ class ApplicationWorkspace:
         tracks = readTrackingChunks( clip_id )
         segments_by_track: dict[ int, list[ TrackSegment ] ] = {}
         for saved in listTrackSegments( conn, clip_id ):
-          segments_by_track.setdefault( saved.track_id, [] ).append(
-              TrackSegment( saved.frame_start, saved.frame_end, saved.person_id )
-          )
-        roles = {
-            participant.person_id.id: participant.role
-            for participant in listClipParticipants( conn, clip_id )
-        }
+          segments_by_track.setdefault( saved.track_id, [] ).append( TrackSegment( saved.frame_start, saved.frame_end, saved.person_id ) )
+        roles = { participant.person_id.id: participant.role for participant in listClipParticipants( conn, clip_id ) }
       except ( duckdb.Error, OSError, ValueError, pa.ArrowException ):
         capture.release()
         raise
@@ -207,8 +200,8 @@ class ApplicationWorkspace:
       }
 
   def add_calibration_pair( self, image: Point2D, world: Point2D ) -> int:
-    self._validate_point( image, "image" )
-    self._validate_point( world, "pitch" )
+    self.validate_point( image, "image" )
+    self.validate_point( world, "pitch" )
     with self.lock:
       self.state.data.img_pts_4k.append( SelectionPoint( coords=image ) )
       self.state.data.world_pts.append( SelectionPoint( coords=world ) )
@@ -216,7 +209,7 @@ class ApplicationWorkspace:
       return len( self.state.data.img_pts_4k ) - 1
 
   def update_calibration_point( self, index: int, coordinate: str, point: Point2D ) -> None:
-    self._validate_point( point, coordinate )
+    self.validate_point( point, coordinate )
     with self.lock:
       if len( self.state.data.img_pts_4k ) != len( self.state.data.world_pts ):
         raise ValueError( "Image and pitch calibration points are not paired." )
@@ -260,7 +253,7 @@ class ApplicationWorkspace:
       if self.state.curClipID <= 0:
         raise ValueError( "Load a registered clip before saving its homography." )
       saved = saveClipHomography(
-          self._connection(),
+          self.connection(),
           self.state.curClipID,
           self.state.data.to_dict(),
           homography_id=self.state.curHomographyID,
@@ -286,10 +279,7 @@ class ApplicationWorkspace:
       segment = track.segmentAt( frame )
       if segment is None:
         raise ValueError( f"Track {track_id} has no segment at frame {frame}." )
-      revised = [
-          TrackSegment( item.frame_start, item.frame_end, person_id if item is segment else item.person_id )
-          for item in track.segments
-      ]
+      revised = [ TrackSegment( item.frame_start, item.frame_end, person_id if item is segment else item.person_id ) for item in track.segments ]
       self.persist_segments( track_id, revised )
       track.segments = revised
 
@@ -318,25 +308,22 @@ class ApplicationWorkspace:
     if self.state.curClipID <= 0:
       raise ValueError( "Load a registered clip before updating track segments." )
     replaceTrackSegments(
-        self._connection(),
+        self.connection(),
         self.state.curClipID,
         track_id,
-        [
-            TrackSegmentDB( self.state.curClipID, track_id, segment.person_id, segment.frame_start, segment.frame_end )
-            for segment in segments
-        ],
+        [ TrackSegmentDB( self.state.curClipID, track_id, segment.person_id, segment.frame_start, segment.frame_end ) for segment in segments ],
     )
 
   def update_participant_role( self, person_id: int, role: ParticipationRole ) -> None:
     with self.lock:
       participant = next(
-          ( item for item in listClipParticipants( self._connection(), self.state.curClipID ) if item.person_id.id == person_id ),
+          ( item for item in listClipParticipants( self.connection(), self.state.curClipID ) if item.person_id.id == person_id ),
           None,
       )
       if participant is None:
         raise ValueError( f"Person {person_id} is not a participant in the loaded clip." )
       upsertPersonParticipation(
-          self._connection(),
+          self.connection(),
           PersonParticipationDB(
               match_id=participant.match_id.id,
               person_id=person_id,
@@ -349,16 +336,16 @@ class ApplicationWorkspace:
 
   def add_generic_people( self ) -> int:
     with self.lock:
-      clip = getClipByID( self._connection(), self.state.curClipID )
+      clip = getClipByID( self.connection(), self.state.curClipID )
       if clip is None:
         raise ValueError( "Load a registered clip before adding generic participants." )
-      return len( addGenericPeopleToMatch( self._connection(), clip.match_id ) )
+      return len( addGenericPeopleToMatch( self.connection(), clip.match_id ) )
 
   def participants( self ):
     with self.lock:
       if self.state.curClipID <= 0:
         return []
-      return listClipParticipants( self._connection(), self.state.curClipID )
+      return listClipParticipants( self.connection(), self.state.curClipID )
 
   def snapshot( self ) -> dict[ str, Any ]:
     with self.lock:
@@ -380,10 +367,7 @@ class ApplicationWorkspace:
             "raw_position": asdict( raw ) if raw is not None else None,
             "filtered_position": asdict( filtered ) if filtered is not None else None,
         } )
-      processed_frames = sorted(
-          { int( frame ) for frame in self.state.boxes }
-          | { int( box.frame ) for track in self.state.tracks.values() for box in track.boxes }
-      )
+      processed_frames = sorted( { int( frame ) for frame in self.state.boxes } | { int( box.frame ) for track in self.state.tracks.values() for box in track.boxes } )
       processed_ranges: list[ list[ int ] ] = []
       for frame in processed_frames:
         if not processed_ranges or frame > processed_ranges[ -1 ][ 1 ] + 1:
@@ -392,10 +376,14 @@ class ApplicationWorkspace:
           processed_ranges[ -1 ][ 1 ] = frame
       video_data = self.video_data
       return {
-          "clip_id": self.state.curClipID if self.state.curClipID > 0 else None,
-          "video": self.state.videoFile or None,
-          "frame": current_frame,
-          "video_info": asdict( video_data ) if video_data is not None else None,
+          "clip_id":
+              self.state.curClipID if self.state.curClipID > 0 else None,
+          "video":
+              self.state.videoFile or None,
+          "frame":
+              current_frame,
+          "video_info":
+              asdict( video_data ) if video_data is not None else None,
           "homography": {
               "image_points": [ asdict( item ) for item in self.state.data.img_pts_4k ],
               "world_points": [ asdict( item ) for item in self.state.data.world_pts ],
@@ -403,19 +391,18 @@ class ApplicationWorkspace:
               "matrix": self.state.data.hom4k.tolist() if self.state.data.hom4k is not None else None,
           },
           "boxes": [ item.to_dict() for item in self.state.boxes.get( current_frame, [] ) ],
-          "tracks": track_rows,
-          "processed_ranges": processed_ranges,
-          "participants": [
-              {
-                  "person_id": item.person_id.id,
-                  "first_name": item.person_id.first_name,
-                  "last_name": item.person_id.last_name,
-                  "shirt_number": item.shirt_number,
-                  "role": item.role,
-                  "is_placeholder": item.is_placeholder,
-              }
-              for item in listClipParticipants( self._connection(), self.state.curClipID )
-          ] if self.state.curClipID > 0 else [],
+          "tracks":
+              track_rows,
+          "processed_ranges":
+              processed_ranges,
+          "participants": [ {
+              "person_id": item.person_id.id,
+              "first_name": item.person_id.first_name,
+              "last_name": item.person_id.last_name,
+              "shirt_number": item.shirt_number,
+              "role": item.role,
+              "is_placeholder": item.is_placeholder,
+          } for item in listClipParticipants( self.connection(), self.state.curClipID ) ] if self.state.curClipID > 0 else [],
           "options": {
               "image": asdict( self.state.imgOpts ),
               "model": {
@@ -441,17 +428,17 @@ class ApplicationWorkspace:
           },
       }
 
-  def _connection( self ) -> duckdb.DuckDBPyConnection:
+  def connection( self ) -> duckdb.DuckDBPyConnection:
     if self.state.db is None:
       raise RuntimeError( "The database connection is unavailable." )
     return self.state.db
 
-  def _connection_participants( self ):
+  def connection_participants( self ):
     if self.state.curClipID <= 0:
       return []
-    return listClipParticipants( self._connection(), self.state.curClipID )
+    return listClipParticipants( self.connection(), self.state.curClipID )
 
   @staticmethod
-  def _validate_point( point: Point2D, label: str ) -> None:
+  def validate_point( point: Point2D, label: str ) -> None:
     if not math.isfinite( point.x ) or not math.isfinite( point.y ):
       raise ValueError( f"The {label} calibration point must contain finite coordinates." )

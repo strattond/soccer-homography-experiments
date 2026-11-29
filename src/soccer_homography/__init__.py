@@ -17,7 +17,7 @@ def __getattr__( name: str ) -> Any:
   if name in __all__:
     from soccer_homography.tk_app import App, main
 
-    return { "App": App, "main": main }[ name ]
+    return { "App": App, "main": main}[ name ]
   try:
     from soccer_homography import tk_app
 

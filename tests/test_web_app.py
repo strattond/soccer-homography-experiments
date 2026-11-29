@@ -222,7 +222,7 @@ def test_starting_a_second_job_does_not_clear_detections( tmp_path ):
   manager = WebJobManager( workspace )
   existing = { 2: [ BoundingBox( 1, 2, 3, 4, 0.9, 0, 2 ) ] }
   state.boxes.update( existing )
-  manager._job = {
+  manager.job = {
       "id": "running",
       "kind": "tracking",
       "status": "running",

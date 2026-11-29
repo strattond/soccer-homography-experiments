@@ -3,42 +3,42 @@ from __future__ import annotations
 import queue
 import threading
 import uuid
-from dataclasses import asdict
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import cv2
 from PIL import Image
 
+from soccer_homography.crop_worker import (
+    CropCache,
+    CropExtractionWorker,
+    CropJobMessage,
+    deleteTrackCrops,
+)
 from soccer_homography.data import CHUNK_SIZE, BoundingBox, Track
 from soccer_homography.db import (
-  deleteTrackingChunks,
-  writeBatchDetections,
-  writeBatchTracking,
-  deleteTrackSegments,
+    deleteTrackingChunks,
+    deleteTrackSegments,
+    writeBatchDetections,
+    writeBatchTracking,
 )
-from soccer_homography.inference.clip_model import ClipRoleClassifier
-from soccer_homography.inference.crop_inference import (
-  CropInferenceJobMessage,
-  CropInferenceWorker,
-)
-from soccer_homography.inference.vlm_model import MoondreamVLM
 from soccer_homography.encoder import GifEncoder, Mp4Encoder
 from soccer_homography.homography_frames import HomographyFrameRenderer, HomographyFrameSource
+from soccer_homography.inference.clip_model import ClipRoleClassifier
+from soccer_homography.inference.crop_inference import (
+    CropInferenceJobMessage,
+    CropInferenceWorker,
+)
+from soccer_homography.inference.vlm_model import MoondreamVLM
 from soccer_homography.log import logger
 from soccer_homography.SportsTracker import (
-  Command,
-  CommandType,
-  FrameResult,
-  Output,
-  OutputType,
-  SportsTracker,
-)
-from soccer_homography.crop_worker import (
-  CropCache,
-  CropExtractionWorker,
-  CropJobMessage,
-  deleteTrackCrops,
+    Command,
+    CommandType,
+    FrameResult,
+    Output,
+    OutputType,
+    SportsTracker,
 )
 from soccer_homography.workspace import ApplicationWorkspace
 
@@ -56,19 +56,19 @@ class WebJobManager:
 
   def __init__( self, workspace: ApplicationWorkspace ) -> None:
     self.workspace = workspace
-    self._lock = threading.RLock()
-    self._job: dict[ str, Any ] | None = None
-    self._cancel_event = threading.Event()
-    self._active_tracker: SportsTracker | None = None
-    self._active_crop_worker: CropExtractionWorker | None = None
-    self._active_inference_worker: CropInferenceWorker | None = None
+    self.lock = threading.RLock()
+    self.job: dict[ str, Any ] | None = None
+    self.cancel_event = threading.Event()
+    self.active_tracker: SportsTracker | None = None
+    self.active_crop_worker: CropExtractionWorker | None = None
+    self.active_inference_worker: CropInferenceWorker | None = None
     self.crop_cache: CropCache = {}
     self.crop_cache_clip_id: int | None = None
     self.identification_results: dict[ int, dict[ int, Any ] ] = {}
 
   def status( self ) -> dict[ str, Any ] | None:
-    with self._lock:
-      return dict( self._job ) if self._job is not None else None
+    with self.lock:
+      return dict( self.job ) if self.job is not None else None
 
   def start_detection( self, start: int, end: int ) -> dict[ str, Any ]:
     with self.workspace.lock:
@@ -96,24 +96,16 @@ class WebJobManager:
         raise ValueError( "Run detection for at least one frame in the selected range first." )
       clip_id = self.workspace.state.curClipID
       video_file = self.workspace.state.videoFile
-      sliced = {
-          frame: list( boxes )
-          for frame, boxes in self.workspace.state.boxes.items()
-          if start <= frame <= end
-      }
+      sliced = { frame: list( boxes ) for frame, boxes in self.workspace.state.boxes.items() if start <= frame <= end }
       for track in self.workspace.state.tracks.values():
         track.boxes = [ box for box in track.boxes if not start <= box.frame <= end ]
         track.clearHomography()
         track.refreshSegments()
-      self.workspace.state.tracks = {
-          track_id: track for track_id, track in self.workspace.state.tracks.items() if track.boxes
-      }
+      self.workspace.state.tracks = { track_id: track for track_id, track in self.workspace.state.tracks.items() if track.boxes }
       return self._start(
           "tracking",
           end - start + 1,
-          lambda job_id: self._run_tracker(
-              job_id, CommandType.RUN_TRACK, clip_id, video_file, start, end, sliced
-          ),
+          lambda job_id: self._run_tracker( job_id, CommandType.RUN_TRACK, clip_id, video_file, start, end, sliced ),
       )
 
   def start_crops( self, max_crops: int = 6 ) -> dict[ str, Any ]:
@@ -127,10 +119,7 @@ class WebJobManager:
       for track in self.workspace.state.tracks.values():
         for segment in track.segments:
           if segment.person_id is None:
-            boxes = [
-                box for box in track.boxes
-                if segment.frame_start <= box.frame <= segment.frame_end
-            ]
+            boxes = [ box for box in track.boxes if segment.frame_start <= box.frame <= segment.frame_end ]
             if boxes:
               unknown_segments.append( ( track.id, segment.frame_start, boxes ) )
       if not unknown_segments:
@@ -171,9 +160,7 @@ class WebJobManager:
       return self._start(
           "identification",
           len( crops ),
-          lambda job_id: self._run_identification(
-              job_id, clip_id, track_id, crops, model_name, prompt
-          ),
+          lambda job_id: self._run_identification( job_id, clip_id, track_id, crops, model_name, prompt ),
       )
 
   def start_heatmap( self ) -> dict[ str, Any ]:
@@ -213,21 +200,14 @@ class WebJobManager:
       return self._start(
           "export",
           end - start + 1,
-          lambda job_id: self._run_export(
-              job_id, start, end, file_format, include_heatmap
-          ),
+          lambda job_id: self._run_export( job_id, start, end, file_format, include_heatmap ),
       )
 
   def export_path( self, job_id: str ) -> Path:
-    with self._lock:
-      if (
-          self._job is None
-          or self._job[ "id" ] != job_id
-          or self._job[ "kind" ] != "export"
-          or self._job[ "status" ] != "completed"
-      ):
+    with self.lock:
+      if ( self.job is None or self.job[ "id" ] != job_id or self.job[ "kind" ] != "export" or self.job[ "status" ] != "completed" ):
         raise ValueError( "The requested export is not ready." )
-      filename = self._job[ "result" ][ "filename" ]
+      filename = self.job[ "result" ][ "filename" ]
     return Path( "web_exports" ) / filename
 
   def crops( self, track_id: int ) -> list[ dict[ str, Any ] ]:
@@ -295,7 +275,7 @@ class WebJobManager:
         raise
     finally:
       capture.release()
-    return { "filename": output_path.name }
+    return { "filename": output_path.name}
 
   def ensure_idle( self ) -> None:
     with self.workspace.lock:
@@ -307,29 +287,29 @@ class WebJobManager:
       return self.workspace.load_clip( clip_id )
 
   def _ensure_idle( self ) -> None:
-    with self._lock:
-      if self._job is not None and self._job[ "status" ] in ( "running", "cancelling" ):
-        raise ActiveJobError( f"The {self._job['kind']} job is still running." )
+    with self.lock:
+      if self.job is not None and self.job[ "status" ] in ( "running", "cancelling" ):
+        raise ActiveJobError( f"The {self.job['kind']} job is still running." )
 
   def cancel( self ) -> dict[ str, Any ]:
-    with self._lock:
-      if self._job is None or self._job[ "status" ] not in ( "running", "cancelling" ):
+    with self.lock:
+      if self.job is None or self.job[ "status" ] not in ( "running", "cancelling" ):
         raise ValueError( "There is no active background job to cancel." )
-      self._cancel_event.set()
-      self._job[ "status" ] = "cancelling"
-      if self._active_tracker is not None:
-        self._active_tracker.in_queue.put( Command( CommandType.STOP ) )
-      if self._active_crop_worker is not None:
-        self._active_crop_worker.cancel()
-      if self._active_inference_worker is not None:
-        self._active_inference_worker.cancel()
-      return dict( self._job )
+      self.cancel_event.set()
+      self.job[ "status" ] = "cancelling"
+      if self.active_tracker is not None:
+        self.active_tracker.in_queue.put( Command( CommandType.STOP ) )
+      if self.active_crop_worker is not None:
+        self.active_crop_worker.cancel()
+      if self.active_inference_worker is not None:
+        self.active_inference_worker.cancel()
+      return dict( self.job )
 
   def delete_tracks( self ) -> dict[ str, int ]:
     with self.workspace.lock:
-      with self._lock:
-        if self._job is not None and self._job[ "status" ] in ( "running", "cancelling" ):
-          raise ActiveJobError( f"Wait for the {self._job['kind']} job to finish before deleting tracks." )
+      with self.lock:
+        if self.job is not None and self.job[ "status" ] in ( "running", "cancelling" ):
+          raise ActiveJobError( f"Wait for the {self.job['kind']} job to finish before deleting tracks." )
       clip_id = self.workspace.state.curClipID
       if clip_id <= 0:
         raise ValueError( "Load a registered clip before deleting tracks." )
@@ -344,7 +324,7 @@ class WebJobManager:
       self.crop_cache.clear()
       self.crop_cache_clip_id = clip_id
       self.identification_results.clear()
-      return { "chunks": deleted_chunks, "crops": deleted_crops }
+      return { "chunks": deleted_chunks, "crops": deleted_crops}
 
   def _start(
       self,
@@ -352,15 +332,15 @@ class WebJobManager:
       total: int,
       work: Callable[ [ str ], Any ],
   ) -> dict[ str, Any ]:
-    with self._lock:
-      if self._job is not None and self._job[ "status" ] in ( "running", "cancelling" ):
-        raise ActiveJobError( f"The {self._job['kind']} job is still running." )
+    with self.lock:
+      if self.job is not None and self.job[ "status" ] in ( "running", "cancelling" ):
+        raise ActiveJobError( f"The {self.job['kind']} job is still running." )
       job_id = uuid.uuid4().hex
-      self._cancel_event = threading.Event()
-      self._active_tracker = None
-      self._active_crop_worker = None
-      self._active_inference_worker = None
-      self._job = {
+      self.cancel_event = threading.Event()
+      self.active_tracker = None
+      self.active_crop_worker = None
+      self.active_inference_worker = None
+      self.job = {
           "id": job_id,
           "kind": kind,
           "status": "running",
@@ -372,7 +352,7 @@ class WebJobManager:
       logger.info( f"Started {kind} job {job_id}." )
       thread = threading.Thread( target=self._run_job, args=( job_id, work ), daemon=True, name=f"web-{kind}-{job_id[:8]}" )
       thread.start()
-      return dict( self._job )
+      return dict( self.job )
 
   def _run_job( self, job_id: str, work: Callable[ [ str ], Any ] ) -> None:
     try:
@@ -390,11 +370,11 @@ class WebJobManager:
       self._update( job_id, status="cancelled", error=None )
       return
     logger.info( f"Completed background job {job_id}." )
-    self._update( job_id, status="completed", completed=self._job[ "total" ] if self._job else 0, result=result )
+    self._update( job_id, status="completed", completed=self.job[ "total" ] if self.job else 0, result=result )
 
   def _cancel_requested( self, job_id: str ) -> bool:
-    with self._lock:
-      return self._job is not None and self._job[ "id" ] == job_id and self._cancel_event.is_set()
+    with self.lock:
+      return self.job is not None and self.job[ "id" ] == job_id and self.cancel_event.is_set()
 
   def _check_cancelled( self, job_id: str ) -> None:
     if self._cancel_requested( job_id ):
@@ -412,8 +392,8 @@ class WebJobManager:
   ) -> None:
     tracker = SportsTracker( self.workspace.state.mdlOpts, video_file )
     tracker.start()
-    with self._lock:
-      self._active_tracker = tracker
+    with self.lock:
+      self.active_tracker = tracker
     try:
       tracker.in_queue.put( Command( CommandType.SET_CLIP_ID, payload=clip_id ) )
       if mode == CommandType.RUN_BBOX:
@@ -476,9 +456,9 @@ class WebJobManager:
       if tracker.thread.is_alive():
         tracker.in_queue.put( Command( CommandType.STOP ) )
         tracker.thread.join( timeout=5 )
-      with self._lock:
-        if self._active_tracker is tracker:
-          self._active_tracker = None
+      with self.lock:
+        if self.active_tracker is tracker:
+          self.active_tracker = None
 
   def _persist_job_chunks(
       self,
@@ -488,22 +468,14 @@ class WebJobManager:
       end: int,
   ) -> None:
     with self.workspace.lock:
-      for chunk_id in range( start // CHUNK_SIZE, end // CHUNK_SIZE + 1 ):
+      for chunk_id in range( start // CHUNK_SIZE, end//CHUNK_SIZE + 1 ):
         lo = chunk_id * CHUNK_SIZE
         hi = lo + CHUNK_SIZE
         if mode == CommandType.RUN_BBOX:
-          detections = {
-              frame: list( boxes )
-              for frame, boxes in self.workspace.state.boxes.items()
-              if lo <= frame < hi
-          }
+          detections = { frame: list( boxes ) for frame, boxes in self.workspace.state.boxes.items() if lo <= frame < hi }
           writeBatchDetections( clip_id, chunk_id, detections )
         else:
-          tracks = [
-              partial
-              for track in self.workspace.state.tracks.values()
-              if ( partial := track.forExport( lo, hi ) ).boxes
-          ]
+          tracks = [ partial for track in self.workspace.state.tracks.values() if ( partial := track.forExport( lo, hi ) ).boxes ]
           writeBatchTracking( clip_id, chunk_id, tracks )
 
   def _run_crops(
@@ -516,8 +488,8 @@ class WebJobManager:
   ) -> None:
     messages: queue.Queue[ CropJobMessage ] = queue.Queue()
     worker = CropExtractionWorker( 1, video_file, segments, messages, clip_id=clip_id, max_crops=max_crops )
-    with self._lock:
-      self._active_crop_worker = worker
+    with self.lock:
+      self.active_crop_worker = worker
     worker.start()
     try:
       while worker.is_alive() or not messages.empty():
@@ -538,9 +510,9 @@ class WebJobManager:
       self._check_cancelled( job_id )
       raise RuntimeError( "Crop collection ended without a completion result." )
     finally:
-      with self._lock:
-        if self._active_crop_worker is worker:
-          self._active_crop_worker = None
+      with self.lock:
+        if self.active_crop_worker is worker:
+          self.active_crop_worker = None
 
   def _run_identification(
       self,
@@ -554,8 +526,8 @@ class WebJobManager:
     messages: queue.Queue[ CropInferenceJobMessage ] = queue.Queue()
     model = ClipRoleClassifier() if model_name == "CLIP" else MoondreamVLM()
     worker = CropInferenceWorker( 1, clip_id, track_id, crops, prompt, model, messages )
-    with self._lock:
-      self._active_inference_worker = worker
+    with self.lock:
+      self.active_inference_worker = worker
     worker.start()
     answers = []
     try:
@@ -584,23 +556,20 @@ class WebJobManager:
                   "track_id": track_id,
                   "role": role,
                   "votes": votes,
-                  "answers": [
-                      {
-                          "frame": answer.frame_number,
-                          "role": answer.role,
-                          "confidence": getattr( answer, "confidence", None ),
-                      }
-                      for answer in answers
-                  ],
+                  "answers": [ {
+                      "frame": answer.frame_number,
+                      "role": answer.role,
+                      "confidence": getattr( answer, "confidence", None ),
+                  } for answer in answers ],
               },
           )
           return
       self._check_cancelled( job_id )
       raise RuntimeError( "Identification ended without a completion result." )
     finally:
-      with self._lock:
-        if self._active_inference_worker is worker:
-          self._active_inference_worker = None
+      with self.lock:
+        if self.active_inference_worker is worker:
+          self.active_inference_worker = None
 
   def _run_heatmap(
       self,
@@ -631,14 +600,12 @@ class WebJobManager:
       return output.tobytes()
 
   def crop_png( self, track_id: int, segment_start: int, frame: int ) -> bytes:
-    from PIL import Image
     from io import BytesIO
 
+    from PIL import Image
+
     crop = next(
-        (
-            image for crop_frame, image in self.crop_cache.get( ( track_id, segment_start ), [] )
-            if crop_frame == frame
-        ),
+        ( image for crop_frame, image in self.crop_cache.get( ( track_id, segment_start ), [] ) if crop_frame == frame ),
         None,
     )
     if crop is None:
@@ -656,6 +623,6 @@ class WebJobManager:
         raise ValueError( f"Frame range must be between 0 and {video.frames - 1}." )
 
   def _update( self, job_id: str, **values: Any ) -> None:
-    with self._lock:
-      if self._job is not None and self._job[ "id" ] == job_id:
-        self._job.update( values )
+    with self.lock:
+      if self.job is not None and self.job[ "id" ] == job_id:
+        self.job.update( values )
