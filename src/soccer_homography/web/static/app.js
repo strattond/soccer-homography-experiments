@@ -484,42 +484,16 @@ function drawVideoBoxes() {
   }
 }
 
-function projectPoint(matrix, x, y) {
-  const denominator = matrix[2][0] * x + matrix[2][1] * y + matrix[2][2];
-  if (Math.abs(denominator) < 1e-8) return null;
-  return {
-    x: (matrix[0][0] * x + matrix[0][1] * y + matrix[0][2]) / denominator,
-    y: (matrix[1][0] * x + matrix[1][1] * y + matrix[1][2]) / denominator,
-  };
-}
-
-function invert3(matrix) {
-  const [a, b, c] = matrix[0], [d, e, f] = matrix[1], [g, h, i] = matrix[2];
-  const determinant = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
-  if (Math.abs(determinant) < 1e-12) return null;
-  return [
-    [(e * i - f * h) / determinant, (c * h - b * i) / determinant, (b * f - c * e) / determinant],
-    [(f * g - d * i) / determinant, (a * i - c * g) / determinant, (c * d - a * f) / determinant],
-    [(d * h - e * g) / determinant, (b * g - a * h) / determinant, (a * e - b * d) / determinant],
-  ];
-}
-
 function drawProjectedField() {
   const app = state.app;
-  if (!app?.homography.matrix || !app.options.image.showProjectedField) return;
-  const inverse = invert3(app.homography.matrix);
-  if (!inverse) return;
+  if (!app?.options.image.showProjectedField) return;
   const transform = fitTransform();
-  const vertices = app.pitch.vertices;
   videoContext.strokeStyle = "rgba(40, 255, 125, .8)";
   videoContext.lineWidth = 2;
-  for (const [start, end] of app.pitch.edges) {
-    const first = projectPoint(inverse, ...vertices[start - 1]);
-    const second = projectPoint(inverse, ...vertices[end - 1]);
-    if (!first || !second) continue;
+  for (const [first, second] of app.projected_field_lines || []) {
     videoContext.beginPath();
-    videoContext.moveTo(transform.x + first.x * transform.scale, transform.y + first.y * transform.scale);
-    videoContext.lineTo(transform.x + second.x * transform.scale, transform.y + second.y * transform.scale);
+    videoContext.moveTo(transform.x + first[0] * transform.scale, transform.y + first[1] * transform.scale);
+    videoContext.lineTo(transform.x + second[0] * transform.scale, transform.y + second[1] * transform.scale);
     videoContext.stroke();
   }
 }

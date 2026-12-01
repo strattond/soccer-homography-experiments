@@ -40,6 +40,7 @@ from soccer_homography.db import (
     saveClipHomography,
     upsertPersonParticipation,
 )
+from soccer_homography.field_projection import project_field_lines
 from soccer_homography.log import logger
 
 
@@ -379,6 +380,14 @@ class ApplicationWorkspace:
         else:
           processed_ranges[ -1 ][ 1 ] = frame
       video_data = self.video_data
+      projected_field_lines = []
+      if video_data is not None and self.state.data.hom4k is not None:
+        projected_field_lines = project_field_lines(
+            self.state.data.hom4k,
+            self.state.cfg,
+            video_data.width,
+            video_data.height,
+        )
       return {
           "clip_id":
               self.state.curClipID if self.state.curClipID > 0 else None,
@@ -430,6 +439,7 @@ class ApplicationWorkspace:
               "scale_y": self.state.pitch.get_pitch_scale[ 1 ],
               "padding": self.state.pitch.padding,
           },
+          "projected_field_lines": projected_field_lines,
       }
 
   def connection( self ) -> duckdb.DuckDBPyConnection:

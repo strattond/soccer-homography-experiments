@@ -119,6 +119,27 @@ def test_frame_state_api_returns_current_track_positions_and_checks_bounds( web_
   assert out_of_bounds.status_code == 400
 
 
+def test_workspace_snapshot_projects_and_clips_field_lines_to_video_dimensions( web_app ):
+  _app, workspace = web_app
+
+  class VideoMetadata:
+    def get( self, property ):
+      return {
+          cv2.CAP_PROP_FRAME_WIDTH: 120,
+          cv2.CAP_PROP_FRAME_HEIGHT: 100,
+          cv2.CAP_PROP_FRAME_COUNT: 3,
+          cv2.CAP_PROP_FPS: 25,
+      }.get( property, 0 )
+
+  workspace.video_data = VideoData( VideoMetadata() )
+  workspace.state.data.hom4k = np.eye( 3 )
+
+  snapshot = workspace.snapshot()
+
+  assert len( snapshot[ "projected_field_lines" ] ) == len( workspace.state.cfg.edges ) + 96
+  np.testing.assert_allclose( snapshot[ "projected_field_lines" ][ 0 ], ( ( 0.0, 0.0 ), ( 0.0, 13.885 ) ) )
+
+
 def test_workspace_sequential_frame_reads_only_seek_on_discontinuity( web_app, monkeypatch ):
   _app, workspace = web_app
 
