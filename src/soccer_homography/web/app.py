@@ -74,7 +74,7 @@ def create_app(
     response.headers.setdefault( "Referrer-Policy", "same-origin" )
     response.headers.setdefault(
         "Content-Security-Policy",
-        "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+        "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; "
         "object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     )
     return response

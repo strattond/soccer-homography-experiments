@@ -388,7 +388,12 @@ async function loadFrameImage(frame, signal) {
   }
 
   const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`Could not load the current video frame (${response.status}).`);
+  if (!response.ok) {
+    const contentType = response.headers.get("content-type") || "";
+    const body = contentType.includes("application/json") ? await response.json() : await response.text();
+    const detail = typeof body === "object" && body !== null ? body.error || JSON.stringify(body) : body;
+    throw new Error(`Could not load frame ${frame} (${response.status}): ${detail}`);
+  }
   const objectUrl = URL.createObjectURL(await response.blob());
   try {
     image.src = objectUrl;

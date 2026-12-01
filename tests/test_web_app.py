@@ -153,6 +153,46 @@ def test_workspace_sequential_frame_reads_only_seek_on_discontinuity( web_app, m
   assert capture.seek_frames == [ 0 ]
 
 
+def test_workspace_retries_a_failed_sequential_frame_after_seeking( web_app ):
+  _app, workspace = web_app
+
+  class Capture:
+    def __init__( self ):
+      self.index = 0
+      self.seek_frames = []
+      self.fail_sequential_read = False
+
+    def isOpened( self ):
+      return True
+
+    def set( self, _property, frame ):
+      self.seek_frames.append( frame )
+      self.index = frame
+
+    def read( self ):
+      if self.fail_sequential_read:
+        self.fail_sequential_read = False
+        return False, None
+      frame = np.full( ( 2, 2, 3 ), self.index, dtype=np.uint8 )
+      self.index += 1
+      return True, frame
+
+    def release( self ):
+      pass
+
+  capture = Capture()
+  workspace.state.cap = capture
+  workspace.video_data = SimpleNamespace( frames=3 )
+  workspace.frame_jpeg( 0 )
+
+  capture.fail_sequential_read = True
+  image = workspace.frame_jpeg( 1 )
+
+  assert image
+  assert capture.seek_frames == [ 0, 1 ]
+  assert workspace._capture_frame_index == 1
+
+
 def test_web_export_job_encodes_double_resolution_frames_and_releases_capture( web_app, monkeypatch, tmp_path ):
   _app, workspace = web_app
   workspace.state.videoFile = "registered-video.mp4"
@@ -248,6 +288,7 @@ def test_web_api_requires_login_and_csrf_for_workspace_mutations( web_app ):
   assert response.status_code == 200
   assert len( workspace.state.data.img_pts_4k ) == 1
   assert response.headers[ "X-Frame-Options" ] == "DENY"
+  assert "img-src 'self' data: blob:" in response.headers[ "Content-Security-Policy" ]
 
 
 def test_web_rejects_non_finite_calibration_points( web_app ):

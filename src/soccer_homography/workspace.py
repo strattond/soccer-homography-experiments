@@ -167,7 +167,11 @@ class ApplicationWorkspace:
       success, frame = capture.read()
       if not success:
         self._capture_frame_index = None
-        raise OSError( f"Could not read frame {frame_index} from {self.state.videoFile}." )
+        capture.set( cv2.CAP_PROP_POS_FRAMES, frame_index )
+        success, frame = capture.read()
+        if not success:
+          self._capture_frame_index = None
+          raise OSError( f"Could not read frame {frame_index} from {self.state.videoFile}." )
       encoded, image = cv2.imencode( ".jpg", frame )
       if not encoded:
         raise RuntimeError( f"Could not encode frame {frame_index}." )
