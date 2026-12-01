@@ -1044,7 +1044,8 @@ def test_initial_clip_load_preserves_preloaded_homography(monkeypatch):
     def release( self ):
       pass
 
-  monkeypatch.setattr( "soccer_homography.cv2.VideoCapture", Mock( return_value=FakeCapture() ) )
+  tk_app_module = importlib.import_module( "soccer_homography.tk_app" )
+  monkeypatch.setattr( tk_app_module.cv2, "VideoCapture", Mock( return_value=FakeCapture() ) )
   state = SimpleNamespace(
       cap=None,
       videoFile="",
@@ -1061,8 +1062,8 @@ def test_initial_clip_load_preserves_preloaded_homography(monkeypatch):
   state.data.hom4k = np.eye( 3 )
   detections = { 0: [ BoundingBox( 1, 2, 3, 4, 0.9, 0, 0 ) ] }
   restored_tracks = { 5: Track( 1, 5, boxes=[ BoundingBox( 5, 6, 7, 8, 0.8, 0, 0 ) ] ) }
-  monkeypatch.setattr( "soccer_homography.readDetectionChunks", lambda clip_id: detections if clip_id == 1 else {} )
-  monkeypatch.setattr( "soccer_homography.readTrackingChunks", lambda clip_id: restored_tracks if clip_id == 1 else {} )
+  monkeypatch.setattr( tk_app_module, "readDetectionChunks", lambda clip_id: detections if clip_id == 1 else {} )
+  monkeypatch.setattr( tk_app_module, "readTrackingChunks", lambda clip_id: restored_tracks if clip_id == 1 else {} )
   app = cast( Any, App.__new__( App ) )
   app.curTrackID = None
   app.participationRoles = {}

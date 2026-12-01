@@ -20,6 +20,7 @@ from soccer_homography.db import (
     upsertVideo,
 )
 from soccer_homography.web import create_app
+from soccer_homography.web import jobs as web_jobs
 from soccer_homography.web.jobs import ActiveJobError, WebJobManager
 from soccer_homography.workspace import ApplicationWorkspace
 
@@ -150,6 +151,55 @@ def test_workspace_sequential_frame_reads_only_seek_on_discontinuity( web_app, m
   workspace.frame_jpeg( 2 )
 
   assert capture.seek_frames == [ 0 ]
+
+
+def test_web_export_job_encodes_double_resolution_frames_and_releases_capture( web_app, monkeypatch, tmp_path ):
+  _app, workspace = web_app
+  workspace.state.videoFile = "registered-video.mp4"
+  workspace.state.tracks[ 7 ] = Track(
+      clip=1,
+      id=7,
+      boxes=[ BoundingBox( 0, 0, 10, 10, 0.9, 0, 0 ) ],
+      segments=[ TrackSegment( 0, 0, 42 ) ],
+      raw_position=[ Point2D( 1, 2 ) ],
+      filtered_position=[ Point2D( 3, 4 ) ],
+  )
+  workspace.participation_roles[ 42 ] = "home_player"
+  class Capture:
+    released = False
+
+    def isOpened( self ):
+      return True
+
+    def release( self ):
+      self.released = True
+
+  capture = Capture()
+  monkeypatch.setattr( web_jobs.cv2, "VideoCapture", lambda _path: capture )
+  monkeypatch.chdir( tmp_path )
+
+  class RecordingEncoder:
+    dimensions = []
+    output_path = None
+
+    def save( self, _source, frames, progress=None, output_path=None ):
+      self.dimensions = [ frame.size for frame in frames ]
+      self.output_path = output_path
+      if progress is not None:
+        for index in range( len( frames ) ):
+          progress( index + 1 )
+
+  encoder = RecordingEncoder()
+  monkeypatch.setattr( web_jobs, "Mp4Encoder", lambda: encoder )
+  manager = WebJobManager( workspace )
+
+  result = manager._run_export( "export123", 0, 0, "mp4", include_heatmap=False )
+
+  assert encoder.dimensions == [ ( 880, 584 ) ]
+  assert encoder.output_path.parent.name == "web_exports"
+  assert encoder.output_path.name == "export123.mp4"
+  assert result == { "filename": "export123.mp4" }
+  assert capture.released
 
 
 def test_clip_load_serializes_numpy_track_positions( web_app, monkeypatch ):
@@ -301,7 +351,7 @@ def test_web_job_can_be_cancelled_through_api( web_app ):
 
   def wait_for_cancel( job_id ):
     started.set()
-    manager._cancel_event.wait( 2 )
+    manager.cancel_event.wait( 2 )
     manager._check_cancelled( job_id )
 
   manager._start( "test", 1, wait_for_cancel )
@@ -326,7 +376,7 @@ def test_maintenance_supports_multi_add_order_and_protected_video_removal( web_a
   app, workspace = web_app
   client, request_options = https_client( app )
   csrf = login( client, request_options )
-  conn = workspace._connection()
+  conn = workspace.connection()
   videos = [ upsertVideo( conn, Video( 0, f"video-{index}.mp4" ) ) for index in range( 2 ) ]
   match = upsertMatch( conn, Match( 0, None, "Home", "Away", "Division" ) )
   camera = upsertCamera( conn, Camera( 0, "Main" ) )

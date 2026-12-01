@@ -1,3 +1,4 @@
+import importlib
 from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import Mock, call
@@ -6,6 +7,8 @@ from soccer_homography import App
 from soccer_homography.data import Track
 from soccer_homography.SportsTracker import CommandType
 from soccer_homography.ui.frameminimap import TrackingType
+
+tk_app_module = importlib.import_module( "soccer_homography.tk_app" )
 
 
 def make_app() -> App:
@@ -34,7 +37,7 @@ def make_app() -> App:
 def test_role_change_refreshes_participation_roles_before_track_mappings( monkeypatch ):
   app = make_app()
   participant = SimpleNamespace( person_id=SimpleNamespace( id=17 ), role="referee" )
-  monkeypatch.setattr( "soccer_homography.listClipParticipants", Mock( return_value=[ participant ] ) )
+  monkeypatch.setattr( tk_app_module, "listClipParticipants", Mock( return_value=[ participant ] ) )
 
   app.onRoleChanged()
 
@@ -55,8 +58,8 @@ def test_delete_tracks_requires_confirmation( monkeypatch ):
   delete_crops = Mock()
   delete_clip_tracks = Mock()
   monkeypatch.setattr( "soccer_homography.messagebox.askyesno", Mock( return_value=False ) )
-  monkeypatch.setattr( "soccer_homography.deleteTrackingChunks", delete_chunks )
-  monkeypatch.setattr( "soccer_homography.deleteTrackCrops", delete_crops )
+  monkeypatch.setattr( tk_app_module, "deleteTrackingChunks", delete_chunks )
+  monkeypatch.setattr( tk_app_module, "deleteTrackCrops", delete_crops )
 
   app.deleteTracksForCurrentClip()
 
@@ -74,9 +77,9 @@ def test_delete_tracks_clears_clip_data_and_refreshes_ui( monkeypatch ):
   delete_crops = Mock( return_value=3 )
   delete_track_segments = Mock()
   monkeypatch.setattr( "soccer_homography.messagebox.askyesno", Mock( return_value=True ) )
-  monkeypatch.setattr( "soccer_homography.deleteTrackingChunks", delete_chunks )
-  monkeypatch.setattr( "soccer_homography.deleteTrackCrops", delete_crops )
-  monkeypatch.setattr( "soccer_homography.deleteTrackSegments", delete_track_segments )
+  monkeypatch.setattr( tk_app_module, "deleteTrackingChunks", delete_chunks )
+  monkeypatch.setattr( tk_app_module, "deleteTrackCrops", delete_crops )
+  monkeypatch.setattr( tk_app_module, "deleteTrackSegments", delete_track_segments )
 
   app.deleteTracksForCurrentClip()
 
