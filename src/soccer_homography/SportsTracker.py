@@ -51,23 +51,21 @@ class Command:
 @dataclass
 class FrameResult:
   frame: int
-  boxes: list[BoundingBox] = field( default_factory=list )
-  tracks: list[TrackData] = field( default_factory=list )
+  boxes: list[ BoundingBox ] = field( default_factory=list )
+  tracks: list[ TrackData ] = field( default_factory=list )
   mode: CommandType = CommandType.RUN_BBOX
 
 
 @dataclass
 class Output:
   type: OutputType
-  data: BoundingBox | TrackData | int | list[FrameResult] | None = None
+  data: BoundingBox | TrackData | int | list[ FrameResult ] | None = None
 
 
 TRACK_OUTPUT_BATCH_SIZE = 8
 
 
 # This will be responsible for loading the model, performing detections and tracking, and so on
-
-
 @dataclass
 class SportsTracker:
   # yapf: disable
@@ -181,8 +179,7 @@ class SportsTracker:
               float( confidence ),
               PLAYER_CLASS_ID,
               self.index,
-          )
-          for coords, confidence in zip( player_boxes, player_confidence, strict=True )
+          ) for coords, confidence in zip( player_boxes, player_confidence, strict=True )
       ]
       frame_results.append( FrameResult( frame=self.index, boxes=frame_boxes, mode=CommandType.RUN_BBOX ) )
       self.index += 1
@@ -260,55 +257,8 @@ class SportsTracker:
     tracks = self.tracker.update( dets, frame )
     frame_tracks = []
 
-    # If we're in the tracks list, then we're active to some degree.  But we could still be predicted.
-    #print( self.index )
-    #print(type(self.tracker))
-    #print(vars(self.tracker).keys())
-    #
-    #if 915 <= self.index <= 965:
-    #  ids = [ 11, 15, 16, 24 ]
-    #  active = []
-    #  atrack = []
-    #  for t in self.tracker.trackers:
-    #    if hasattr( t, "id" ) and t.id in ids:  # t.xywha[ 0 ] < 1920:
-    #      atrack.append( t.id )
-    #
-    #  #print( self.index, ids )
-    #  for t in self.tracker.active_tracks:
-    #    if t.id in ids:
-    #      active.append( t.id )
-    #      #dtls.append( f"id={t.id:3d} streak={t.hit_streak:3d} age={t.age:3d} conf={t.conf:.2f}" )
-    #      #print( f"id={t.id:3d} "
-    #      #       f"tsu={t.time_since_update:2d} "
-    #      #       f"hits={t.hits:3d} "
-    #      #       f"streak={t.hit_streak:3d} "
-    #      #       f"age={t.age:3d} "
-    #      #       f"conf={t.conf:.2f} "
-    #      #       f"active={t.is_activated}" )
-    #
-    #  print( self.index, "Investigating", ids, "All Tracks", atrack, "Active", active )
-    #  if 920 <= self.index <= 930:
-    #    for t in self.tracker.trackers:
-    #      if t.id in ids:
-    #        print( self.index, t.id, t.time_since_update, t.kf.x.flatten()[ :4 ] )
-    #        if self.index == 925:
-    #          print( type( t.emb ) )
-    #          print( t.emb is None )
-    #        if self.index == 927 and t.id == 11:
-    #          #print( self.index, len( t.history_observations ), t.history_observations[ -10: ] )
-    #          print( type( t.history_observations ) )
-    #          print( t.history_observations )
-    #
-    #  #t = self.tracker.active_tracks[0]
-    #  #print(type(t))
-    #  #print(vars(t).keys())
-    #  #print(self.tracker.active_tracks)
-
     for track in tracks:
       x1, y1, x2, y2, track_id, score, cls, _ = track
-
-      #if track.id in (4, 6, 40, 51):
-      #  print( vars( track ) )
 
       bbox = BoundingBox( int( x1 ), int( y1 ), int( x2 ), int( y2 ), float( score ), int( cls ), self.index )
       frame_tracks.append( TrackData( self.curClipID, tid=int( track_id ), data=bbox ) )

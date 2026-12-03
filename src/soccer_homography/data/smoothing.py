@@ -5,7 +5,6 @@ from typing import Protocol
 import numpy as np
 from filterpy.kalman import KalmanFilter
 
-
 CHI_SQUARED_2D_99_PERCENT = 9.21
 MAX_CONSECUTIVE_REJECTIONS = 3
 

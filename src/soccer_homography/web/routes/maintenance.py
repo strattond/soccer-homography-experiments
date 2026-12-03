@@ -6,9 +6,25 @@ import duckdb
 from flask import Blueprint, jsonify, request
 
 from soccer_homography.db import (
-    Camera, ClipDB, Match, Video, deleteVideo, ensureGenericPersons, getCameraByID, importSquadiDivision,
-    listCameras, listClips, listMatches, listPersons, listVideos, parseMatchDate, reorderClips, upsertCamera,
-    upsertClip, upsertMatch, upsertVideo,
+  Camera,
+  ClipDB,
+  Match,
+  Video,
+  deleteVideo,
+  ensureGenericPersons,
+  getCameraByID,
+  importSquadiDivision,
+  listCameras,
+  listClips,
+  listMatches,
+  listPersons,
+  listVideos,
+  parseMatchDate,
+  reorderClips,
+  upsertCamera,
+  upsertClip,
+  upsertMatch,
+  upsertVideo,
 )
 from soccer_homography.web.context import app_workspace
 from soccer_homography.web.request_utils import integer, object_payload, optional_string, required_string

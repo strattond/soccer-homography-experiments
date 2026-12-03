@@ -57,4 +57,4 @@ def point_value( payload: dict[ str, Any ], key: str ) -> Point2D:
 def as_point( points: list[ Point2D ], index: int ) -> dict[ str, float ] | None:
   if index >= len( points ) or points[ index ] is None:
     return None
-  return { "x": points[ index ].x, "y": points[ index ].y }
+  return { "x": points[ index ].x, "y": points[ index ].y}

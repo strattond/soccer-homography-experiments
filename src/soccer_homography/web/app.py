@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import argparse
-import duckdb
 import hmac
 import logging
 import os
 
+import duckdb
 from flask import Flask, Response, jsonify, redirect, request, session, url_for
 
 from soccer_homography.log import logger

@@ -1,8 +1,6 @@
-from pathlib import Path
-
 from flask import Blueprint, Response, abort, jsonify, request, send_file
 
-from soccer_homography.data import ParticipationRole, Point2D
+from soccer_homography.data import ParticipationRole
 from soccer_homography.inference.crop_inference import loadIdentificationPrompt, saveIdentificationPrompt
 from soccer_homography.web.constants import ROLE_VALUES
 from soccer_homography.web.context import app_workspace, jobs
