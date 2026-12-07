@@ -1,6 +1,6 @@
 ---
 applyTo: "src/soccer_homography/**/*.py"
-description: "Use when working on the tracking pipeline, Tkinter UI flow, homography mapping, or frame-processing state changes in the soccer homography app."
+description: "Use when working on the tracking pipeline, Flask web UI flow, homography mapping, or frame-processing state changes in the soccer homography app."
 ---
 
 # Tracking / UI workflow
@@ -10,14 +10,14 @@ Use this workflow when changing detection, tracking, homography, or UI behavior 
 ## Start from the real app data flow
 
 - [src/soccer_homography/appState.py](../../src/soccer_homography/appState.py) holds the long-lived application state, calibration data, and model configuration.
-- [src/soccer_homography/__init__.py](../../src/soccer_homography/__init__.py) is the main Tkinter app, widget lifecycle, and event handlers.
+- [src/soccer_homography/web/](../../src/soccer_homography/web/) is the Flask web app, routes, templates, and browser assets.
 - [src/soccer_homography/SportsTracker.py](../../src/soccer_homography/SportsTracker.py) contains the tracking pipeline and command loop.
 - [src/soccer_homography/ui](../../src/soccer_homography/ui) contains the canvas and preview components that render the detection and mapping updates.
 
 ## Preferred investigation order
 
 1. Trace the state object and relevant frame data before changing logic, especially if a fix affects homography, track persistence, or UI refresh.
-2. Check the event handler or controller that triggers the behavior in [src/soccer_homography/__init__.py](../../src/soccer_homography/__init__.py).
+2. Check the web route or workspace method that triggers the behavior.
 3. Follow the downstream model/tracking flow in [src/soccer_homography/SportsTracker.py](../../src/soccer_homography/SportsTracker.py) and any canvas-specific logic in [src/soccer_homography/ui](../../src/soccer_homography/ui).
 4. Keep edits small and explicit; do not rewrite the app around a new abstraction unless the task genuinely demands it.
 

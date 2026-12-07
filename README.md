@@ -38,12 +38,6 @@ uv sync
 
 ## Running it
 
-### Tkinter desktop app
-
-```pwsh
-uv run soccer-homography
-```
-
 ### Flask web app
 
 The web app uses the same workspace, database, calibration, tracking, and export functionality. Set a login password and a separate random Flask session key before starting it:

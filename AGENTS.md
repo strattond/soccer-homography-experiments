@@ -4,7 +4,7 @@
 
 ## Project overview
 
-This repository is a Python research app for soccer homography and tracking experiments. The interactive UI lives in [src/soccer_homography/__init__.py](src/soccer_homography/__init__.py), with the main app bootstrapped by `main()` (imported from pyproject.toml) and a Tkinter UI built around `AppState` and various canvas/tracking modules.
+This repository is a Python research app for soccer homography and tracking experiments. The interactive UI is the Flask web app in [src/soccer_homography/web](src/soccer_homography/web), sharing `AppState` and workspace workflows with the tracking modules.
 
 Most of the project is in the package under [src/soccer_homography](src/soccer_homography). Key files include:
 - `__init__.py` — main app lifecycle, widget creation, event handlers
@@ -30,7 +30,7 @@ Project metadata lives in [pyproject.toml](pyproject.toml), while documentation 
 
 - Use `uv` for environment creation and dependency installs; the repo expects Python 3.12+.
 - Keep changes scoped to the real app modules instead of broad refactors unless the task clearly requires it.
-- This codebase heavily uses OpenCV, Tkinter, PyTorch (YOLO), ByteTrack, DuckDB, and prefer small, explicit updates around existing data flow.
+- This codebase heavily uses OpenCV, Flask, PyTorch (YOLO), ByteTrack, DuckDB, and prefers small, explicit updates around existing data flow.
 - When investigating UI or tracking issues, start with [src/soccer_homography/appState.py](src/soccer_homography/appState.py) and the relevant module in [src/soccer_homography](src/soccer_homography), rather than guessing at a cross-cutting rewrite.
 - Use the project script defined in [pyproject.toml](pyproject.toml) for the main app launch: `uv run soccer-homography`. Do not invoke `gui.py` or other non-standard entry points (README.md has an outdated reference to `uv run python .\\gui.py`).
 
@@ -50,7 +50,7 @@ uv run soccer-homography
 
 ## Useful starting points
 
-- [src/soccer_homography/__init__.py](src/soccer_homography/__init__.py) — main UI and app lifecycle (`App` class, `main()` function)
+- [src/soccer_homography/__init__.py](src/soccer_homography/__init__.py) — web application entry point (`create_app()` and `main()`)
 - [src/soccer_homography/appState.py](src/soccer_homography/appState.py) — application state, calibration data, model configuration
 - [src/soccer_homography/SportsTracker.py](src/soccer_homography/SportsTracker.py) — tracking pipeline (YOLO + ByteTrack) and command loop
 - [src/soccer_homography/dataTypes.py](src/soccer_homography/dataTypes.py) — core data structures
@@ -71,7 +71,7 @@ Use this workflow when changing detection, tracking, homography, or UI behavior 
 ### Start from the real app data flow
 
 1. [src/soccer_homography/appState.py](../../src/soccer_homography/appState.py) holds the long-lived application state, calibration data, and model configuration.
-2. [src/soccer_homography/__init__.py](../../src/soccer_homography/__init__.py) is the main Tkinter app, widget lifecycle, and event handlers.
+2. [src/soccer_homography/web/](../../src/soccer_homography/web/) contains the Flask app, routes, templates, and browser assets.
 3. [src/soccer_homography/SportsTracker.py](../../src/soccer_homography/SportsTracker.py) contains the tracking pipeline and command loop (threaded).
 4. [src/soccer_homography/ui/](../../src/soccer_homography/ui/) contains canvas components that render detection and mapping updates.
 
