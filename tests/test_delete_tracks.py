@@ -109,7 +109,7 @@ def test_delete_track_crops_removes_only_valid_clip_crop_files( tmp_path, monkey
   other_clip.mkdir()
   ( other_clip / "4_2_8.png" ).write_bytes( b"crop" )
 
-  from soccer_homography.ui.config.crop_worker import deleteTrackCrops
+  from soccer_homography.crop_worker import deleteTrackCrops
 
   assert deleteTrackCrops( 12, { 4 } ) == 2
   assert not ( crop_directory / "4_2_8.png" ).exists()

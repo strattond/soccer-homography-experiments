@@ -211,7 +211,7 @@ def test_workspace_retries_a_failed_sequential_frame_after_seeking( web_app ):
 
   assert image
   assert capture.seek_frames == [ 0, 1 ]
-  assert workspace._capture_frame_index == 1
+  assert workspace.capture_frame_index == 1
 
 
 def test_web_export_job_encodes_double_resolution_frames_and_releases_capture( web_app, monkeypatch, tmp_path ):

@@ -11,13 +11,31 @@ import numpy as np
 from PIL import Image
 
 from soccer_homography import App
-from soccer_homography.data import BoundingBox, ExponentialSmoother, Homography, KalmanSmoother, Person, Point2D, Track, TrackData, TrackSegment
+from soccer_homography.crop_worker import CropExtractionWorker, cropFromFrame, planCropFrames
+from soccer_homography.data import (
+  BoundingBox,
+  ExponentialSmoother,
+  Homography,
+  KalmanSmoother,
+  Person,
+  Point2D,
+  Track,
+  TrackData,
+  TrackSegment,
+)
 from soccer_homography.db.persist import Match as DBMatch
 from soccer_homography.db.persist import Person as DBPerson
 from soccer_homography.db.persist import PersonParticipation
-from soccer_homography.inference.abstractions import IdentificationImageResult, selectModelDevice
-from soccer_homography.inference.clip_model import MIN_CLIP_GPU_MEMORY_BYTES, ROLE_PROMPTS, ClipImageResult, ClipResponse, ClipRoleClassifier
 from soccer_homography.encoder import BaseVideoEncoder, GifEncoder, Mp4Encoder
+from soccer_homography.homography_frames import HomographyFrameRenderer, HomographyFrameSource
+from soccer_homography.inference.abstractions import IdentificationImageResult, selectModelDevice
+from soccer_homography.inference.clip_model import (
+  MIN_CLIP_GPU_MEMORY_BYTES,
+  ROLE_PROMPTS,
+  ClipImageResult,
+  ClipResponse,
+  ClipRoleClassifier,
+)
 from soccer_homography.inference.crop_inference import (
   DEFAULT_IDENTIFICATION_PROMPT,
   CropInferenceWorker,
@@ -27,17 +45,15 @@ from soccer_homography.inference.crop_inference import (
   saveIdentificationPrompt,
 )
 from soccer_homography.inference.vlm_model import MIN_VLM_GPU_MEMORY_BYTES, MoondreamVLM, VLMImageResult, VLMResponse, guessRole
-from soccer_homography.homography_frames import HomographyFrameRenderer, HomographyFrameSource
 from soccer_homography.pitch import SoccerPitchImage
 from soccer_homography.SportsTracker import CommandType, FrameResult, Output, OutputType, SportsTracker
 from soccer_homography.ui.components import Slider
-from soccer_homography.ui.HomographyUI import HomographyUI
-from soccer_homography.ui.config.crop_worker import CropExtractionWorker, cropFromFrame, planCropFrames
+from soccer_homography.ui.config.modeloptions import ModelOptions
 from soccer_homography.ui.config.trackplots import TrackPlots
 from soccer_homography.ui.config.tracks import Tracks
-from soccer_homography.ui.config.modeloptions import ModelOptions
 from soccer_homography.ui.Configuration import ClipParticipants
 from soccer_homography.ui.frameminimap import FrameMinimap
+from soccer_homography.ui.HomographyUI import HomographyUI
 from soccer_homography.ui.LivePreview import LivePreview
 
 configuration_module = importlib.import_module( "soccer_homography.ui.Configuration" )
@@ -1254,14 +1270,14 @@ def test_crop_worker_plans_first_and_reads_each_selected_frame_once(monkeypatch,
     operations.append( "open" )
     return capture
 
-  monkeypatch.setattr( "soccer_homography.ui.config.crop_worker.cv2.VideoCapture", open_capture )
+  monkeypatch.setattr( "soccer_homography.crop_worker.cv2.VideoCapture", open_capture )
   original_plan = planCropFrames
 
   def record_plan( tracks, max_crops=6, cancel_event=None ):
     operations.append( "plan" )
     return original_plan( tracks, max_crops, cancel_event )
 
-  monkeypatch.setattr( "soccer_homography.ui.config.crop_worker.planCropFrames", record_plan )
+  monkeypatch.setattr( "soccer_homography.crop_worker.planCropFrames", record_plan )
   results = queue.Queue()
   box = lambda frame: BoundingBox( 2, 2, 12, 12, 0.9, 0, frame )
   unknown_tracks = [
@@ -1311,7 +1327,7 @@ def test_crop_worker_enforces_crop_limit_independently_for_each_segment(monkeypa
       pass
 
   capture = SourceCapture()
-  monkeypatch.setattr( "soccer_homography.ui.config.crop_worker.cv2.VideoCapture", Mock( return_value=capture ) )
+  monkeypatch.setattr( "soccer_homography.crop_worker.cv2.VideoCapture", Mock( return_value=capture ) )
   box = lambda frame: BoundingBox( 2, 2, 12, 12, 0.9, 0, frame )
   segments = [
       ( 7, 0, [ box( frame ) for frame in range( 0, 10 ) ] ),
@@ -1355,7 +1371,7 @@ def test_crop_worker_uses_planned_fallback_frames_after_read_failures(monkeypatc
       pass
 
   capture = SourceCapture()
-  monkeypatch.setattr( "soccer_homography.ui.config.crop_worker.cv2.VideoCapture", Mock( return_value=capture ) )
+  monkeypatch.setattr( "soccer_homography.crop_worker.cv2.VideoCapture", Mock( return_value=capture ) )
   results = queue.Queue()
   box = lambda frame: BoundingBox( 2, 2, 12, 12, 0.9, 0, frame )
   worker = CropExtractionWorker( 8, "video.mp4", [ ( 1, [ box( frame ) for frame in range( 8 ) ] ) ], results, clip_id=12 )
@@ -1376,7 +1392,7 @@ def test_crop_worker_cancellation_prevents_video_io(monkeypatch, tmp_path):
   def unexpected_video_open( _video_file ):
     raise AssertionError( "Cancelled crop work must not open the video." )
 
-  monkeypatch.setattr( "soccer_homography.ui.config.crop_worker.cv2.VideoCapture", unexpected_video_open )
+  monkeypatch.setattr( "soccer_homography.crop_worker.cv2.VideoCapture", unexpected_video_open )
   box = BoundingBox( 2, 2, 12, 12, 0.9, 0, 0 )
   results = queue.Queue()
   worker = CropExtractionWorker( 9, "video.mp4", [ ( 1, [ box ] ) ], results, clip_id=12 )
@@ -1401,7 +1417,7 @@ def test_crop_worker_uses_cached_png_without_opening_video(monkeypatch, tmp_path
   def unexpected_video_open( _video_file ):
     raise AssertionError( "A fully cached crop must not open the video." )
 
-  monkeypatch.setattr( "soccer_homography.ui.config.crop_worker.cv2.VideoCapture", unexpected_video_open )
+  monkeypatch.setattr( "soccer_homography.crop_worker.cv2.VideoCapture", unexpected_video_open )
   results = queue.Queue()
   worker = CropExtractionWorker( 10, "video.mp4", [ ( 1, [ box ] ) ], results, clip_id=12 )
 
@@ -1438,7 +1454,7 @@ def test_crop_worker_ignores_disk_crops_outside_updated_segment_bounds(monkeypat
     def release( self ):
       pass
 
-  monkeypatch.setattr( "soccer_homography.ui.config.crop_worker.cv2.VideoCapture", Mock( return_value=SourceCapture() ) )
+  monkeypatch.setattr( "soccer_homography.crop_worker.cv2.VideoCapture", Mock( return_value=SourceCapture() ) )
   results = queue.Queue()
   boxes = [ BoundingBox( 2, 2, 12, 12, 0.9, 0, frame ) for frame in ( 5, 6 ) ]
 
@@ -1478,7 +1494,7 @@ def test_crop_worker_seeks_for_only_tracks_missing_from_disk_cache(monkeypatch, 
       pass
 
   capture = SourceCapture()
-  monkeypatch.setattr( "soccer_homography.ui.config.crop_worker.cv2.VideoCapture", Mock( return_value=capture ) )
+  monkeypatch.setattr( "soccer_homography.crop_worker.cv2.VideoCapture", Mock( return_value=capture ) )
   extracted_tracks = []
   original_crop_from_frame = cropFromFrame
 
@@ -1486,7 +1502,7 @@ def test_crop_worker_seeks_for_only_tracks_missing_from_disk_cache(monkeypatch, 
     extracted_tracks.append( box.frame )
     return original_crop_from_frame( frame, box )
 
-  monkeypatch.setattr( "soccer_homography.ui.config.crop_worker.cropFromFrame", record_extracted_crop )
+  monkeypatch.setattr( "soccer_homography.crop_worker.cropFromFrame", record_extracted_crop )
   results = queue.Queue()
   boxes = [
       BoundingBox( 2, 2, 12, 12, 0.9, 0, 5 ),

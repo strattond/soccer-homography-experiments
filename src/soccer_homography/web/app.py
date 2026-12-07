@@ -50,7 +50,7 @@ def create_app(
   app.extensions[ "soccer_homography_password" ] = configured_password
 
   @app.before_request
-  def require_authentication() -> Response | None:
+  def require_authentication():
     if request.endpoint in ( "pages.login", "pages.login_post", "static" ):
       return None
     if not session.get( "authenticated" ):

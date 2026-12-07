@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import json
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -505,7 +506,7 @@ def replaceTrackSegments(
   if any( segment.clip_id != clip_id or segment.track_id != track_id for segment in segments ):
     raise ValueError( "All replacement segments must belong to the specified clip and track." )
   ordered = sorted( segments, key=lambda segment: segment.frame_start )
-  for previous, current in zip( ordered, ordered[ 1: ] ):
+  for previous, current in itertools.pairwise(ordered):
     if previous.frame_end >= current.frame_start:
       raise ValueError( f"Track {track_id} has overlapping segments at frames "
                         f"{previous.frame_start}-{previous.frame_end} and {current.frame_start}-{current.frame_end}." )

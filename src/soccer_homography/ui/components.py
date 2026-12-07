@@ -1,6 +1,5 @@
 import time
 import tkinter as tk
-from collections.abc import Iterable
 from dataclasses import dataclass, field
 from tkinter import ttk
 
