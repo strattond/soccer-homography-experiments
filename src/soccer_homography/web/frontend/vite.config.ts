@@ -6,6 +6,9 @@ const frontendDirectory = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
   plugins: [vue()],
+  define: {
+    "process.env.NODE_ENV": JSON.stringify("production"),
+  },
   build: {
     outDir: "../static/frontend",
     emptyOutDir: true,

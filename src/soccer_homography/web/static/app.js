@@ -2,7 +2,6 @@ const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 const roles = ["home_player", "home_goalkeeper", "away_player", "away_goalkeeper", "referee", "unknown"];
 const state = {
   app: null,
-  clips: [],
   maintenance: null,
   selectedTrack: null,
   pendingImage: null,
@@ -46,33 +45,18 @@ async function requestJson(path, options = {}) {
   const contentType = response.headers.get("content-type") || "";
   const body = contentType.includes("application/json") ? await response.json() : await response.text();
   if (!response.ok) throw new Error(body?.error || body || `Request failed (${response.status}).`);
+  const snapshot = body?.state || body;
+  if (snapshot && typeof snapshot === "object" && snapshot.homography && snapshot.options && "video_info" in snapshot) {
+    window.dispatchEvent(new CustomEvent("soccer:app-state-updated", { detail: snapshot }));
+  }
   return body;
 }
 
 function jsonBody(value) { return JSON.stringify(value); }
 
 async function refreshClips() {
-  state.clips = await requestJson("/api/clips");
-  const select = document.getElementById("clip-select");
-  select.replaceChildren(new Option("Select a clip", ""));
-  for (const clip of state.clips) {
-    select.add(new Option(`${clip.id} · ${clip.date} · ${clip.match} · ${clip.camera} · #${clip.sequence}`, clip.id));
-  }
-}
-
-async function loadClip() {
-  const clipId = document.getElementById("clip-select").value;
-  if (!clipId) throw new Error("Choose a registered clip first.");
-  state.app = await requestJson("/api/clips/load", { method: "POST", body: jsonBody({ clip_id: Number(clipId) }) });
-  state.selectedTrack = null;
-  state.pendingImage = null;
-  state.videoImage = null;
-  state.displayedFrame = null;
-  resetVideoView();
-  syncControls();
-  await setFrame(0);
-  await loadMaintenance();
-  notice(`Loaded clip ${clipId}.`);
+  if (!window.soccerHomographyFrontend) throw new Error("The Vue frontend has not initialized.");
+  await window.soccerHomographyFrontend.refreshClips();
 }
 
 async function refreshState() {
@@ -373,6 +357,7 @@ function mergeFrameSnapshot(frameSnapshot) {
       ...track,
     })),
   };
+  window.dispatchEvent(new CustomEvent("soccer:app-state-updated", { detail: state.app }));
 }
 
 async function loadFrameImage(frame, signal) {
@@ -1262,7 +1247,21 @@ function installCalibrationDrag(canvas, coordinate) {
 installCalibrationDrag(videoCanvas, "image");
 installCalibrationDrag(pitchCanvas, "world");
 
-document.getElementById("load-clip").addEventListener("click", () => loadClip().catch((error) => notice(error.message, "error")));
+window.addEventListener("soccer:clip-loaded", async (event) => {
+  const clipId = event.detail.clip_id;
+  state.app = event.detail;
+  state.selectedTrack = null;
+  state.pendingImage = null;
+  state.videoImage = null;
+  state.displayedFrame = null;
+  resetVideoView();
+  syncControls();
+  try {
+    await setFrame(0);
+    await loadMaintenance();
+    notice(`Loaded clip ${clipId}.`);
+  } catch (error) { notice(error.message, "error"); }
+});
 document.getElementById("refresh-state").addEventListener("click", () => refreshState().catch((error) => notice(error.message, "error")));
 document.getElementById("logout").addEventListener("click", async () => {
   try { await requestJson("/logout", { method: "POST", body: "" }); window.location.assign("/login"); }
@@ -1688,8 +1687,10 @@ async function loadMaintenance() {
 
 async function initialize() {
   buildHeatmapRoleOptions();
-  await refreshClips();
-  state.app = await requestJson("/api/state");
+  if (!window.soccerHomographyFrontend) {
+    await new Promise((resolve) => window.addEventListener("soccer:frontend-ready", resolve, { once: true }));
+  }
+  state.app = await window.soccerHomographyFrontend.ready;
   const prompt = await requestJson("/api/identification-prompt");
   document.getElementById("identification-prompt").value = prompt.prompt;
   syncControls();

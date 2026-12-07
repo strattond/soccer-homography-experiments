@@ -96,12 +96,22 @@ def test_homepage_serves_vue_bundle_from_flask_static_files( web_app ):
 
   page = client.get( "/", **request_options )
   bundle = client.get( "/static/frontend/vue-app.js", **request_options )
+  styles = client.get( "/static/frontend/soccer-homography-web-frontend.css", **request_options )
 
   assert page.status_code == 200
+  assert b'id="vue-migration-root"' in page.data
   assert b"/static/frontend/vue-app.js" in page.data
+  assert b"/static/app.js" in page.data
   assert "script-src 'self'" in page.headers[ "Content-Security-Policy" ]
   assert bundle.status_code == 200
-  assert b"data-vue-bootstrap" in bundle.data
+  assert styles.status_code == 200
+  assert b".frame-viewer-canvas" in styles.data
+  assert b"position:absolute" in styles.data
+  assert b"clip-select" in bundle.data
+  assert b"process.env.NODE_ENV" not in bundle.data
+  assert b"soccer-homography-web-frontend.css" in bundle.data
+  assert b"soccer:frontend-ready" in bundle.data
+  assert b"soccerHomographyFrontend" in bundle.data
 
 
 def test_frame_state_api_returns_current_track_positions_and_checks_bounds( web_app ):

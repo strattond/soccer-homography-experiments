@@ -10,16 +10,13 @@
     <script src="{{ url_for('static', filename='app.js') }}" defer></script>
   </head>
   <body>
-    <div id="vue-migration-root" hidden></div>
     <header class="topbar">
       <div>
         <h1>Soccer Homography</h1>
         <p>Shared video calibration and tracking workspace</p>
       </div>
       <div class="top-actions">
-        <label for="clip-select">Registered clip</label>
-        <select id="clip-select"><option value="">Select a clip</option></select>
-        <button id="load-clip">Load clip</button>
+        <div id="vue-migration-root"></div>
         <button id="refresh-state" class="secondary">Refresh</button>
         <button id="logout" class="secondary">Sign out</button>
       </div>

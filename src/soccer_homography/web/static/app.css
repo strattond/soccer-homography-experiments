@@ -54,6 +54,8 @@ label { display: grid; gap: 5px; font-size: .9rem; }
 .top-actions { display: flex; align-items: center; gap: 8px; }
 .top-actions label { display: block; white-space: nowrap; }
 .top-actions select { min-width: 250px; }
+.clip-picker { display: flex; align-items: center; gap: 8px; }
+.clip-picker-error { max-width: 220px; color: #ffd1d1; font-size: .8rem; }
 main { padding: 14px; }
 .panel {
   min-width: 0;
