@@ -221,3 +221,7 @@ archive/
 # Databases
 *.db
 *.parquet
+
+# Output of static build
+src/soccer_homography/web/static/frontend/soccer-homography-web-frontend.css
+src/soccer_homography/web/static/frontend/vue-app.js
