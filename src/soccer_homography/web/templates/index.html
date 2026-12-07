@@ -6,9 +6,11 @@
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>Soccer Homography</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script type="module" src="{{ url_for('static', filename='frontend/vue-app.js') }}"></script>
     <script src="{{ url_for('static', filename='app.js') }}" defer></script>
   </head>
   <body>
+    <div id="vue-migration-root" hidden></div>
     <header class="topbar">
       <div>
         <h1>Soccer Homography</h1>

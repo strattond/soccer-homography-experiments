@@ -45,18 +45,28 @@ The web app uses the same workspace, database, calibration, tracking, and export
 ```pwsh
 $env:SOCCER_HOMOGRAPHY_WEB_PASSWORD = "choose-a-password"
 $env:SOCCER_HOMOGRAPHY_WEB_SECRET_KEY = (uv run python -c "import secrets; print(secrets.token_hex(32))")
-uv run soccer-homography-web
+uv run soccer-homography
 ```
 
 By default, the server listens on `127.0.0.1:5000` for local use. To share the workspace over your LAN, provide a TLS certificate and private key; HTTP LAN access is rejected:
 
 ```pwsh
-uv run soccer-homography-web --host 0.0.0.0 --port 5000 --cert .\server.crt --key .\server.key
+uv run soccer-homography --host 0.0.0.0 --port 5000 --cert .\server.crt --key .\server.key
 ```
 
 `SOCCER_HOMOGRAPHY_WEB_CERT` and `SOCCER_HOMOGRAPHY_WEB_KEY` can be used instead of `--cert` and `--key`. Set `SOCCER_HOMOGRAPHY_DB` to choose a database file; the default is `soccer_homography.db`. All signed-in browser sessions share one workspace and its changes, and only one long-running operation can modify it at a time.
 
 The web app does not enable Flask debug mode. Use a strong password and keep the session secret private, especially when making the app available on a network.
+
+The frontend is served as static files by Flask; running the app does not require Node.js or a frontend server. To type-check or rebuild the Vue frontend during development, install Node.js and run these commands from `src/soccer_homography/web/frontend`:
+
+```pwsh
+npm ci
+npm run typecheck
+npm run build
+```
+
+Commit the generated files in `src/soccer_homography/web/static/frontend` with frontend changes so the Flask app can start directly with `uv run soccer-homography`.
 
 ## Importing Squadi match details
 

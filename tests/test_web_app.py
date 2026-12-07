@@ -89,6 +89,21 @@ def test_web_state_includes_pitch_landmarks_and_processed_ranges( web_app ):
   assert response.json[ "processed_ranges" ] == [ [ 0, 1 ] ]
 
 
+def test_homepage_serves_vue_bundle_from_flask_static_files( web_app ):
+  app, _workspace = web_app
+  client, request_options = https_client( app )
+  login( client, request_options )
+
+  page = client.get( "/", **request_options )
+  bundle = client.get( "/static/frontend/vue-app.js", **request_options )
+
+  assert page.status_code == 200
+  assert b"/static/frontend/vue-app.js" in page.data
+  assert "script-src 'self'" in page.headers[ "Content-Security-Policy" ]
+  assert bundle.status_code == 200
+  assert b"data-vue-bootstrap" in bundle.data
+
+
 def test_frame_state_api_returns_current_track_positions_and_checks_bounds( web_app ):
   app, workspace = web_app
   class VideoMetadata:

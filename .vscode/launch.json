@@ -12,14 +12,6 @@
             "console": "integratedTerminal"
         },
         {
-            "name": "Homography GUI",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/gui.py",
-            "console": "integratedTerminal",
-            "justMyCode": false
-        },
-        {
             "name": "UV Python",
             "type": "debugpy",
             "request": "launch",
