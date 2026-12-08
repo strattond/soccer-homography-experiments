@@ -66,7 +66,17 @@ let fitScale = 1;
 let pointerStart: Point2D | null = null;
 let panStart: Point2D | null = null;
 let markerDrag: { index: number; point: Point2D; moved: boolean } | null = null;
+// Optimistic position kept until the server snapshot echoes the moved coordinate,
+// so a dropped marker never snaps back to its stale position before the PATCH lands.
+let pendingMarkerDrags: Map<number, Point2D> = new Map();
 let addPointAt: Point2D | null = null;
+
+function reconcilePendingMarkerDrag(index: number, coords: Point2D): void {
+  const pending = pendingMarkerDrags.get(index);
+  if (pending && Math.hypot(coords.x - pending.x, coords.y - pending.y) < 0.5 / ((fitScale * zoom) || 1)) {
+    pendingMarkerDrags.delete(index);
+  }
+}
 
 watch(
   () => [props.frame, props.provider] as const,
@@ -163,11 +173,15 @@ function draw(): void {
     }
   }
 
-  if (props.snapshot.options.image.showProjectedField) {
+  // Field projection lines depend on the current calibration points. After a marker
+  // drag PATCH the server returns updated `projected_field_lines`, so we redraw them
+  // here alongside everything else driven by the snapshot — no extra trigger needed.
+  const lines = props.snapshot.projected_field_lines;
+  if (props.snapshot.options.image.showProjectedField && Array.isArray(lines)) {
     context.strokeStyle = "rgba(40, 255, 125, .8)";
     context.lineWidth = 2 / scale;
-    for (const [[x1, y1], [x2, y2]] of props.snapshot.projected_field_lines) {
-      drawLine(context, x1, y1, x2, y2);
+    for (const segment of lines) {
+      drawLine(context, segment[0][0], segment[0][1], segment[1][0], segment[1][1]);
     }
   }
 
@@ -193,11 +207,14 @@ function draw(): void {
 
   const points = props.snapshot.homography.image_points;
   points.forEach((selection, index) => {
-    const point = markerDrag?.index === index ? markerDrag.point : selection.coords;
+    reconcilePendingMarkerDrag(index, selection.coords);
+    const point = markerDrag?.index === index ? markerDrag.point : (pendingMarkerDrags.get(index) ?? selection.coords);
     const radius = 7 / scale;
+    // Green = server-confirmed; pink = optimistic, still waiting for the PATCH to echo.
+    const confirmed = !pendingMarkerDrags.has(index);
     context.beginPath();
     context.arc(point.x, point.y, radius, 0, Math.PI * 2);
-    context.fillStyle = "#52e28a";
+    context.fillStyle = confirmed ? "#52e28a" : "#ff6fb1";
     context.fill();
     context.strokeStyle = "#101820";
     context.lineWidth = 2 / scale;
@@ -244,7 +261,8 @@ function findMarker(point: Point2D): number | null {
   let nearest: number | null = null;
   let nearestDistance = threshold;
   props.snapshot.homography.image_points.forEach((marker, index) => {
-    const distance = Math.hypot(marker.coords.x - point.x, marker.coords.y - point.y);
+    const drawn = pendingMarkerDrags.get(index) ?? marker.coords;
+    const distance = Math.hypot(drawn.x - point.x, drawn.y - point.y);
     if (distance <= nearestDistance) {
       nearest = index;
       nearestDistance = distance;
@@ -290,6 +308,7 @@ function onPointerMove(event: PointerEvent): void {
 
 function onPointerUp(): void {
   if (markerDrag?.moved) {
+    pendingMarkerDrags.set(markerDrag.index, markerDrag.point);
     emit("calibration-point-moved", { index: markerDrag.index, point: markerDrag.point });
   } else if (
     addPointAt
