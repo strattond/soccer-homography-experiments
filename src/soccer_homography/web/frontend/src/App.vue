@@ -911,12 +911,12 @@ function onKeyDown(event: KeyboardEvent): void {
   display: grid;
   min-height: 18rem;
   place-items: center;
-  color: #64748b;
-  background: #111;
+  color: var(--muted, #8f9dae);
+  background: var(--surface, #101a23);
 }
 
 .hint {
-  color: #64748b;
+  color: var(--muted, #8f9dae);
   font-size: 0.9rem;
 }
 

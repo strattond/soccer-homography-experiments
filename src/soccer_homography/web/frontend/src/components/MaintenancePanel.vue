@@ -1,20 +1,23 @@
 <template>
-  <section class="maintenance-panel" aria-labelledby="maintenance-heading">
-    <header class="panel-header">
-      <div>
-        <h2 id="maintenance-heading">Maintenance</h2>
-        <p>Register source videos, organize matches and cameras, and manage clips and people.</p>
+  <details class="panel maintenance-panel">
+    <summary>
+      <div class="panel-header">
+        <div>
+          <h2 id="maintenance-heading">Maintenance</h2>
+          <p>Register source videos, organize matches and cameras, and manage clips and people.</p>
+        </div>
+        <button type="button" class="secondary" :disabled="loading || busy" @click.stop="loadMaintenance">
+          {{ loading ? "Loading..." : "Refresh" }}
+        </button>
       </div>
-      <button type="button" class="secondary" :disabled="loading || busy" @click="loadMaintenance">
-        {{ loading ? "Loading..." : "Refresh" }}
-      </button>
-    </header>
+    </summary>
 
     <p v-if="errorMessage" class="message error" role="alert">{{ errorMessage }}</p>
     <p v-else-if="noticeMessage" class="message" role="status">{{ noticeMessage }}</p>
 
     <div v-if="loading && !maintenance" class="message" role="status">Loading maintenance data...</div>
     <template v-else>
+      <div class="maintenance-grid">
       <section class="maintenance-section">
         <h3>Register video</h3>
         <form class="form-grid" @submit.prevent="saveVideo">
@@ -234,9 +237,11 @@
             </tbody>
           </table>
         </div>
-      </section>
+        </section>
+      </div>
+
     </template>
-  </section>
+  </details>
 </template>
 
 <script setup lang="ts">
@@ -542,14 +547,14 @@ onMounted(loadMaintenance);
 .panel-header p,
 .hint {
   margin: 0.3rem 0 0;
-  color: #64748b;
+  color: #9aa9b8;
 }
 
 .maintenance-section {
   display: grid;
   gap: 0.7rem;
   padding: 1rem;
-  border: 1px solid #dbe2ea;
+  border: 1px solid #2a3a48;
   border-radius: 0.5rem;
 }
 
@@ -592,11 +597,11 @@ button:disabled {
 }
 
 .secondary {
-  background: #f1f5f9;
+  background: transparent;
 }
 
 .danger {
-  color: #991b1b;
+  color: #ff4d6d;
 }
 
 .table-wrap {
@@ -611,26 +616,26 @@ table {
 th,
 td {
   padding: 0.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #26333f;
   text-align: left;
   vertical-align: top;
 }
 
 .empty {
-  color: #64748b;
+  color: #9aa9b8;
   text-align: center;
 }
 
 .message {
   margin: 0;
   padding: 0.65rem 0.8rem;
-  background: #f1f5f9;
+  background: rgba(57, 255, 136, 0.08);
   border-radius: 0.35rem;
 }
 
 .error {
-  color: #991b1b;
-  background: #fef2f2;
+  color: #ff4d6d;
+  background: rgba(255, 77, 109, 0.1);
 }
 
 .hint {

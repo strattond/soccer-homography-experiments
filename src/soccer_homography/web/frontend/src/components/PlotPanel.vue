@@ -26,12 +26,12 @@ function draw(): void {
   const { width, height } = context.canvas;
   context.clearRect(0, 0, width, height);
   if (props.selectedTrackId === null) {
-    context.fillStyle = "#555";
+    context.fillStyle = "#9aa9b8";
     context.fillText("Select a track with homography data to view plots", 12, 24);
     return;
   }
   if (props.rangeStart > props.rangeEnd) {
-    context.fillStyle = "#821f1f";
+    context.fillStyle = "#ff4d6d";
     context.fillText("Start frame must not exceed finish frame", 12, 24);
     return;
   }
@@ -61,13 +61,13 @@ function drawSeriesChart(
   const right = context.canvas.width - 12;
   const top = series.top + 24;
   const bottom = series.top + series.height - 20;
-  context.fillStyle = "#17212b";
+  context.fillStyle = "#9aa9b8";
   context.font = "bold 12px Segoe UI";
   context.fillText(series.title, 8, series.top + 15);
   if (right <= left || bottom <= top) return;
   const samples = frames.flatMap((item) => [series.x(item), series.y(item)]).filter((value): value is number => value !== null && Number.isFinite(value));
   if (!samples.length) {
-    context.fillStyle = "#555";
+    context.fillStyle = "#9aa9b8";
     context.font = "11px Segoe UI";
     context.fillText("No homography data in this frame range", left, (top + bottom) / 2);
     return;
@@ -82,7 +82,7 @@ function drawSeriesChart(
   const lastFrame = frames.at(-1)?.frame ?? firstFrame + 1;
   const x = (frame: number) => left + (frame - firstFrame) / Math.max(1, lastFrame - firstFrame) * (right - left);
   const y = (value: number) => bottom - (value - minimum) / (maximum - minimum) * (bottom - top);
-  context.strokeStyle = "#e5e5e5";
+  context.strokeStyle = "rgba(255, 255, 255, 0.12)";
   for (let tick = 0; tick <= 4; tick += 1) {
     const lineY = top + (bottom - top) * tick / 4;
     context.beginPath();
@@ -90,7 +90,7 @@ function drawSeriesChart(
     context.lineTo(right, lineY);
     context.stroke();
   }
-  for (const [getValue, color] of [[series.x, "#d38b00"], [series.y, "#2864a5"]] as const) {
+  for (const [getValue, color] of [[series.x, "#ff9f1c"], [series.y, "#39ff88"]] as const) {
     context.strokeStyle = color;
     context.beginPath();
     let active = false;
@@ -103,7 +103,7 @@ function drawSeriesChart(
     }
     context.stroke();
   }
-  context.fillStyle = "#555";
+  context.fillStyle = "#9aa9b8";
   context.font = "10px Segoe UI";
   context.fillText(String(firstFrame), left, bottom + 12);
   context.textAlign = "right";

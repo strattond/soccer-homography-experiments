@@ -406,7 +406,8 @@ function fitFrame(): void {
   position: absolute;
   inset: auto 0 0;
   padding: 0.5rem;
-  color: #fff;
-  background: #8b0000;
+  color: var(--danger, #ff4d6d);
+  border-top: 1px solid rgba(255, 77, 109, .35);
+  background: rgba(33, 10, 18, .85);
 }
 </style>
