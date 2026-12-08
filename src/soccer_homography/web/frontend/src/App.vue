@@ -540,7 +540,7 @@ async function loadTrackDetails(trackId: number): Promise<void> {
   await perform(async () => {
     const cropResult = await requestJson<{ crops: CropItem[] }>(`/api/crops?track_id=${trackId}`);
     if (appState.selection.selectedTrackId !== trackId) return;
-    crops.value = cropResult.crops;
+    crops.value = cropResult.crops ?? [];
     await loadPlot();
   });
 }

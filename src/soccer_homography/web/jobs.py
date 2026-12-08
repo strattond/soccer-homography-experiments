@@ -225,11 +225,9 @@ class WebJobManager:
   def crops( self, track_id: int ) -> list[ dict[ str, Any ] ]:
     result = []
     for ( cached_track_id, segment_start ), crops in self.crop_cache.items():
-      identification = self.identification_results.get( ( cached_track_id, segment_start ), {} )
-      if not identification:
-        continue  # No identification results for this specific segment
       if cached_track_id != track_id:
         continue
+      identification = self.identification_results.get( ( cached_track_id, segment_start ), {} )
       for frame, _image in crops:
         answer = identification.get( frame )
         result.append( {
