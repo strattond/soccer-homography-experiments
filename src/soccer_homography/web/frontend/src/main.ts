@@ -1,5 +1,6 @@
 import { createApp } from "vue";
 import App from "./App.vue";
+import "./styles/base.css";
 import { applyAppSnapshot, initializeFrontend, refreshClips } from "./state";
 import type { AppSnapshot } from "./types";
 
@@ -24,10 +25,7 @@ window.addEventListener("soccer:app-state-updated", (event) => {
 const ready = initializeFrontend();
 window.soccerHomographyFrontend = { ready, refreshClips };
 
-const frontendStyles = document.createElement("link");
-frontendStyles.rel = "stylesheet";
-frontendStyles.href = "/static/frontend/soccer-homography-web-frontend.css";
-document.head.append(frontendStyles);
-
+// base.css is imported above and ships in the built stylesheet that the
+// template links statically; no runtime <link> injection is needed.
 createApp(App).mount("#vue-migration-root");
 window.dispatchEvent(new Event("soccer:frontend-ready"));
