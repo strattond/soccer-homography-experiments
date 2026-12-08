@@ -617,7 +617,7 @@ async function addGenericParticipants(): Promise<void> {
   });
 }
 
-async function identifyTrack(model: "CLIP" | "VLM"): Promise<void> {
+async function identifyTrack(model: "CLIP" | "VLM", segmentStart?: number | null): Promise<void> {
   const trackId = appState.selection.selectedTrackId;
   if (trackId === null) {
     showNotice("Select a track first.", "error");
@@ -627,6 +627,7 @@ async function identifyTrack(model: "CLIP" | "VLM"): Promise<void> {
     track_id: trackId,
     frame: appState.playback.frame,
     model,
+    ...(segmentStart !== null && segmentStart !== undefined ? { segment_start: segmentStart } : {}),
     ...(model === "VLM" ? { prompt: settings.value.identificationPrompt } : {}),
   });
 }
@@ -635,9 +636,13 @@ async function applySuggestedRole(role: string): Promise<void> {
   const trackId = identification.value?.track_id ?? appState.selection.selectedTrackId;
   if (trackId === null) return;
   await perform(async () => {
+    const body: Record<string, unknown> = { role, frame: appState.playback.frame };
+    if (identification.value?.segment_start !== null && identification.value?.segment_start !== undefined) {
+      body.segment_start = identification.value.segment_start;
+    }
     applySnapshot(await requestJson<AppSnapshot>(`/api/tracks/${trackId}/identify-role`, {
       method: "POST",
-      body: JSON.stringify({ role, frame: appState.playback.frame }),
+      body: JSON.stringify(body),
     }));
     showNotice("Suggested role applied.");
   });
@@ -808,7 +813,12 @@ async function handleFinishedJob(finished: JobStatus): Promise<void> {
   }
   if (finished.kind === "identification") {
     identification.value = finished.result
-      ? { role: finished.result.role ?? null, votes: finished.result.votes, track_id: finished.result.track_id } as IdentificationResult
+      ? {
+          role: finished.result.role ?? null,
+          votes: finished.result.votes,
+          track_id: finished.result.track_id,
+          segment_start: (finished.result as Record<string, unknown>).segment_start,
+        } as IdentificationResult
       : null;
   }
   showNotice(`${friendly(finished.kind)} completed.`);

@@ -43,11 +43,15 @@ def api_identification():
   model = payload.get( "model", "CLIP" )
   if model == "VLM":
     saveIdentificationPrompt( prompt )
+  segment_start_value = payload.get( "segment_start" )
+  if segment_start_value is not None and ( isinstance( segment_start_value, bool ) or not isinstance( segment_start_value, int ) ):
+    raise ValueError( "segment_start must be an integer." )
   return jsonify( jobs.start_identification(
       integer( payload, "track_id", minimum=1 ),
       integer( payload, "frame", minimum=0 ),
       str( model ),
       prompt,
+      segment_start=None if segment_start_value is None else int( segment_start_value ),
   ) ), 202
 
 
@@ -163,7 +167,16 @@ def api_apply_identified_role( track_id: int ):
   role = payload.get( "role" )
   if role not in ROLE_VALUES:
     raise ValueError( "Unknown participation role." )
-  _apply_identified_role( app_workspace, track_id, frame, role )
+  segment_start_value = payload.get( "segment_start" )
+  if segment_start_value is not None and ( isinstance( segment_start_value, bool ) or not isinstance( segment_start_value, int ) ):
+    raise ValueError( "segment_start must be an integer." )
+  _apply_identified_role(
+      app_workspace,
+      track_id,
+      frame,
+      role,
+      segment_start=None if segment_start_value is None else int( segment_start_value ),
+  )
   return jsonify( app_workspace.snapshot() )
 
 
@@ -207,11 +220,22 @@ def _apply_identified_role(
     track_id: int,
     frame: int,
     role: ParticipationRole,
+    *,
+    segment_start: int | None = None,
 ) -> None:
   with workspace.lock:
     track = workspace.state.tracks.get( track_id )
-    segment = track.segmentAt( frame ) if track is not None else None
-    if track is None or segment is None:
+    if track is None or len( track.segments ) == 0:
+      raise ValueError( f"Track {track_id} was not found." )
+    if segment_start is not None:
+      # An explicit segment origin guards against applying a role to the
+      # wrong segment when tracking has switched identities across a split.
+      segment = next( ( item for item in track.segments if item.frame_start == int( segment_start ) ), None )
+      if segment is None:
+        raise ValueError( f"Track {track_id} has no segment that starts at frame {segment_start}." )
+    else:
+      segment = track.segmentAt( frame )
+    if segment is None:
       raise ValueError( f"Track {track_id} has no segment at frame {frame}." )
     if role in ( "home_player", "home_goalkeeper", "away_player", "away_goalkeeper" ):
       assigned_ids = {

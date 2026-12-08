@@ -71,10 +71,12 @@ export interface CropItem {
   segment_start: number;
   frame: number;
   role: string | null;
+  confidence?: number | null;
 }
 
 export interface IdentificationResult {
   track_id?: number;
+  segment_start?: number | null;
   role: string | null;
   votes?: Record<string, number>;
 }

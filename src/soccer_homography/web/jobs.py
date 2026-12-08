@@ -64,7 +64,10 @@ class WebJobManager:
     self.active_inference_worker: CropInferenceWorker | None = None
     self.crop_cache: CropCache = {}
     self.crop_cache_clip_id: int | None = None
-    self.identification_results: dict[ int, dict[ int, Any ] ] = {}
+    # Keyed by (track_id, segment_start); inner dict keyed by frame number.
+    # Segment start is part of the key because a track can hold segments that
+    # belong to different people after ReID gaps.
+    self.identification_results: dict[ tuple[ int, int ], dict[ int, Any ] ] = {}
 
   def status( self ) -> dict[ str, Any ] | None:
     with self.lock:
@@ -140,13 +143,21 @@ class WebJobManager:
       frame: int,
       model_name: str,
       prompt: str,
+      segment_start: int | None = None,
   ) -> dict[ str, Any ]:
     with self.workspace.lock:
       self._ensure_idle()
       track = self.workspace.state.tracks.get( track_id )
-      segment = track.segmentAt( frame ) if track is not None else None
-      if track is None or segment is None:
-        raise ValueError( f"Track {track_id} has no segment at frame {frame}." )
+      if track is None:
+        raise ValueError( f"Track {track_id} was not found." )
+      segments = track.segments or [ TrackSegments( 0, 0 ) ]
+      if segment_start is None:
+        segment = track.segmentAt( frame ) or segments[ -1 ]
+      else:
+        matches = [ s for s in segments if s.frame_start == segment_start ]
+        if not matches:
+          raise ValueError( f"Track {track_id} has no segment starting at frame {segment_start}." )
+        segment = matches[ 0 ]
       if self.crop_cache_clip_id != self.workspace.state.curClipID:
         raise ValueError( "Collect crops for the loaded clip before identification." )
       crops = list( self.crop_cache.get( ( track_id, segment.frame_start ), [] ) )
@@ -157,10 +168,11 @@ class WebJobManager:
         raise ValueError( f"Unsupported identification model: {model_name}" )
       if model_name == "VLM" and not prompt.strip():
         raise ValueError( "The VLM identification prompt cannot be empty." )
+      resolved_segment_start = segment.frame_start
       return self._start(
           "identification",
           len( crops ),
-          lambda job_id: self._run_identification( job_id, clip_id, track_id, crops, model_name, prompt ),
+          lambda job_id: self._run_identification( job_id, clip_id, track_id, resolved_segment_start, crops, model_name, prompt ),
       )
 
   def start_heatmap( self ) -> dict[ str, Any ]:
@@ -212,8 +224,10 @@ class WebJobManager:
 
   def crops( self, track_id: int ) -> list[ dict[ str, Any ] ]:
     result = []
-    identification = self.identification_results.get( track_id, {} )
     for ( cached_track_id, segment_start ), crops in self.crop_cache.items():
+      identification = self.identification_results.get( ( cached_track_id, segment_start ), {} )
+      if not identification:
+        continue  # No identification results for this specific segment
       if cached_track_id != track_id:
         continue
       for frame, _image in crops:
@@ -519,6 +533,7 @@ class WebJobManager:
       job_id: str,
       clip_id: int,
       track_id: int,
+      segment_start: int,
       crops: list[ tuple[ int, Any ] ],
       model_name: str,
       prompt: str,
@@ -542,7 +557,7 @@ class WebJobManager:
           self._update( job_id, completed=message.completed, total=message.total )
         elif message.kind == "answer" and message.image_result is not None:
           answers.append( message.image_result )
-          self.identification_results.setdefault( track_id, {} )[ message.image_result.frame_number ] = message.image_result
+          self.identification_results.setdefault( ( track_id, segment_start ), {} )[ message.image_result.frame_number ] = message.image_result
         elif message.kind == "error":
           raise RuntimeError( f"{model_name} identification failed: {message.error}" )
         elif message.kind == "done":
@@ -554,6 +569,7 @@ class WebJobManager:
               job_id,
               result={
                   "track_id": track_id,
+                  "segment_start": segment_start,
                   "role": role,
                   "votes": votes,
                   "answers": [ {
