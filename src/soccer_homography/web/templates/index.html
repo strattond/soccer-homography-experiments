@@ -1,14 +1,17 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token }}">
-    <title>Soccer Homography</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='frontend/soccer-homography-web-frontend.css') }}">
-    <script type="module" src="{{ url_for('static', filename='frontend/vue-app.js') }}"></script>
-  </head>
-  <body>
-    <div id="vue-migration-root"></div>
-  </body>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Soccer Homography</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='frontend/soccer-homography-web-frontend.css') }}">
+  <script type="module" src="{{ url_for('static', filename='frontend/vue-app.js') }}"></script>
+</head>
+
+<body>
+  <div id="vue-migration-root"></div>
+</body>
+
 </html>

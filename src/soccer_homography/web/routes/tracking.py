@@ -3,7 +3,10 @@ import json
 from flask import Blueprint, Response, abort, jsonify, request, send_file
 
 from soccer_homography.data import ParticipationRole
-from soccer_homography.inference.crop_inference import loadIdentificationPrompt, saveIdentificationPrompt
+from soccer_homography.inference.crop_inference import (
+    loadIdentificationPrompt,
+    saveIdentificationPrompt,
+)
 from soccer_homography.web.constants import ROLE_VALUES
 from soccer_homography.web.context import app_workspace, events, jobs
 from soccer_homography.web.log_buffer import web_log_handler
@@ -48,13 +51,15 @@ def api_identification():
   segment_start_value = payload.get( "segment_start" )
   if segment_start_value is not None and ( isinstance( segment_start_value, bool ) or not isinstance( segment_start_value, int ) ):
     raise ValueError( "segment_start must be an integer." )
-  return jsonify( jobs.start_identification(
-      integer( payload, "track_id", minimum=1 ),
-      integer( payload, "frame", minimum=0 ),
-      str( model ),
-      prompt,
-      segment_start=None if segment_start_value is None else int( segment_start_value ),
-  ) ), 202
+  return jsonify(
+      jobs.start_identification(
+          integer( payload, "track_id", minimum=1 ),
+          integer( payload, "frame", minimum=0 ),
+          str( model ),
+          prompt,
+          segment_start=None if segment_start_value is None else int( segment_start_value ),
+      )
+  ), 202
 
 
 @blueprint.post( "/api/identification-prompt" )
@@ -122,7 +127,7 @@ def _wire_snapshot( job: dict | None ) -> dict | None:
 
 @blueprint.get( "/api/jobs/events" )
 def api_job_events():
-  initial_frames: list[str] = []
+  initial_frames: list[ str ] = []
   snapshot = jobs.status()
   if snapshot is not None:
     initial_frames.append( f"data: {json.dumps( {'event': 'job', 'job': _wire_snapshot( snapshot )}, separators=( ', ', ':' ) )}\n\n" )
@@ -132,7 +137,7 @@ def api_job_events():
   # construction" call left open, and removes the need for subscribers to be
   # notified through an EventHub method.
 
-  response = Response( events.subscribe(initial_frames=initial_frames), mimetype="text/event-stream" )
+  response = Response( events.subscribe( initial_frames=initial_frames ), mimetype="text/event-stream" )
   response.headers[ "Cache-Control" ] = "no-store, max-age=0"
   response.headers[ "X-Accel-Buffering" ] = "no"
   return response

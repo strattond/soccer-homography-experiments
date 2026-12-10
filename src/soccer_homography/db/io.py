@@ -60,11 +60,7 @@ def tracksToArrow( records: list[ Track ] ) -> pa.Table:
 
 
 def boxesToArrow( clip_id: int, records: dict[ int, list[ BoundingBox ] ] ) -> pa.Table:
-  flat = [
-      boxToRow( clip_id, box )
-      for boxes in records.values()
-      for box in boxes
-  ]
+  flat = [ boxToRow( clip_id, box ) for boxes in records.values() for box in boxes ]
   return pa.Table.from_pylist( flat, schema=BBOX_SCHEMA )
 
 

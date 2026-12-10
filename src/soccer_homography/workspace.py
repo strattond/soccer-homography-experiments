@@ -452,7 +452,8 @@ class ApplicationWorkspace:
               "scale_y": self.state.pitch.get_pitch_scale[ 1 ],
               "padding": self.state.pitch.padding,
           },
-          "projected_field_lines": projected_field_lines,
+          "projected_field_lines":
+              projected_field_lines,
       }
 
   def connection( self ) -> duckdb.DuckDBPyConnection:

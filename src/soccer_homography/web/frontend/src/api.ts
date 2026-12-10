@@ -18,16 +18,15 @@ export async function requestJson<T>(path: string, options: RequestInit = {}): P
 
   const response = await fetch(path, { ...options, headers });
   const contentType = response.headers.get("content-type") ?? "";
-  const body: unknown = contentType.includes("application/json")
-    ? await response.json()
-    : await response.text();
+  const body: unknown = contentType.includes("application/json") ? await response.json() : await response.text();
 
   if (!response.ok) {
-    const detail = typeof body === "object" && body !== null && "error" in body
-      ? String(body.error)
-      : typeof body === "string" && body
-        ? body
-        : `Request failed (${response.status}).`;
+    const detail =
+      typeof body === "object" && body !== null && "error" in body
+        ? String(body.error)
+        : typeof body === "string" && body
+          ? body
+          : `Request failed (${response.status}).`;
     throw new Error(detail);
   }
 

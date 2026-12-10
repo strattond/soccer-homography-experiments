@@ -9,27 +9,27 @@ from soccer_homography.data import ParticipationRole, Point2D, Track, heatmap
 from soccer_homography.pitch import SoccerPitchImage
 
 role_colors: dict[ ParticipationRole, str ] = {
-  "home_player":        "#ff0000",
-  "away_player":        "#0000ff",
-  "home_goalkeeper":    "#00ff00",
-  "away_goalkeeper":    "#66ccff",
-  "unknown":            "#000000",
-  "referee":            "#ffffff",
+    "home_player": "#ff0000",
+    "away_player": "#0000ff",
+    "home_goalkeeper": "#00ff00",
+    "away_goalkeeper": "#66ccff",
+    "unknown": "#000000",
+    "referee": "#ffffff",
 }
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass( frozen=True, slots=True )
 class HomographyMarker:
   role: ParticipationRole
   point: Point2D
   smoothed: bool = True
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass( frozen=True, slots=True )
 class HomographyFrame:
   frame_number: int
-  markers: tuple[ HomographyMarker, ... ]
-  heatmap_points: tuple[ Point2D, ... ]
+  markers: tuple[ HomographyMarker, ...]
+  heatmap_points: tuple[ Point2D, ...]
 
 
 class HomographyFrameSource:
@@ -91,8 +91,8 @@ class HomographyFrameRenderer:
         int( pitch.cfg.STD_PITCH_LENGTH ),
     )
     margin = 10 * scale
-    self.heatmap_width = max( 1, self.width - 2 * margin )
-    self.heatmap_height = max( 1, self.height - 2 * margin )
+    self.heatmap_width = max( 1, self.width - 2*margin )
+    self.heatmap_height = max( 1, self.height - 2*margin )
     self.heatmap_offset = ( margin, margin )
 
   def render( self, frame: HomographyFrame ) -> Image.Image:

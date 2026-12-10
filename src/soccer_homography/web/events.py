@@ -12,7 +12,7 @@ import json
 import queue
 import threading
 import time
-from typing import Iterator
+from collections.abc import Iterator
 
 # Drop subscribers that stop reading for longer than this.
 _IDLE_TIMEOUT = 30.0
@@ -25,7 +25,7 @@ class _Subscriber:
 
   def __init__( self ) -> None:
     self.lock = threading.Lock()
-    self.frames: queue.Queue[str] = queue.Queue( maxsize=64 )
+    self.frames: queue.Queue[ str ] = queue.Queue( maxsize=64 )
     self.last_active = time.monotonic()
 
   def publish( self, payload: dict ) -> None:
@@ -43,7 +43,7 @@ class _Subscriber:
         # A subscriber that is not keeping up should be pruned by the idle timeout.
         pass
 
-  def publish_frames( self, frames: list[str] | None = None ) -> None:
+  def publish_frames( self, frames: list[ str ] | None = None ) -> None:
     if frames is None:
       return
     with self.lock:
@@ -72,7 +72,7 @@ class EventHub:
 
   def __init__( self ) -> None:
     self._lock = threading.Lock()
-    self._subscribers: list[_Subscriber] = []
+    self._subscribers: list[ _Subscriber ] = []
 
   def publish( self, payload: dict ) -> None:
     now = time.monotonic()
@@ -87,7 +87,7 @@ class EventHub:
   def _is_active( self, subscriber: _Subscriber, now: float | None = None ) -> bool:
     return ( now if now is not None else time.monotonic() ) - subscriber.last_active < _IDLE_TIMEOUT
 
-  def subscribe( self, initial_frames: list[str] | None = None ) -> Iterator[str]:
+  def subscribe( self, initial_frames: list[ str ] | None = None ) -> Iterator[ str ]:
     # Register eagerly (when the route calls this) rather than inside the
     # generator: Flask only consumes generators when streaming starts, and an
     # event published in that gap would otherwise be dropped. The idle prune

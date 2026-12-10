@@ -49,10 +49,7 @@ export class JpegFrameProvider implements FrameProvider {
       checkedFetch(statePath, signal),
     ]);
 
-    const [blob, state] = await Promise.all([
-      imageResponse.blob(),
-      stateResponse.json() as Promise<FrameSnapshot>,
-    ]);
+    const [blob, state] = await Promise.all([imageResponse.blob(), stateResponse.json() as Promise<FrameSnapshot>]);
     const image = await createImageBitmap(blob);
     if (signal?.aborted) {
       image.close();

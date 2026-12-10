@@ -90,9 +90,7 @@ export function applyFrameSnapshot(frameSnapshot: FrameSnapshot): void {
   const previousTracks = new Map((appState.snapshot?.tracks ?? []).map((track) => [track.id, track]));
   const tracks = frameSnapshot.tracks.map((frameTrack) => {
     const previous = previousTracks.get(frameTrack.id);
-    return previous
-      ? { ...previous, ...frameTrack }
-      : { ...frameTrack, box_count: 0, segments: [] };
+    return previous ? { ...previous, ...frameTrack } : { ...frameTrack, box_count: 0, segments: [] };
   });
   const snapshot = appState.snapshot;
   if (!snapshot) return;

@@ -55,6 +55,7 @@ ROLE_PROMPTS: dict[ ParticipationRole, list[ str ] ] = {
     ],
 }
 
+
 @dataclass( slots=True )
 class ClipResponse( IdentificationResult ):
   pass
@@ -104,10 +105,7 @@ class ClipRoleClassifier( AbstractInferenceModel ):
         print( f"CLIP prompt score [{role}] {prompts[index]!r}: {prompt_scores[index].item():.4f}" )
 
     total_role_score = sum( role_scores.values() )
-    role_confidences: dict[ ParticipationRole, Any ] = {
-        role: score / total_role_score
-        for role, score in role_scores.items()
-    }
+    role_confidences: dict[ ParticipationRole, Any ] = { role: score / total_role_score for role, score in role_scores.items() }
     for role, confidence in role_confidences.items():
       print( f"CLIP role aggregate [{role}]: {confidence.item():.4f}" )
 

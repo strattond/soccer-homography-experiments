@@ -1,15 +1,19 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Soccer Homography - Sign in</title>
-    {% if error %}<meta name="soccer-login-error" content="{{ error }}">{% endif %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='frontend/soccer-homography-web-frontend.css') }}">
-  </head>
-  <body class="login-page" data-page="login">
-    <div id="vue-migration-root"></div>
-    <noscript>JavaScript is required to sign in.</noscript>
-    <script type="module" src="{{ url_for('static', filename='frontend/vue-app.js') }}"></script>
-  </body>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soccer Homography - Sign in</title>
+  {% if error %}
+  <meta name="soccer-login-error" content="{{ error }}">{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='frontend/soccer-homography-web-frontend.css') }}">
+</head>
+
+<body class="login-page" data-page="login">
+  <div id="vue-migration-root"></div>
+  <noscript>JavaScript is required to sign in.</noscript>
+  <script type="module" src="{{ url_for('static', filename='frontend/vue-app.js') }}"></script>
+</body>
+
 </html>

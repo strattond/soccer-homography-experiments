@@ -173,4 +173,3 @@ export interface AppSnapshot {
   projected_field_lines: [[number, number], [number, number]][];
   csrf_token?: string;
 }
-

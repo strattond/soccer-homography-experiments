@@ -1,7 +1,15 @@
 import hmac
 import os
 
-from flask import Blueprint, current_app, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 blueprint = Blueprint( "pages", __name__ )
 

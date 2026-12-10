@@ -36,7 +36,7 @@ class Point2D:
     return np.array( [ self.x, self.y ], dtype=np.float32 )
 
   def magnitude( self ) -> float:
-    return (self.x**2 + self.y**2) ** 0.5
+    return ( self.x**2 + self.y**2 )**0.5
 
 
 @dataclass( slots=True )
@@ -369,11 +369,7 @@ class Track:
       for box_index, ( x, y ) in enumerate( xf, start=hmgLen ):
         box = self.boxes[ box_index ]
         segment = self.segmentAt( box.frame )
-        starts_segment = (
-            previous_frame is None
-            or segment is not previous_segment
-            or ( segment is None and box.frame != previous_frame + 1 )
-        )
+        starts_segment = ( previous_frame is None or segment is not previous_segment or ( segment is None and box.frame != previous_frame + 1 ) )
         if starts_segment:
           self.smoother.reset()
           previous_position = None

@@ -4,7 +4,15 @@ from dataclasses import asdict, dataclass, field
 import cv2
 import duckdb
 
-from soccer_homography.data import BoundingBox, Homography, ParticipationRole, SelectionPoint, Track, heatmap, roles
+from soccer_homography.data import (
+    BoundingBox,
+    Homography,
+    ParticipationRole,
+    SelectionPoint,
+    Track,
+    heatmap,
+    roles,
+)
 from soccer_homography.pitch import (
     SoccerPitchColors,
     SoccerPitchConfiguration,

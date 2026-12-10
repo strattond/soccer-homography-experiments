@@ -7,7 +7,7 @@ from soccer_homography.pitch import SoccerPitchConfiguration
 ProjectedSegment = tuple[ tuple[ float, float ], tuple[ float, float ] ]
 
 
-def _project_point( inverse: np.ndarray, point: tuple[ float, float ] ) -> tuple[ float, float ] | None:
+def project_point( inverse: np.ndarray, point: tuple[ float, float ] ) -> tuple[ float, float ] | None:
   homogeneous = np.array( [ point[ 0 ], point[ 1 ], 1.0 ] )
   image_point = inverse @ homogeneous
   scale = np.linalg.norm( inverse[ 2 ] ) * np.linalg.norm( homogeneous )
@@ -17,7 +17,7 @@ def _project_point( inverse: np.ndarray, point: tuple[ float, float ] ) -> tuple
   return float( image_point[ 0 ] ), float( image_point[ 1 ] )
 
 
-def _clip_to_image(
+def clip_to_image(
     start: tuple[ float, float ],
     end: tuple[ float, float ],
     width: int,
@@ -46,13 +46,10 @@ def _clip_to_image(
       return None
 
   clipped = (
-      ( x1 + lower * dx, y1 + lower * dy ),
-      ( x1 + upper * dx, y1 + upper * dy ),
+      ( x1 + lower*dx, y1 + lower*dy ),
+      ( x1 + upper*dx, y1 + upper*dy ),
   )
-  return tuple(
-      ( min( max( x, 0.0 ), width - 1 ), min( max( y, 0.0 ), height - 1 ) )
-      for x, y in clipped
-  )
+  return tuple( ( min( max( x, 0.0 ), width - 1 ), min( max( y, 0.0 ), height - 1 ) ) for x, y in clipped )
 
 
 def project_field_lines(
@@ -62,17 +59,11 @@ def project_field_lines(
     image_height: int,
 ) -> list[ ProjectedSegment ]:
   inverse = np.linalg.inv( homography )
-  pitch_segments = [
-      ( configuration.vertices[ start - 1 ], configuration.vertices[ end - 1 ] )
-      for start, end in configuration.edges
-  ]
+  pitch_segments = [ ( configuration.vertices[ start - 1 ], configuration.vertices[ end - 1 ] ) for start, end in configuration.edges ]
   radius = configuration.centre_circle_radius
   if radius > 0:
     center = ( configuration.length / 2, configuration.width / 2 )
-    circle_points = [
-        ( center[ 0 ] + radius * np.cos( angle ), center[ 1 ] + radius * np.sin( angle ) )
-        for angle in np.linspace( 0, 2 * np.pi, 97 )
-    ]
+    circle_points = [ ( center[ 0 ] + radius * np.cos( angle ), center[ 1 ] + radius * np.sin( angle ) ) for angle in np.linspace( 0, 2 * np.pi, 97 ) ]
     pitch_segments.extend( pairwise( circle_points ) )
 
   projected_segments = []
@@ -82,11 +73,11 @@ def project_field_lines(
     if start_denominator * end_denominator <= 0:
       continue
 
-    image_start = _project_point( inverse, start )
-    image_end = _project_point( inverse, end )
+    image_start = project_point( inverse, start )
+    image_end = project_point( inverse, end )
     if image_start is None or image_end is None:
       continue
-    clipped = _clip_to_image( image_start, image_end, image_width, image_height )
+    clipped = clip_to_image( image_start, image_end, image_width, image_height )
     if clipped is not None:
       projected_segments.append( clipped )
   return projected_segments

@@ -7,8 +7,8 @@ import numpy as np
 
 from soccer_homography.data import ParticipationRole
 from soccer_homography.inference.abstractions import (
-  AbstractInferenceModel,
-  IdentificationImageResult,
+    AbstractInferenceModel,
+    IdentificationImageResult,
 )
 from soccer_homography.inference.clip_model import CLIP_ROLES
 
@@ -21,6 +21,7 @@ DEFAULT_IDENTIFICATION_PROMPT = (
 )
 ROLE_PROMPT_SUFFIX = ( "\nChoose the single best role and respond with exactly one of these labels: "
                        "home_player, home_goalkeeper, away_player, away_goalkeeper, referee, unknown." )
+
 
 def loadIdentificationPrompt( path: Path = IDENTIFICATION_PROMPT_PATH ) -> str:
   try:
@@ -136,5 +137,3 @@ def mostLikelyRole( counts: dict[ ParticipationRole, int ] ) -> ParticipationRol
     return None
   winners: list[ ParticipationRole ] = [ role for role, count in counts.items() if count == max_count ]
   return winners[ 0 ] if len( winners ) == 1 else None
-
-

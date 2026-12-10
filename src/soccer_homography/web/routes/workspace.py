@@ -4,7 +4,10 @@ import cv2
 import numpy as np
 from flask import Blueprint, Response, jsonify, request, session
 
-from soccer_homography.inference.crop_inference import loadIdentificationPrompt, saveIdentificationPrompt
+from soccer_homography.inference.crop_inference import (
+    loadIdentificationPrompt,
+    saveIdentificationPrompt,
+)
 from soccer_homography.LineDetector import LineDetector
 from soccer_homography.web.constants import DETECTOR_PROFILES
 from soccer_homography.web.context import app_workspace, jobs

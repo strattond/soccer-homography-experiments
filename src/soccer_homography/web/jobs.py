@@ -24,7 +24,10 @@ from soccer_homography.db import (
     writeBatchTracking,
 )
 from soccer_homography.encoder import GifEncoder, Mp4Encoder
-from soccer_homography.homography_frames import HomographyFrameRenderer, HomographyFrameSource
+from soccer_homography.homography_frames import (
+    HomographyFrameRenderer,
+    HomographyFrameSource,
+)
 from soccer_homography.inference.clip_model import ClipRoleClassifier
 from soccer_homography.inference.crop_inference import (
     CropInferenceJobMessage,
@@ -103,9 +106,9 @@ class WebJobManager:
     if self.on_event is not None:
       try:
         snapshot = self._job_snapshot()
-        self.on_event({ "event": "job", "job": snapshot })
+        self.on_event( { "event": "job", "job": snapshot} )
       except Exception:
-        logger.exception("Failed to push job state update to subscribers")
+        logger.exception( "Failed to push job state update to subscribers" )
 
   def start_detection( self, start: int, end: int ) -> dict[ str, Any ]:
     with self.workspace.lock:
