@@ -42,7 +42,8 @@ export function fetchAppState(): Promise<AppSnapshot> {
   return requestJson("/api/state");
 }
 
-export function loadClip(clipId: number): Promise<AppSnapshot> {
+/** POST /api/clips/load — enqueues a background job (202); completion arrives on /api/jobs/events. */
+export function startLoadClip(clipId: number): Promise<void> {
   return requestJson("/api/clips/load", {
     method: "POST",
     body: JSON.stringify({ clip_id: clipId }),

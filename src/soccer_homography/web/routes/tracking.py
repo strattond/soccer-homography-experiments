@@ -1,9 +1,11 @@
+import json
+
 from flask import Blueprint, Response, abort, jsonify, request, send_file
 
 from soccer_homography.data import ParticipationRole
 from soccer_homography.inference.crop_inference import loadIdentificationPrompt, saveIdentificationPrompt
 from soccer_homography.web.constants import ROLE_VALUES
-from soccer_homography.web.context import app_workspace, jobs
+from soccer_homography.web.context import app_workspace, events, jobs
 from soccer_homography.web.log_buffer import web_log_handler
 from soccer_homography.web.request_utils import as_point, integer, object_payload
 from soccer_homography.workspace import ApplicationWorkspace
@@ -101,6 +103,39 @@ def api_download_export( job_id: str ):
 @blueprint.get( "/api/jobs" )
 def api_job_status():
   return jsonify( { "job": jobs.status()} )
+
+
+def _wire_snapshot( job: dict | None ) -> dict | None:
+  """Return a JSON-safe copy of a job snapshot for the event stream.
+
+  A completed job keeps its full `result` in memory (e.g. cached clip data),
+  which is not JSON-serializable. Status, timing and identity are all the
+  client needs from the wire, so drop the payload here rather than trying to
+  serialize it.
+  """
+  if job is None:
+    return None
+  wire = dict( job )
+  wire.pop( "result", None )
+  return wire
+
+
+@blueprint.get( "/api/jobs/events" )
+def api_job_events():
+  initial_frames: list[str] = []
+  snapshot = jobs.status()
+  if snapshot is not None:
+    initial_frames.append( f"data: {json.dumps( {'event': 'job', 'job': _wire_snapshot( snapshot )}, separators=( ', ', ':' ) )}\n\n" )
+  # `subscribe()` replays the current snapshot *and* backfills any job event
+  # that lands between this route being called and the generator actually
+  # starting. That closes the race a separate "publish frames after Response
+  # construction" call left open, and removes the need for subscribers to be
+  # notified through an EventHub method.
+
+  response = Response( events.subscribe(initial_frames=initial_frames), mimetype="text/event-stream" )
+  response.headers[ "Cache-Control" ] = "no-store, max-age=0"
+  response.headers[ "X-Accel-Buffering" ] = "no"
+  return response
 
 
 @blueprint.post( "/api/jobs/cancel" )

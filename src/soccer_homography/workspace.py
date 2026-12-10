@@ -103,58 +103,71 @@ class ApplicationWorkspace:
       return result
 
   def load_clip( self, clip_id: int ) -> VideoData:
-    with self.lock:
-      conn = self.connection()
-      clip = getClipByID( conn, clip_id )
-      if clip is None:
-        raise ValueError( f"Clip {clip_id} was not found." )
-      video = getVideoByID( conn, clip.video_id )
-      if video is None:
-        raise ValueError( f"Video {clip.video_id} for clip {clip_id} was not found." )
-      capture = cv2.VideoCapture( video.file )
-      if not capture.isOpened():
-        capture.release()
-        raise OSError( f"OpenCV could not open video: {video.file}" )
-      video_data = VideoData( capture )
-      try:
-        stored_homography = getClipHomography( conn, clip_id )
-        boxes = readDetectionChunks( clip_id )
-        tracks = readTrackingChunks( clip_id )
-        segments_by_track: dict[ int, list[ TrackSegment ] ] = {}
-        for saved in listTrackSegments( conn, clip_id ):
-          segments_by_track.setdefault( saved.track_id, [] ).append( TrackSegment( saved.frame_start, saved.frame_end, saved.person_id ) )
-        roles = { participant.person_id.id: participant.role for participant in listClipParticipants( conn, clip_id ) }
-      except ( duckdb.Error, OSError, ValueError, pa.ArrowException ):
-        capture.release()
-        raise
+    conn = self.connection()
+    clip = getClipByID( conn, clip_id )
+    if clip is None:
+      raise ValueError( f"Clip {clip_id} was not found." )
+    video = getVideoByID( conn, clip.video_id )
+    if video is None:
+      raise ValueError( f"Video {clip.video_id} for clip {clip_id} was not found." )
 
-      for track_id, segments in segments_by_track.items():
-        if track_id in tracks:
-          tracks[ track_id ].segments = segments
+    capture = cv2.VideoCapture( video.file )
+    if not capture.isOpened():
+      capture.release()
+      raise OSError( f"OpenCV could not open video: {video.file}" )
+    try:
+      stored_homography = getClipHomography( conn, clip_id )
+      boxes = readDetectionChunks( clip_id )
+      tracks = readTrackingChunks( clip_id )
+      segments_by_track: dict[ int, list[ TrackSegment ] ] = {}
+      for saved in listTrackSegments( conn, clip_id ):
+        segments_by_track.setdefault( saved.track_id, [] ).append( TrackSegment( saved.frame_start, saved.frame_end, saved.person_id ) )
+      roles = { participant.person_id.id: participant.role for participant in listClipParticipants( conn, clip_id ) }
+    except ( duckdb.Error, OSError, ValueError, pa.ArrowException ):
+      capture.release()
+      raise
+
+    video_data = VideoData( capture )
+    for track_id, segments in segments_by_track.items():
+      if track_id in tracks:
+        tracks[ track_id ].segments = segments
+
+    new_state = Homography()
+    cur_homography_id = None
+    frame_rate = int( video_data.fps )
+    if stored_homography is not None:
+      new_state.load_dict( stored_homography.payload )
+      cur_homography_id = stored_homography.homography_id
+
+    with self.lock:
       if self.state.cap is not None:
-        self.state.cap.release()
-      self.state.cap = capture
-      self.capture_frame_index = None
+        old_cap = self.state.cap
+        self.state.cap = None
+      else:
+        old_cap = None
       self.state.videoFile = video.file
       self.state.curClipID = clip_id
-      self.state.curHomographyID = None
-      self.state.data = Homography()
-      if stored_homography is not None:
-        self.state.data.load_dict( stored_homography.payload )
-        self.state.curHomographyID = stored_homography.homography_id
+      self.state.curHomographyID = cur_homography_id
+      self.state.data = new_state
       self.state.boxes = boxes
       self.state.tracks = tracks
       self.state.framesProcessed = 0
       self.state.detectChunk = 0
       self.state.trackChunk = 0
-      self.state.frameRate = int( video_data.fps )
+      self.state.frameRate = frame_rate
       self.video_data = video_data
       self.current_frame = 0
       self.selected_track_id = None
       self.participation_roles = roles
-      if self.state.data.hom4k is not None:
+
+    if old_cap is not None:
+      old_cap.release()
+    self.state.cap = capture
+
+    if self.state.data.hom4k is not None:
+      with self.lock:
         self.recompute_tracks()
-      return video_data
+    return video_data
 
   def frame_jpeg( self, frame_index: int ) -> bytes:
     with self.lock:

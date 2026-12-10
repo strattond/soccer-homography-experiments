@@ -10,6 +10,7 @@ from flask import Flask, Response, jsonify, redirect, request, session, url_for
 
 from soccer_homography.log import logger
 from soccer_homography.web.constants import UNSAFE_METHODS
+from soccer_homography.web.events import EventHub
 from soccer_homography.web.jobs import ActiveJobError, WebJobManager
 from soccer_homography.web.log_buffer import web_log_handler
 from soccer_homography.web.routes import register_routes
@@ -39,7 +40,8 @@ def create_app(
       MAX_CONTENT_LENGTH=16 * 1024 * 1024,
   )
   app_workspace = workspace or ApplicationWorkspace( os.getenv( "SOCCER_HOMOGRAPHY_DB", "soccer_homography.db" ) )
-  jobs = WebJobManager( app_workspace )
+  event_hub = EventHub()
+  jobs = WebJobManager( app_workspace, on_event=event_hub.publish )
   application_logger = logging.getLogger( "SportsTracker" )
   if not any( handler is web_log_handler for handler in application_logger.handlers ):
     application_logger.addHandler( web_log_handler )
@@ -47,11 +49,15 @@ def create_app(
     application_logger.setLevel( logging.INFO )
   app.extensions[ "soccer_homography_workspace" ] = app_workspace
   app.extensions[ "soccer_homography_jobs" ] = jobs
+  app.extensions[ "soccer_homography_events" ] = event_hub
   app.extensions[ "soccer_homography_password" ] = configured_password
 
   @app.before_request
   def require_authentication():
-    if request.endpoint in ( "pages.login", "pages.login_post", "static" ):
+    exempt_endpoints = ( "pages.login", "pages.login_post" )
+    if request.path.startswith( "/static/" ):
+      return None
+    if request.endpoint in exempt_endpoints:
       return None
     if not session.get( "authenticated" ):
       if request.path.startswith( "/api/" ):
@@ -119,7 +125,7 @@ def main() -> None:
   if ( args.cert is None ) != ( args.key is None ):
     parser.error( "Provide both --cert and --key." )
   ssl_context = ( args.cert, args.key ) if args.cert and args.key else None
-  logging.basicConfig( level=logging.INFO )
+  logging.basicConfig( level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s" )
   app = create_app(
       ApplicationWorkspace( args.db ),
       session_cookie_secure=not is_loopback,

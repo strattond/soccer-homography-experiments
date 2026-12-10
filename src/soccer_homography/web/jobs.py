@@ -16,7 +16,7 @@ from soccer_homography.crop_worker import (
     CropJobMessage,
     deleteTrackCrops,
 )
-from soccer_homography.data import CHUNK_SIZE, BoundingBox, Track
+from soccer_homography.data import CHUNK_SIZE, BoundingBox, Track, TrackSegment
 from soccer_homography.db import (
     deleteTrackingChunks,
     deleteTrackSegments,
@@ -43,6 +43,14 @@ from soccer_homography.SportsTracker import (
 from soccer_homography.workspace import ApplicationWorkspace
 
 
+def _is_json_safe( value: Any ) -> bool:
+  try:
+    json.dumps( value )
+    return True
+  except TypeError:
+    return False
+
+
 class ActiveJobError( RuntimeError ):
   pass
 
@@ -54,8 +62,11 @@ class JobCancelled( RuntimeError ):
 class WebJobManager:
   """Runs blocking inference, crop, heatmap, and export work outside Flask requests."""
 
-  def __init__( self, workspace: ApplicationWorkspace ) -> None:
+  def __init__( self, workspace: ApplicationWorkspace, on_event: Callable[ [ dict ], None ] | None = None ) -> None:
     self.workspace = workspace
+    # Optional callback invoked when the job state snapshot changes; used to
+    # push updates to long-lived SSE clients without polling.
+    self.on_event = on_event
     self.lock = threading.RLock()
     self.job: dict[ str, Any ] | None = None
     self.cancel_event = threading.Event()
@@ -71,7 +82,30 @@ class WebJobManager:
 
   def status( self ) -> dict[ str, Any ] | None:
     with self.lock:
-      return dict( self.job ) if self.job is not None else None
+      job = dict( self.job ) if self.job is not None else None
+      result = job.get( "result" ) if job is not None else None
+      if isinstance( result, dict ):
+        job[ "result" ] = { key: value for key, value in result.items() if _is_json_safe( value ) }
+      return job
+
+  def _job_snapshot( self ) -> dict[ str, Any ] | None:
+    # The job dict can carry non-JSON-serializable payloads (e.g. job results
+    # or workspace references); only emit JSON-safe fields to push consumers.
+    if self.job is None:
+      return None
+    snapshot = { key: self.job[ key ] for key in ( "id", "kind", "status", "completed", "total", "error" ) }
+    result = self.job.get( "result" )
+    if isinstance( result, dict ):
+      snapshot[ "result" ] = { key: value for key, value in result.items() if _is_json_safe( value ) }
+    return snapshot
+
+  def _notify_job( self ) -> None:
+    if self.on_event is not None:
+      try:
+        snapshot = self._job_snapshot()
+        self.on_event({ "event": "job", "job": snapshot })
+      except Exception:
+        logger.exception("Failed to push job state update to subscribers")
 
   def start_detection( self, start: int, end: int ) -> dict[ str, Any ]:
     with self.workspace.lock:
@@ -150,7 +184,7 @@ class WebJobManager:
       track = self.workspace.state.tracks.get( track_id )
       if track is None:
         raise ValueError( f"Track {track_id} was not found." )
-      segments = track.segments or [ TrackSegments( 0, 0 ) ]
+      segments = track.segments or [ TrackSegment( frame_start=0, frame_end=frame ) ]
       if segment_start is None:
         segment = track.segmentAt( frame ) or segments[ -1 ]
       else:
@@ -294,9 +328,18 @@ class WebJobManager:
       self._ensure_idle()
 
   def load_clip( self, clip_id: int ):
-    with self.workspace.lock:
-      self._ensure_idle()
-      return self.workspace.load_clip( clip_id )
+    self._ensure_idle()
+    return self.workspace.load_clip( clip_id )
+
+  def start_clip_load( self, clip_id: int ) -> dict[ str, Any ]:
+    """Queue a clip load as a background job so the UI can push completion via SSE.
+
+    ``workspace.load_clip`` keeps heavy I/O (DB reads, VideoCapture open) outside
+    its lock and only locks briefly for the atomic state swap, so the job thread
+    must not hold the lock while it runs.
+    """
+    self._ensure_idle()
+    return self._start( f"clip-load/{clip_id}", 100, lambda _job_id: self.workspace.load_clip( clip_id ) )
 
   def _ensure_idle( self ) -> None:
     with self.lock:
@@ -315,6 +358,7 @@ class WebJobManager:
         self.active_crop_worker.cancel()
       if self.active_inference_worker is not None:
         self.active_inference_worker.cancel()
+      self._notify_job()
       return dict( self.job )
 
   def delete_tracks( self ) -> dict[ str, int ]:
@@ -364,7 +408,9 @@ class WebJobManager:
       logger.info( f"Started {kind} job {job_id}." )
       thread = threading.Thread( target=self._run_job, args=( job_id, work ), daemon=True, name=f"web-{kind}-{job_id[:8]}" )
       thread.start()
-      return dict( self.job )
+      snapshot = self._job_snapshot()
+      self._notify_job()
+      return snapshot
 
   def _run_job( self, job_id: str, work: Callable[ [ str ], Any ] ) -> None:
     try:
@@ -640,3 +686,4 @@ class WebJobManager:
     with self.lock:
       if self.job is not None and self.job[ "id" ] == job_id:
         self.job.update( values )
+        self._notify_job()

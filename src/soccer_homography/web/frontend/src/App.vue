@@ -161,7 +161,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { fetchAppState, loadClip, requestJson } from "./api";
+import { fetchAppState, requestJson, startLoadClip } from "./api";
 import CalibrationPanel from "./components/CalibrationPanel.vue";
 import ClipSelector from "./components/ClipSelector.vue";
 import FrameViewer from "./components/FrameViewer.vue";
@@ -257,7 +257,7 @@ const exportLabel = ref("");
 const noticeText = ref("");
 const noticeKind = ref<"success" | "error">("success");
 let noticeTimer = 0;
-let jobPollTimer = 0;
+let jobEventSource: EventSource | null = null;
 let logPollTimer = 0;
 let houghController: AbortController | null = null;
 let seekTimer = 0;
@@ -356,8 +356,33 @@ async function initialize(): Promise<void> {
   syncSettings(initial);
   const prompt = await requestJson<{ prompt: string }>("/api/identification-prompt");
   settings.value.identificationPrompt = prompt.prompt;
-  await pollJob();
-  jobPollTimer = window.setInterval(() => void pollJob(), 700);
+  // Opening the stream also replays the current job snapshot, so it is safe
+  // to subscribe first without any initial poll.
+  openJobStream();
+}
+
+function openJobStream(): void {
+  jobEventSource?.close();
+  jobEventSource = new EventSource("/api/jobs/events");
+  jobEventSource.addEventListener("job", (event: MessageEvent) => {
+    const payload = JSON.parse(event.data) as { job: JobStatus };
+    void handleJobUpdate(payload.job);
+  });
+}
+
+async function handleJobUpdate(next: JobStatus | null): Promise<void> {
+  job.value = next;
+  if (next && next.status !== "running" && next.status !== "cancelling" && lastHandledJobId !== next.id) {
+    lastHandledJobId = next.id;
+    showNotice(
+      next.kind === "crops" ? "Crops ready for Track " + appState.selection.selectedTrackId : next.kind.startsWith("clip-load") ? `Clip ${next.kind.split("/")[1]} loaded.` : "Background job finished: " + next.kind,
+      next.status === "completed" ? "success" : "error"
+    );
+    if (next.status === "completed" && next.kind.startsWith("clip-load")) {
+      await finalizeLoadedClip();
+    }
+    await handleFinishedJob(next);
+  }
 }
 
 async function refreshState(): Promise<void> {
@@ -377,22 +402,30 @@ async function loadSelectedClip(): Promise<void> {
   appState.status.loadingClip = true;
   appState.status.error = "";
   try {
-    const next = await loadClip(clipId);
-    applyAppSnapshot(next);
-    syncSettings(next);
-    appState.selectedClipId = clipId;
-    appState.selection.selectedTrackId = null;
-    appState.calibration.pendingImagePoint = null;
-    requestedFrame.value = 0;
-    displayedFrame.value = null;
-    rangeStart.value = 0;
-    rangeEnd.value = Math.max(0, (next.video_info?.frames ?? 1) - 1);
-    showNotice(`Loaded clip ${clipId}.`);
+    // The route returns immediately (202); completion is pushed on the job
+    // stream and handled by finalizeLoadedClip when this job finishes.
+    await startLoadClip(clipId);
+    return;
   } catch (error) {
     appState.status.error = errorMessage(error);
+    showNotice(errorMessage(error), "error");
   } finally {
     appState.status.loadingClip = false;
   }
+}
+
+// Called when the clip-load job finished so the UI reflects the new workspace.
+async function finalizeLoadedClip(): Promise<void> {
+  await refreshState();
+  const next = await fetchAppState();
+  applyAppSnapshot(next);
+  syncSettings(next);
+  appState.selection.selectedTrackId = null;
+  appState.calibration.pendingImagePoint = null;
+  requestedFrame.value = 0;
+  displayedFrame.value = null;
+  rangeStart.value = 0;
+  rangeEnd.value = Math.max(0, (next.video_info?.frames ?? 1) - 1);
 }
 
 function clampFrame(frame: number): number {
@@ -788,19 +821,6 @@ async function refreshLogs(reset = false): Promise<void> {
   });
 }
 
-async function pollJob(): Promise<void> {
-  try {
-    const result = await requestJson<{ job: JobStatus | null }>("/api/jobs");
-    job.value = result.job;
-    if (job.value && ["completed", "failed", "cancelled"].includes(job.value.status) && lastHandledJobId !== job.value.id) {
-      lastHandledJobId = job.value.id;
-      await handleFinishedJob(job.value);
-    }
-  } catch (error) {
-    showNotice(errorMessage(error), "error");
-  }
-}
-
 async function handleFinishedJob(finished: JobStatus): Promise<void> {
   if (finished.status === "failed") {
     showNotice(finished.error || `${friendly(finished.kind)} failed.`, "error");
@@ -854,7 +874,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKeyDown);
-  window.clearInterval(jobPollTimer);
+  jobEventSource?.close();
   window.clearInterval(logPollTimer);
   window.clearTimeout(noticeTimer);
   window.clearTimeout(seekTimer);

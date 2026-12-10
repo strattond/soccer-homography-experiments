@@ -47,8 +47,7 @@ def api_clips():
 @blueprint.post( "/api/clips/load" )
 def api_load_clip():
   payload = object_payload()
-  jobs.load_clip( integer( payload, "clip_id", minimum=1 ) )
-  return jsonify( app_workspace.snapshot() )
+  return jsonify( jobs.start_clip_load( integer( payload, "clip_id", minimum=1 ) ) ), 202
 
 
 @blueprint.get( "/api/frame/<int:frame_index>.jpg" )
