@@ -1,16 +1,17 @@
 # AGENTS.md
 
-# AGENTS.md
-
 ## Project overview
 
-This repository is a Python research app for soccer homography and tracking experiments. The interactive UI is the Flask web app in [src/soccer_homography/web](src/soccer_homography/web), sharing `AppState` and workspace workflows with the tracking modules.
+This repository is a Python research app for soccer homography and tracking experiments. The interactive UI is a Flask web app ([src/soccer_homography/web](src/soccer_homography/web)) that serves a Vue 3 SPA; detection and tracking run in daemon threads with queue-based communication. It's an experimental project: there's no CI, but real (minimal) pytest coverage exists under `tests/`.
 
-Most of the project is in the package under [src/soccer_homography](src/soccer_homography). Key files include:
-- `__init__.py` — main app lifecycle, widget creation, event handlers
-- `AppState.py` — application state, calibration data, model configuration
+Most of the project is in the package under [src/soccer_homography](src/soccer_homography):
+
+- `web/` — Flask app, routes, templates, Vue frontend, job/event infrastructure
+- `workspace.py` / `appState.py` — lock-guarded shared state and its dataclasses
 - `SportsTracker.py` — tracking pipeline (YOLO detection + ByteTrack) with threading and command queues
-- `dataTypes.py` — core data structures (Point2D, SelectionPoint, VideoData, Homography, Track, BoundingBox, etc.)
+- `inference/` — lazy model wrappers (`clip_model`, `crop_inference`, `vlm_model`)
+- `db/` — DuckDB metadata, records, upsert/read persistence
+- `data/` — domain classes (Track, BoundingBox, Point2D, Homography, …)
 
 Squadi cached season data is provided by the local editable `squadi-data-explorer` dependency. Import it through `squadi_data`, not by adding the other repository's `src` directory to `sys.path`:
 
@@ -24,15 +25,16 @@ blended_season = blend_season( season )
 
 The Squadi package reads cached JSON; fetching is still run from the Squadi repository root using its CLI scripts and local `data/config.json`.
 
-Project metadata lives in [pyproject.toml](pyproject.toml), while documentation is in [README.md](README.md). The project uses DuckDB for database persistence ([src/soccer_homography/db/](src/soccer_homography/db)).
+Project metadata lives in [pyproject.toml](pyproject.toml). **Note:** AGENTS.md previously contained stale references to a removed Tk `ui/` package and non-existent imports — trust the source tree, `pyproject.toml`, `pytest.ini`, and `web/` as authoritative. The top-level `ui/` directory contains only orphaned `.pyc` files; do not reference or revive it.
 
 ## Working conventions
 
 - Use `uv` for environment creation and dependency installs; the repo expects Python 3.12+.
-- Keep changes scoped to the real app modules instead of broad refactors unless the task clearly requires it.
+- Heavy ML deps (torch, torchvision, boxmot, ultralytics, supervision, tensorrt) are tightly pinned to a CUDA-specific build index. Don't upgrade them individually; use `uv sync --extra cpu` when GPU support isn't available. New optional-model capabilities should follow the existing lazy-import pattern used for `clip_model` and `vlm_model`.
+- Keep changes scoped to real app modules rather than broad refactors unless the task clearly requires it.
 - This codebase heavily uses OpenCV, Flask, PyTorch (YOLO), ByteTrack, DuckDB, and prefers small, explicit updates around existing data flow.
-- When investigating UI or tracking issues, start with [src/soccer_homography/appState.py](src/soccer_homography/appState.py) and the relevant module in [src/soccer_homography](src/soccer_homography), rather than guessing at a cross-cutting rewrite.
-- Use the project script defined in [pyproject.toml](pyproject.toml) for the main app launch: `uv run soccer-homography`. Do not invoke `gui.py` or other non-standard entry points (README.md has an outdated reference to `uv run python .\\gui.py`).
+- When investigating UI or tracking issues, start with [src/soccer_homography/web/app.py](src/soccer_homography/web/app.py) (Flask factory), then the relevant route in `web/routes/` or job manager method in `web/jobs.py`, then follow downstream into `SportsTracker.py`. Do not guess at a cross-cutting rewrite.
+- Launch via the project script defined in [pyproject.toml](pyproject.toml): `uv run soccer-homography`. There is no standalone `gui.py`; README.md's `uv run python .\\gui.py` reference is outdated.
 
 ## Setup
 
@@ -45,24 +47,20 @@ uv sync
 ## Run the app
 
 ```pwsh
-uv run soccer-homography
+uv run soccer-homography [--host HOST --port PORT]
 ```
+
+Requires `SOCCER_HOMOGRAPHY_WEB_PASSWORD` and `SOCCER_HOMOGRAPHY_WEB_SECRET_KEY`. Runs with `reloader=False, threaded=True`; non-loopback binding requires TLS cert/key.
 
 ## Useful starting points
 
-- [src/soccer_homography/__init__.py](src/soccer_homography/__init__.py) — web application entry point (`create_app()` and `main()`)
-- [src/soccer_homography/appState.py](src/soccer_homography/appState.py) — application state, calibration data, model configuration
-- [src/soccer_homography/SportsTracker.py](src/soccer_homography/SportsTracker.py) — tracking pipeline (YOLO + ByteTrack) and command loop
-- [src/soccer_homography/dataTypes.py](src/soccer_homography/dataTypes.py) — core data structures
-- [src/soccer_homography/ui/](src/soccer_homography/ui/) — canvas components:
-  - `MainCanvasController`: main image display with tracking boxes
-  - `RadarCanvas`: bird's eye view radar map (point matcher)
-  - `HomographyUI`: homography mapping interface
-  - `LivePreview`: live preview canvas
-  - `Configuration`: configuration widget
-- [src/soccer_homography/db/](src/soccer_homography/db/) — database persistence (`duckdb`):
-  - `persist.py`: DB initialization and access
-  - `io.py`: DB IO operations
+- [src/soccer_homography/web/app.py](src/soccer_homography/web/app.py) — Flask factory (`create_app()`/`main()`), auth, CSRF and job-blocking middleware
+- [src/soccer_homography/workspace.py](src/soccer_homography/workspace.py) — single lock over shared application state
+- [src/soccer_homography/appState.py](src/soccer_homography/appState.py) — application state and dataclasses
+- [src/soccer_homography/web/jobs.py](src/soccer_homography/web/jobs.py) — `WebJobManager`, daemon threads, single-writer rule (`ActiveJobError` → HTTP 409)
+- [src/soccer_homography/SportsTracker.py](src/soccer_homography/SportsTracker.py) — tracking pipeline and command loop
+- [src/soccer_homography/web/frontend/src/](src/soccer_homography/web/frontend/src/) — Vue 3 SPA; rendering state, API client, components under `components/`
+- [src/soccer_homography/db/](src/soccer_homography/db/) — DuckDB persistence
 
 ## Tracking and UI workflow
 
@@ -70,44 +68,43 @@ Use this workflow when changing detection, tracking, homography, or UI behavior 
 
 ### Start from the real app data flow
 
-1. [src/soccer_homography/appState.py](../../src/soccer_homography/appState.py) holds the long-lived application state, calibration data, and model configuration.
-2. [src/soccer_homography/web/](../../src/soccer_homography/web/) contains the Flask app, routes, templates, and browser assets.
-3. [src/soccer_homography/SportsTracker.py](../../src/soccer_homography/SportsTracker.py) contains the tracking pipeline and command loop (threaded).
-4. [src/soccer_homography/ui/](../../src/soccer_homography/ui/) contains canvas components that render detection and mapping updates.
+1. Read state first: [src/soccer_homography/workspace.py](src/soccer_homography/workspace.py) and [src/soccer_homography/appState.py](src/soccer_homography/appState.py).
+2. Identify the triggering route or job manager method in [src/soccer_homography/web/routes/](src/soccer_homography/web/routes/) or [src/soccer_homography/web/jobs.py](src/soccer_homography/web/jobs.py).
+3. Follow downstream flow in [src/soccer_homography/SportsTracker.py](src/soccer_homography/SportsTracker.py); for rendering, inspect the relevant Vue component under [src/soccer_homography/web/frontend/src/components/](src/soccer_homography/web/frontend/src/components/).
 
 ### Preferred investigation order
 
 1. Trace the state object and relevant frame data before changing logic, especially if a fix affects homography, track persistence, or UI refresh.
-2. Check the event handler or controller that triggers the behavior in [src/soccer_homography/__init__.py](../../src/soccer_homography/__init__.py).
-3. Follow the downstream model/tracking flow in [src/soccer_homography/SportsTracker.py](../../src/soccer_homography/SportsTracker.py) and any canvas-specific logic in [src/soccer_homography/ui/](src/soccer_homography/ui/).
+2. Identify the triggering route or job manager method.
+3. Follow the downstream model/tracking flow in `SportsTracker.py` and any component-specific logic in the Vue SPA.
 4. Keep edits small and explicit; do not rewrite the app around a new abstraction unless the task genuinely demands it.
 
 ### Safe editing patterns
 
-- Prefer updating existing state fields and event callbacks instead of introducing a new app-wide pattern.
-- Preserve the current threading and command flow around tracking jobs; UI and tracking state are tightly coupled via queues.
-- If a change modifies homography or track calculations, also inspect any refresh/update calls that redraw the radar or live preview.
+- Prefer updating existing state fields and callbacks over introducing a new app-wide pattern. Mutate shared state only through `ApplicationWorkspace` or the route→job-manager path; never mutate `appState` from worker threads.
+- Preserve both single-writer checks when adding job behavior: `WebJobManager._ensure_idle()` and the middleware that returns 409 during active jobs. UI and tracking state are tightly coupled via queues — keep the queue message shapes (`SET_CLIP_ID` → mode command → `RESUME`; results as `FRAME_BATCH`/`COMPLETED`).
+- If a change modifies homography or track calculations, also inspect what redraws the map view in the Vue SPA.
 - Avoid broad refactors in the same patch as a bug fix; isolate the behavior change.
 
 ### Validation
 
-- Prefer the smallest practical smoke test that imports the package and exercises the touched area (e.g., `uv run python -c "from soccer_homography import AppState"`).
-- For Python-only changes, use a compile or import check such as `uv run python -m compileall src`.
+- Run existing pytest tests for Python changes (`uv run pytest`; narrow with e.g. `-k csrf`). Prefer conftest fixtures over building DB records manually.
+- For compile-only checks, `uv run python -m compileall src`.
+- Frontend changes: `npm ci && npm run typecheck` from [src/soccer_homography/web/frontend](src/soccer_homography/web/frontend); run `npm run build` too if outputs change and commit rebuilt static assets (`web/static/frontend`). There is no frontend test runner.
 - For UI or tracking behavior, validate the user-visible path by running the app with the project entry point and confirming the affected interaction still works.
 
 ### Entry point
 
-Use the project script from [pyproject.toml](../../pyproject.toml):
+Use the project script from [pyproject.toml](pyproject.toml):
 
 ```pwsh
 uv run soccer-homography
 ```
 
-> **Note**: The README.md contains an outdated reference to `uv run python .\\gui.py`. There is no standalone gui.py at the root level. The correct entry point is defined in pyproject.toml as `soccer-homography = "soccer_homography:main"`.
-
 ## Notes for agents
 
-- The project is experimental and not a production service; do not assume formal tests or a standard CI workflow are present (pytest exists but is minimal).
-- Validate changes with the smallest practical command or script that exercises the affected behavior.
-- If a fix touches model/tracking behavior, inspect the surrounding state and data flow before changing logic, because this app passes frame, calibration, and track state through many UI and detection components.
-- PowerShell scripts like [autoannotate.ps1](autoannotate.ps1) and [exportannotate.ps1](exportannotate.ps1) are used for video annotation workflows (YOLO inference → COCO dataset conversion). These are separate from the main tracking app.
+- The project is experimental and not a production service; add tests only for behavior your change introduces or fixes rather than chasing coverage.
+- If a fix touches model/tracking behavior, inspect the surrounding state and data flow before changing logic, because frame, calibration, and track state pass through many components.
+- Parquet chunks are the source of truth; DuckDB holds metadata only. There are no migrations — schema changes mean DB recreation. Say so explicitly when touching records.
+- `Track.id` is motion identity, not a permanent person; participant assignment lives at `PersonParticipation`/segment level.
+- PowerShell scripts [autoannotate.ps1](autoannotate.ps1) and [exportannotate.ps1](exportannotate.ps1) are used for video annotation workflows (YOLO inference → COCO dataset conversion). These are separate from the main tracking app.
