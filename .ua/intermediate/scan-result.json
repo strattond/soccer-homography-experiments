@@ -1,6 +1,408 @@
 {
-  "scriptCompleted": true,
-  "contentDigest": "bb0da2cc23e1c824a19293e46771d97c1642b2652e67b8348307722f31d64b92",
+  "importMap": {
+    ".github/copilot-instructions.md": [],
+    ".github/instructions/tracking-ui.instructions.md": [],
+    ".python-version": [],
+    "AGENTS.md": [],
+    "README.md": [],
+    "autoannotate.ps1": [],
+    "doIt.ps1": [],
+    "exportannotate.ps1": [],
+    "genDeadCode.ps1": [],
+    "genDupeCode.ps1": [],
+    "pyproject.toml": [],
+    "pytest.ini": [],
+    "requirements.txt": [],
+    "src/soccer_homography/__init__.py": [
+      "src/soccer_homography/web/__init__.py"
+    ],
+    "src/soccer_homography/__main__.py": [
+      "src/soccer_homography/__init__.py"
+    ],
+    "src/soccer_homography/core/__init__.py": [],
+    "src/soccer_homography/core/events.py": [],
+    "src/soccer_homography/core/jobs.py": [
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/db/__init__.py",
+      "src/soccer_homography/inference/clip_model.py",
+      "src/soccer_homography/inference/crop_inference.py",
+      "src/soccer_homography/inference/vlm_model.py",
+      "src/soccer_homography/log.py",
+      "src/soccer_homography/pipeline/crop_worker.py",
+      "src/soccer_homography/pipeline/export_encoders.py",
+      "src/soccer_homography/pipeline/frame_renderer.py",
+      "src/soccer_homography/pipeline/tracking.py"
+    ],
+    "src/soccer_homography/core/state.py": [
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/data/heatmap.py",
+      "src/soccer_homography/field/pitch.py"
+    ],
+    "src/soccer_homography/core/workspace.py": [
+      "src/soccer_homography/core/state.py",
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/db/__init__.py",
+      "src/soccer_homography/field/projection.py",
+      "src/soccer_homography/log.py"
+    ],
+    "src/soccer_homography/data/__init__.py": [
+      "src/soccer_homography/data/constants.py",
+      "src/soccer_homography/data/dataTypes.py",
+      "src/soccer_homography/data/heatmap.py",
+      "src/soccer_homography/data/smoothing.py"
+    ],
+    "src/soccer_homography/data/constants.py": [],
+    "src/soccer_homography/data/dataTypes.py": [
+      "src/soccer_homography/data/smoothing.py"
+    ],
+    "src/soccer_homography/data/heatmap.py": [],
+    "src/soccer_homography/data/smoothing.py": [],
+    "src/soccer_homography/db/__init__.py": [
+      "src/soccer_homography/db/chunk_writer.py",
+      "src/soccer_homography/db/io.py",
+      "src/soccer_homography/db/persist.py"
+    ],
+    "src/soccer_homography/db/chunk_writer.py": [
+      "src/soccer_homography/log.py"
+    ],
+    "src/soccer_homography/db/io.py": [
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/log.py"
+    ],
+    "src/soccer_homography/db/persist.py": [
+      "src/soccer_homography/data/__init__.py"
+    ],
+    "src/soccer_homography/field/__init__.py": [],
+    "src/soccer_homography/field/line_detector.py": [
+      "src/soccer_homography/core/state.py"
+    ],
+    "src/soccer_homography/field/pitch.py": [
+      "src/soccer_homography/data/__init__.py"
+    ],
+    "src/soccer_homography/field/projection.py": [
+      "src/soccer_homography/field/pitch.py"
+    ],
+    "src/soccer_homography/frontend/src/App.vue": [
+      "src/soccer_homography/frontend/src/api.ts",
+      "src/soccer_homography/frontend/src/components/CalibrationPanel.vue",
+      "src/soccer_homography/frontend/src/components/ClipSelector.vue",
+      "src/soccer_homography/frontend/src/components/FrameViewer.vue",
+      "src/soccer_homography/frontend/src/components/JobPanel.vue",
+      "src/soccer_homography/frontend/src/components/MaintenancePanel.vue",
+      "src/soccer_homography/frontend/src/components/ParticipantList.vue",
+      "src/soccer_homography/frontend/src/components/PlaybackControls.vue",
+      "src/soccer_homography/frontend/src/components/PlotPanel.vue",
+      "src/soccer_homography/frontend/src/components/RadarView.vue",
+      "src/soccer_homography/frontend/src/components/SettingsPanel.vue",
+      "src/soccer_homography/frontend/src/components/Timeline.vue",
+      "src/soccer_homography/frontend/src/components/TrackList.vue",
+      "src/soccer_homography/frontend/src/frameProvider.ts",
+      "src/soccer_homography/frontend/src/state.ts",
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/api.ts": [
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/CalibrationPanel.vue": [
+      "src/soccer_homography/frontend/src/components/PitchView.vue",
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/ClipSelector.vue": [
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/FrameViewer.vue": [
+      "src/soccer_homography/frontend/src/frameProvider.ts",
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/JobPanel.vue": [],
+    "src/soccer_homography/frontend/src/components/LoginApp.vue": [],
+    "src/soccer_homography/frontend/src/components/MaintenancePanel.vue": [
+      "src/soccer_homography/frontend/src/api.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/ParticipantList.vue": [
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/PitchView.vue": [
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/PlaybackControls.vue": [],
+    "src/soccer_homography/frontend/src/components/PlotPanel.vue": [
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/RadarView.vue": [
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/SettingsPanel.vue": [
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/Timeline.vue": [
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/components/TrackList.vue": [
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/frameProvider.ts": [
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/main.ts": [
+      "src/soccer_homography/frontend/src/App.vue",
+      "src/soccer_homography/frontend/src/components/LoginApp.vue",
+      "src/soccer_homography/frontend/src/state.ts",
+      "src/soccer_homography/frontend/src/styles/base.css",
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/state.ts": [
+      "src/soccer_homography/frontend/src/api.ts",
+      "src/soccer_homography/frontend/src/types.ts"
+    ],
+    "src/soccer_homography/frontend/src/styles/base.css": [],
+    "src/soccer_homography/frontend/src/types.ts": [],
+    "src/soccer_homography/frontend/vite.config.ts": [],
+    "src/soccer_homography/inference/__init__.py": [],
+    "src/soccer_homography/inference/abstractions.py": [
+      "src/soccer_homography/data/__init__.py"
+    ],
+    "src/soccer_homography/inference/clip_model.py": [
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/inference/abstractions.py",
+      "src/soccer_homography/log.py"
+    ],
+    "src/soccer_homography/inference/crop_inference.py": [
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/inference/abstractions.py",
+      "src/soccer_homography/inference/clip_model.py"
+    ],
+    "src/soccer_homography/inference/vlm_model.py": [
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/inference/abstractions.py",
+      "src/soccer_homography/log.py"
+    ],
+    "src/soccer_homography/log.py": [],
+    "src/soccer_homography/pipeline/__init__.py": [],
+    "src/soccer_homography/pipeline/crop_worker.py": [
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/log.py"
+    ],
+    "src/soccer_homography/pipeline/detection.py": [],
+    "src/soccer_homography/pipeline/export_encoders.py": [],
+    "src/soccer_homography/pipeline/frame_renderer.py": [
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/data/heatmap.py",
+      "src/soccer_homography/field/pitch.py"
+    ],
+    "src/soccer_homography/pipeline/tracking.py": [
+      "src/soccer_homography/core/state.py",
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/log.py",
+      "src/soccer_homography/pipeline/detection.py"
+    ],
+    "src/soccer_homography/web/__init__.py": [
+      "src/soccer_homography/web/app.py"
+    ],
+    "src/soccer_homography/web/app.py": [
+      "src/soccer_homography/core/events.py",
+      "src/soccer_homography/core/jobs.py",
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/log.py",
+      "src/soccer_homography/web/constants.py",
+      "src/soccer_homography/web/log_buffer.py",
+      "src/soccer_homography/web/routes/maintenance.py",
+      "src/soccer_homography/web/routes/tracking.py",
+      "src/soccer_homography/web/routes/workspace.py",
+      "src/soccer_homography/web/routes/ws_events.py",
+      "src/soccer_homography/web/session.py"
+    ],
+    "src/soccer_homography/web/constants.py": [
+      "src/soccer_homography/data/__init__.py"
+    ],
+    "src/soccer_homography/web/log_buffer.py": [],
+    "src/soccer_homography/web/routes/maintenance.py": [
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/db/__init__.py",
+      "src/soccer_homography/web/routes/payload_utils.py"
+    ],
+    "src/soccer_homography/web/routes/payload_utils.py": [
+      "src/soccer_homography/data/dataTypes.py"
+    ],
+    "src/soccer_homography/web/routes/tracking.py": [
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/inference/crop_inference.py",
+      "src/soccer_homography/web/constants.py",
+      "src/soccer_homography/web/log_buffer.py",
+      "src/soccer_homography/web/routes/payload_utils.py"
+    ],
+    "src/soccer_homography/web/routes/workspace.py": [
+      "src/soccer_homography/data/dataTypes.py",
+      "src/soccer_homography/field/line_detector.py",
+      "src/soccer_homography/inference/crop_inference.py",
+      "src/soccer_homography/web/constants.py",
+      "src/soccer_homography/web/session.py"
+    ],
+    "src/soccer_homography/web/routes/ws_events.py": [
+      "src/soccer_homography/web/session.py"
+    ],
+    "src/soccer_homography/web/session.py": [],
+    "src/soccer_homography/web/templates/index.html": [],
+    "src/soccer_homography/web/templates/login.html": [],
+    "tests/conftest.py": [
+      "src/soccer_homography/core/state.py",
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/db/__init__.py",
+      "src/soccer_homography/db/persist.py",
+      "src/soccer_homography/web/app.py"
+    ],
+    "tests/test_chunk_writer.py": [
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/db/__init__.py"
+    ],
+    "tests/test_db.py": [
+      "src/soccer_homography/db/__init__.py",
+      "src/soccer_homography/db/persist.py"
+    ],
+    "tests/test_fastapi_app.py": [
+      "src/soccer_homography/core/state.py",
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/db/__init__.py",
+      "src/soccer_homography/web/app.py"
+    ],
+    "tests/test_fastapi_maintenance.py": [
+      "src/soccer_homography/core/state.py",
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/db/persist.py",
+      "src/soccer_homography/web/app.py"
+    ],
+    "tests/test_fastapi_tracking.py": [
+      "src/soccer_homography/core/state.py",
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/db/__init__.py",
+      "src/soccer_homography/web/app.py"
+    ],
+    "tests/test_fastapi_workspace.py": [
+      "src/soccer_homography/core/state.py",
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/db/__init__.py",
+      "src/soccer_homography/web/app.py"
+    ],
+    "tests/test_generic_people.py": [
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/db/__init__.py"
+    ],
+    "tests/test_match_import.py": [
+      "src/soccer_homography/db/__init__.py",
+      "src/soccer_homography/db/persist.py"
+    ],
+    "tests/test_web_app.py": [
+      "src/soccer_homography/core/__init__.py",
+      "src/soccer_homography/core/jobs.py",
+      "src/soccer_homography/core/state.py",
+      "src/soccer_homography/core/workspace.py",
+      "src/soccer_homography/data/__init__.py",
+      "src/soccer_homography/db/__init__.py",
+      "src/soccer_homography/web/app.py"
+    ],
+    "track_custom.yaml": []
+  },
+  "namespaceImportMap": {
+    ".github/copilot-instructions.md": [],
+    ".github/instructions/tracking-ui.instructions.md": [],
+    ".python-version": [],
+    "AGENTS.md": [],
+    "README.md": [],
+    "autoannotate.ps1": [],
+    "doIt.ps1": [],
+    "exportannotate.ps1": [],
+    "genDeadCode.ps1": [],
+    "genDupeCode.ps1": [],
+    "pyproject.toml": [],
+    "pytest.ini": [],
+    "requirements.txt": [],
+    "src/soccer_homography/__init__.py": [],
+    "src/soccer_homography/__main__.py": [],
+    "src/soccer_homography/core/__init__.py": [],
+    "src/soccer_homography/core/events.py": [],
+    "src/soccer_homography/core/jobs.py": [],
+    "src/soccer_homography/core/state.py": [],
+    "src/soccer_homography/core/workspace.py": [],
+    "src/soccer_homography/data/__init__.py": [],
+    "src/soccer_homography/data/constants.py": [],
+    "src/soccer_homography/data/dataTypes.py": [],
+    "src/soccer_homography/data/heatmap.py": [],
+    "src/soccer_homography/data/smoothing.py": [],
+    "src/soccer_homography/db/__init__.py": [],
+    "src/soccer_homography/db/chunk_writer.py": [],
+    "src/soccer_homography/db/io.py": [],
+    "src/soccer_homography/db/persist.py": [],
+    "src/soccer_homography/field/__init__.py": [],
+    "src/soccer_homography/field/line_detector.py": [],
+    "src/soccer_homography/field/pitch.py": [],
+    "src/soccer_homography/field/projection.py": [],
+    "src/soccer_homography/frontend/src/App.vue": [],
+    "src/soccer_homography/frontend/src/api.ts": [],
+    "src/soccer_homography/frontend/src/components/CalibrationPanel.vue": [],
+    "src/soccer_homography/frontend/src/components/ClipSelector.vue": [],
+    "src/soccer_homography/frontend/src/components/FrameViewer.vue": [],
+    "src/soccer_homography/frontend/src/components/JobPanel.vue": [],
+    "src/soccer_homography/frontend/src/components/LoginApp.vue": [],
+    "src/soccer_homography/frontend/src/components/MaintenancePanel.vue": [],
+    "src/soccer_homography/frontend/src/components/ParticipantList.vue": [],
+    "src/soccer_homography/frontend/src/components/PitchView.vue": [],
+    "src/soccer_homography/frontend/src/components/PlaybackControls.vue": [],
+    "src/soccer_homography/frontend/src/components/PlotPanel.vue": [],
+    "src/soccer_homography/frontend/src/components/RadarView.vue": [],
+    "src/soccer_homography/frontend/src/components/SettingsPanel.vue": [],
+    "src/soccer_homography/frontend/src/components/Timeline.vue": [],
+    "src/soccer_homography/frontend/src/components/TrackList.vue": [],
+    "src/soccer_homography/frontend/src/frameProvider.ts": [],
+    "src/soccer_homography/frontend/src/main.ts": [],
+    "src/soccer_homography/frontend/src/state.ts": [],
+    "src/soccer_homography/frontend/src/styles/base.css": [],
+    "src/soccer_homography/frontend/src/types.ts": [],
+    "src/soccer_homography/frontend/vite.config.ts": [],
+    "src/soccer_homography/inference/__init__.py": [],
+    "src/soccer_homography/inference/abstractions.py": [],
+    "src/soccer_homography/inference/clip_model.py": [],
+    "src/soccer_homography/inference/crop_inference.py": [],
+    "src/soccer_homography/inference/vlm_model.py": [],
+    "src/soccer_homography/log.py": [],
+    "src/soccer_homography/pipeline/__init__.py": [],
+    "src/soccer_homography/pipeline/crop_worker.py": [],
+    "src/soccer_homography/pipeline/detection.py": [],
+    "src/soccer_homography/pipeline/export_encoders.py": [],
+    "src/soccer_homography/pipeline/frame_renderer.py": [],
+    "src/soccer_homography/pipeline/tracking.py": [],
+    "src/soccer_homography/web/__init__.py": [],
+    "src/soccer_homography/web/app.py": [],
+    "src/soccer_homography/web/constants.py": [],
+    "src/soccer_homography/web/log_buffer.py": [],
+    "src/soccer_homography/web/routes/maintenance.py": [],
+    "src/soccer_homography/web/routes/payload_utils.py": [],
+    "src/soccer_homography/web/routes/tracking.py": [],
+    "src/soccer_homography/web/routes/workspace.py": [],
+    "src/soccer_homography/web/routes/ws_events.py": [],
+    "src/soccer_homography/web/session.py": [],
+    "src/soccer_homography/web/templates/index.html": [],
+    "src/soccer_homography/web/templates/login.html": [],
+    "tests/conftest.py": [],
+    "tests/test_chunk_writer.py": [],
+    "tests/test_db.py": [],
+    "tests/test_fastapi_app.py": [],
+    "tests/test_fastapi_maintenance.py": [],
+    "tests/test_fastapi_tracking.py": [],
+    "tests/test_fastapi_workspace.py": [],
+    "tests/test_generic_people.py": [],
+    "tests/test_match_import.py": [],
+    "tests/test_web_app.py": [],
+    "track_custom.yaml": []
+  },
+  "csharpNamespaces": {},
+  "contentDigest": "08b9143ba472969643d3bb751e14672a917ab85db69a5eecf3dc10e766a4afc8",
+  "excludePatterns": [
+    ".ua/*",
+    "htmlcov/*",
+    "report/*"
+  ],
+  "excludeAnalysisData": true,
   "files": [
     {
       "path": ".github/copilot-instructions.md",
@@ -23,7 +425,7 @@
     {
       "path": "AGENTS.md",
       "language": "markdown",
-      "sizeLines": 109,
+      "sizeLines": 110,
       "fileCategory": "docs"
     },
     {
@@ -39,22 +441,10 @@
       "fileCategory": "script"
     },
     {
-      "path": "cookies.txt",
-      "language": "txt",
-      "sizeLines": 5,
-      "fileCategory": "docs"
-    },
-    {
       "path": "doIt.ps1",
       "language": "powershell",
       "sizeLines": 7,
       "fileCategory": "script"
-    },
-    {
-      "path": "docker-compose.yml",
-      "language": "yaml",
-      "sizeLines": 18,
-      "fileCategory": "infra"
     },
     {
       "path": "exportannotate.ps1",
@@ -77,7 +467,7 @@
     {
       "path": "pyproject.toml",
       "language": "toml",
-      "sizeLines": 81,
+      "sizeLines": 83,
       "fileCategory": "config"
     },
     {
@@ -93,18 +483,6 @@
       "fileCategory": "docs"
     },
     {
-      "path": "src/soccer_homography/LineDetector.py",
-      "language": "python",
-      "sizeLines": 91,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/SportsTracker.py",
-      "language": "python",
-      "sizeLines": 286,
-      "fileCategory": "code"
-    },
-    {
       "path": "src/soccer_homography/__init__.py",
       "language": "python",
       "sizeLines": 5,
@@ -117,15 +495,33 @@
       "fileCategory": "code"
     },
     {
-      "path": "src/soccer_homography/appState.py",
+      "path": "src/soccer_homography/core/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/core/events.py",
+      "language": "python",
+      "sizeLines": 144,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/core/jobs.py",
+      "language": "python",
+      "sizeLines": 691,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/core/state.py",
       "language": "python",
       "sizeLines": 100,
       "fileCategory": "code"
     },
     {
-      "path": "src/soccer_homography/crop_worker.py",
+      "path": "src/soccer_homography/core/workspace.py",
       "language": "python",
-      "sizeLines": 303,
+      "sizeLines": 472,
       "fileCategory": "code"
     },
     {
@@ -161,7 +557,7 @@
     {
       "path": "src/soccer_homography/db/__init__.py",
       "language": "python",
-      "sizeLines": 103,
+      "sizeLines": 101,
       "fileCategory": "code"
     },
     {
@@ -179,31 +575,163 @@
     {
       "path": "src/soccer_homography/db/persist.py",
       "language": "python",
-      "sizeLines": 890,
+      "sizeLines": 862,
       "fileCategory": "code"
     },
     {
-      "path": "src/soccer_homography/detectionadapter.py",
+      "path": "src/soccer_homography/field/__init__.py",
       "language": "python",
-      "sizeLines": 77,
+      "sizeLines": 0,
       "fileCategory": "code"
     },
     {
-      "path": "src/soccer_homography/encoder.py",
+      "path": "src/soccer_homography/field/line_detector.py",
       "language": "python",
-      "sizeLines": 100,
+      "sizeLines": 91,
       "fileCategory": "code"
     },
     {
-      "path": "src/soccer_homography/field_projection.py",
+      "path": "src/soccer_homography/field/pitch.py",
+      "language": "python",
+      "sizeLines": 200,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/field/projection.py",
       "language": "python",
       "sizeLines": 83,
       "fileCategory": "code"
     },
     {
-      "path": "src/soccer_homography/homography_frames.py",
-      "language": "python",
-      "sizeLines": 139,
+      "path": "src/soccer_homography/frontend/src/App.vue",
+      "language": "vue",
+      "sizeLines": 892,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/api.ts",
+      "language": "typescript",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/CalibrationPanel.vue",
+      "language": "vue",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/ClipSelector.vue",
+      "language": "vue",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/FrameViewer.vue",
+      "language": "vue",
+      "sizeLines": 405,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/JobPanel.vue",
+      "language": "vue",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/LoginApp.vue",
+      "language": "vue",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/MaintenancePanel.vue",
+      "language": "vue",
+      "sizeLines": 705,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/ParticipantList.vue",
+      "language": "vue",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/PitchView.vue",
+      "language": "vue",
+      "sizeLines": 178,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/PlaybackControls.vue",
+      "language": "vue",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/PlotPanel.vue",
+      "language": "vue",
+      "sizeLines": 115,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/RadarView.vue",
+      "language": "vue",
+      "sizeLines": 59,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/SettingsPanel.vue",
+      "language": "vue",
+      "sizeLines": 95,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/Timeline.vue",
+      "language": "vue",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/components/TrackList.vue",
+      "language": "vue",
+      "sizeLines": 141,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/frameProvider.ts",
+      "language": "typescript",
+      "sizeLines": 69,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/main.ts",
+      "language": "typescript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/state.ts",
+      "language": "typescript",
+      "sizeLines": 125,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/styles/base.css",
+      "language": "css",
+      "sizeLines": 190,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "src/soccer_homography/frontend/src/types.ts",
+      "language": "typescript",
+      "sizeLines": 175,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/frontend/vite.config.ts",
+      "language": "typescript",
+      "sizeLines": 23,
       "fileCategory": "code"
     },
     {
@@ -243,9 +771,39 @@
       "fileCategory": "code"
     },
     {
-      "path": "src/soccer_homography/pitch.py",
+      "path": "src/soccer_homography/pipeline/__init__.py",
       "language": "python",
-      "sizeLines": 200,
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/pipeline/crop_worker.py",
+      "language": "python",
+      "sizeLines": 303,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/pipeline/detection.py",
+      "language": "python",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/pipeline/export_encoders.py",
+      "language": "python",
+      "sizeLines": 100,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/pipeline/frame_renderer.py",
+      "language": "python",
+      "sizeLines": 139,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/pipeline/tracking.py",
+      "language": "python",
+      "sizeLines": 286,
       "fileCategory": "code"
     },
     {
@@ -257,7 +815,7 @@
     {
       "path": "src/soccer_homography/web/app.py",
       "language": "python",
-      "sizeLines": 140,
+      "sizeLines": 249,
       "fileCategory": "code"
     },
     {
@@ -267,207 +825,45 @@
       "fileCategory": "code"
     },
     {
-      "path": "src/soccer_homography/web/context.py",
-      "language": "python",
-      "sizeLines": 10,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/events.py",
-      "language": "python",
-      "sizeLines": 144,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/package.json",
-      "language": "json",
-      "sizeLines": 23,
-      "fileCategory": "config"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/App.vue",
-      "language": "vue",
-      "sizeLines": 880,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/api.ts",
-      "language": "typescript",
-      "sizeLines": 50,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/CalibrationPanel.vue",
-      "language": "vue",
-      "sizeLines": 67,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/ClipSelector.vue",
-      "language": "vue",
-      "sizeLines": 36,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/FrameViewer.vue",
-      "language": "vue",
-      "sizeLines": 405,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/JobPanel.vue",
-      "language": "vue",
-      "sizeLines": 34,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/LoginApp.vue",
-      "language": "vue",
-      "sizeLines": 78,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/MaintenancePanel.vue",
-      "language": "vue",
-      "sizeLines": 705,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/ParticipantList.vue",
-      "language": "vue",
-      "sizeLines": 57,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/PitchView.vue",
-      "language": "vue",
-      "sizeLines": 178,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/PlaybackControls.vue",
-      "language": "vue",
-      "sizeLines": 80,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/PlotPanel.vue",
-      "language": "vue",
-      "sizeLines": 115,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/RadarView.vue",
-      "language": "vue",
-      "sizeLines": 59,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/SettingsPanel.vue",
-      "language": "vue",
-      "sizeLines": 95,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/Timeline.vue",
-      "language": "vue",
-      "sizeLines": 78,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/components/TrackList.vue",
-      "language": "vue",
-      "sizeLines": 141,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/frameProvider.ts",
-      "language": "typescript",
-      "sizeLines": 69,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/main.ts",
-      "language": "typescript",
-      "sizeLines": 41,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/state.ts",
-      "language": "typescript",
-      "sizeLines": 125,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/styles/base.css",
-      "language": "css",
-      "sizeLines": 190,
-      "fileCategory": "markup"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/src/types.ts",
-      "language": "typescript",
-      "sizeLines": 175,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/tsconfig.json",
-      "language": "json",
-      "sizeLines": 28,
-      "fileCategory": "config"
-    },
-    {
-      "path": "src/soccer_homography/web/frontend/vite.config.ts",
-      "language": "typescript",
-      "sizeLines": 22,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/jobs.py",
-      "language": "python",
-      "sizeLines": 692,
-      "fileCategory": "code"
-    },
-    {
       "path": "src/soccer_homography/web/log_buffer.py",
       "language": "python",
       "sizeLines": 37,
       "fileCategory": "code"
     },
     {
-      "path": "src/soccer_homography/web/request_utils.py",
-      "language": "python",
-      "sizeLines": 60,
-      "fileCategory": "code"
-    },
-    {
-      "path": "src/soccer_homography/web/routes/__init__.py",
-      "language": "python",
-      "sizeLines": 13,
-      "fileCategory": "code"
-    },
-    {
       "path": "src/soccer_homography/web/routes/maintenance.py",
       "language": "python",
-      "sizeLines": 327,
+      "sizeLines": 370,
       "fileCategory": "code"
     },
     {
-      "path": "src/soccer_homography/web/routes/pages.py",
+      "path": "src/soccer_homography/web/routes/payload_utils.py",
       "language": "python",
-      "sizeLines": 41,
+      "sizeLines": 81,
       "fileCategory": "code"
     },
     {
       "path": "src/soccer_homography/web/routes/tracking.py",
       "language": "python",
-      "sizeLines": 294,
+      "sizeLines": 322,
       "fileCategory": "code"
     },
     {
       "path": "src/soccer_homography/web/routes/workspace.py",
       "language": "python",
-      "sizeLines": 216,
+      "sizeLines": 298,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/web/routes/ws_events.py",
+      "language": "python",
+      "sizeLines": 157,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/soccer_homography/web/session.py",
+      "language": "python",
+      "sizeLines": 38,
       "fileCategory": "code"
     },
     {
@@ -483,15 +879,9 @@
       "fileCategory": "markup"
     },
     {
-      "path": "src/soccer_homography/workspace.py",
-      "language": "python",
-      "sizeLines": 472,
-      "fileCategory": "code"
-    },
-    {
       "path": "tests/conftest.py",
       "language": "python",
-      "sizeLines": 63,
+      "sizeLines": 104,
       "fileCategory": "code"
     },
     {
@@ -504,6 +894,30 @@
       "path": "tests/test_db.py",
       "language": "python",
       "sizeLines": 364,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_fastapi_app.py",
+      "language": "python",
+      "sizeLines": 74,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_fastapi_maintenance.py",
+      "language": "python",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_fastapi_tracking.py",
+      "language": "python",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_fastapi_workspace.py",
+      "language": "python",
+      "sizeLines": 180,
       "fileCategory": "code"
     },
     {
@@ -521,13 +935,7 @@
     {
       "path": "tests/test_web_app.py",
       "language": "python",
-      "sizeLines": 524,
-      "fileCategory": "code"
-    },
-    {
-      "path": "tmp_verify.py",
-      "language": "python",
-      "sizeLines": 56,
+      "sizeLines": 534,
       "fileCategory": "code"
     },
     {
@@ -537,34 +945,27 @@
       "fileCategory": "config"
     }
   ],
-  "totalFiles": 89,
+  "totalFiles": 90,
   "filteredByIgnore": 1,
   "estimatedComplexity": "moderate",
   "failures": [],
-  "stats": {
-    "filesScanned": 89,
-    "byCategory": {
-      "docs": 6,
-      "code": 69,
-      "script": 5,
-      "infra": 1,
-      "config": 5,
-      "markup": 3
-    },
-    "byLanguage": {
-      "markdown": 4,
-      "unknown": 1,
-      "powershell": 5,
-      "txt": 2,
-      "yaml": 2,
-      "toml": 1,
-      "config": 1,
-      "python": 47,
-      "json": 2,
-      "vue": 15,
-      "typescript": 6,
-      "css": 1,
-      "html": 2
-    }
-  }
+  "importFailures": [],
+  "name": "soccer-homography-experiments",
+  "description": "Experimental Python research app for soccer tracking, homography mapping (pitch projection), and player identification. A FastAPI web app served by Uvicorn presents a Vue 3 SPA; YOLO detection and ByteTrack tracking run in daemon threads with queue-based communication. Calibration correspondences drive homography fits to map image points onto the pitch.",
+  "languages": [
+    "Python (dominant backend: FastAPI web routes, workspace/state, tracking pipeline, DuckDB persistence)",
+    "TypeScript/Vue 3 (single-page frontend under src/soccer_homography/frontend/src)",
+    "PowerShell (utility scripts such as annotation workflows), Markdown docs, CSS/HTML and YAML/TOML config"
+  ],
+  "frameworks": [
+    "FastAPI",
+    "Uvicorn",
+    "Vue 3 + Vite",
+    "DuckDB",
+    "PyTorch / torchvision (CUDA-pinned)",
+    "Ultralytics YOLO",
+    "boxmot (ByteTrack)",
+    "supervision",
+    "OpenCV"
+  ]
 }
