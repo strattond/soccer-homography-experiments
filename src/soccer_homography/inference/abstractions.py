@@ -13,6 +13,7 @@ class IdentificationImageResult:
   role: ParticipationRole | None = None
   confidence: float | None = None
 
+
 @dataclass
 class IdentificationResult:
   role: ParticipationRole | None = None
@@ -32,6 +33,7 @@ class AbstractInferenceModel:
   @abstractmethod
   def processResponse( self, response: IdentificationResult, frame_number: int ) -> IdentificationImageResult:
     pass
+
 
 def selectModelDevice( torch_module: Any, minBytes ) -> str:
   if torch_module.cuda.is_available():

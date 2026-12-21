@@ -5,11 +5,52 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from soccer_homography.core.state import AppState
+from soccer_homography.core.workspace import ApplicationWorkspace
+from soccer_homography.db import initDB
+from soccer_homography.web.app import create_app
 from soccer_homography.db.persist import Camera, ClipDB, Match, Video
 
 # Test database directory
 TEST_DB = os.path.join( Path( __file__ ).parent, "test_soccer_homography.db" )
+
+WEB_PASSWORD = "web-password"
+WEB_SECRET = "test-secret"
+
+
+@pytest.fixture
+def web_app(monkeypatch):
+  """Unauthenticated FastAPI test client paired with its workspace (in-memory DB)."""
+  # Keep the factory free of ambient env requirements for these tests.
+  monkeypatch.setenv("SOCCER_HOMOGRAPHY_WEB_PASSWORD", WEB_PASSWORD)
+  monkeypatch.setenv("SOCCER_HOMOGRAPHY_WEB_SECRET_KEY", WEB_SECRET)
+  db = initDB(":memory:")
+  workspace = ApplicationWorkspace(state=AppState(), db=db)
+  app = create_app(workspace, password=WEB_PASSWORD, secret_key=WEB_SECRET)
+  with TestClient(app) as client:
+    yield client, workspace
+  workspace.close()
+
+
+@pytest.fixture
+def auth_client(conn):
+  """Authenticated API client (session cookie + CSRF header), bound to the conftest database."""
+  workspace = ApplicationWorkspace(state=AppState(), db=conn)
+  app = create_app(workspace, password=WEB_PASSWORD, secret_key=WEB_SECRET)
+
+  with TestClient(app) as client:
+    login_resp = client.post("/login", data={"password": WEB_PASSWORD}, follow_redirects=False)
+    assert login_resp.status_code == 303
+    csrf_token = client.get("/api/state").json().get("csrf_token", "")
+    yield {
+        "client": client,
+        "workspace": workspace,
+        "headers": {"Cookie": f"sh_session={login_resp.cookies.get('sh_session')}", "x-csrf-token": csrf_token},
+      }
+
+  workspace.close()
 
 
 @pytest.fixture

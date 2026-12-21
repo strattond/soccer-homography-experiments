@@ -11,26 +11,27 @@ dependencies = [
   "boxmot>=25.0.0",
   "duckdb>=1.5.5",
   "filterpy>=1.4.5",
-  "flask>=3.1.0,<4.0",
+  "fastapi>=0.115,<1.0",
   "numpy>=2.4,<2.7",
   "nvidia-modelopt[all]>=0.45",
   "opencv-python>=4.13.0.90",
   "polars>=1.42.0",
+  "python-multipart>=0.0.9",
   "pyarrow>=18.0.0,<24.0.0",
   "squadi-data-explorer",
   "supervision>=0.27.0",
   "tensorrt>=11.2.1.2",
-  "torch==2.15.0+cu132",
+  "torch==2.16.0+cu132",
   "torchvision==0.29.2+cu132",
   "ultralytics>=8.4.6",
+  "uvicorn[standard]>=0.32,<1.0",
 ]
 
 [project.scripts]
 soccer-homography = "soccer_homography:main"
-soccer-homography-web = "soccer_homography.web:main"
 
 [build-system]
-requires = ["uv_build>=0.13.6,<0.14.0"]
+requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [[tool.uv.index]]

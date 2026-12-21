@@ -1,0 +1,5882 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "3939491e1c027efb16768ff60afac3c2486c7bc6",
+  "generatedAt": "2026-12-16T17:19:36.525Z",
+  "files": {
+    ".github/copilot-instructions.md": {
+      "filePath": ".github/copilot-instructions.md",
+      "contentHash": "609d6e69bbbd6681b76fa676b232dd879a65dfcfead6f3380aa48d3e5a5abe95",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 100,
+      "hasStructuralAnalysis": false
+    },
+    ".github/instructions/tracking-ui.instructions.md": {
+      "filePath": ".github/instructions/tracking-ui.instructions.md",
+      "contentHash": "be1c02c9ea135bd4b7d9c0a28db0886d061d3e037fd3e483f233d819ab5725af",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    ".python-version": {
+      "filePath": ".python-version",
+      "contentHash": "a876e0b10411037a012498b9fe18d9bc1df32ed8b722a13564dc944ddcfd9135",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": false
+    },
+    "AGENTS.md": {
+      "filePath": "AGENTS.md",
+      "contentHash": "ff42d15eea76a5f5ab23c052c3c9d4afc7e0c71da40cbb0fe46b73944be56219",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 110,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "0769e039dd1bd29a69e84be5f717c8593b1e5824dca325ee40f9e32bb3fd4e7e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 114,
+      "hasStructuralAnalysis": false
+    },
+    "autoannotate.ps1": {
+      "filePath": "autoannotate.ps1",
+      "contentHash": "86d665b8ab27775a60ac64981bb3c7214cd12c9e84b2385ac507429b4277c07b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "cookies.txt": {
+      "filePath": "cookies.txt",
+      "contentHash": "3393bea13b062145bc17ec10611687ca0100e0a6db329d7df50d39bc60dccbc8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": false
+    },
+    "doIt.ps1": {
+      "filePath": "doIt.ps1",
+      "contentHash": "f6f0fa7b958e13fe70039925d9c5285e12d0fbaaa42f5cf18dbda124d31accac",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "docker-compose.yml": {
+      "filePath": "docker-compose.yml",
+      "contentHash": "e10aea51440ea317c96582ee6ec8c46e21e25a0413b993f8ef830b9eddcd8349",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "exportannotate.ps1": {
+      "filePath": "exportannotate.ps1",
+      "contentHash": "07e3a0fb2a3827d7be2b3fa11e1c66e599d5caa7d8179ae35c4bc0c124ad6bdd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 125,
+      "hasStructuralAnalysis": false
+    },
+    "genDeadCode.ps1": {
+      "filePath": "genDeadCode.ps1",
+      "contentHash": "cc35188096245e6445a8d19b78d2667778c97372b373e4825c5135c48e782abf",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": false
+    },
+    "genDupeCode.ps1": {
+      "filePath": "genDupeCode.ps1",
+      "contentHash": "fae578bac25e4c35773b2a9b07b2d0842f1a724fd582ea12a9915e7a868a7b25",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": false
+    },
+    "pyproject.toml": {
+      "filePath": "pyproject.toml",
+      "contentHash": "46d39f421ac0ad44684d86fbb05c3d2e2ca134df45b04e40fc8f323ab44c652f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 82,
+      "hasStructuralAnalysis": false
+    },
+    "pytest.ini": {
+      "filePath": "pytest.ini",
+      "contentHash": "93ebbb4c196ce6ace0a22f2c32b5982d9baa5ee46b5b360c62dbcb89dd5c8b1b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "requirements.txt": {
+      "filePath": "requirements.txt",
+      "contentHash": "bd07e60693c620436a7c00f529db69514ec58390bdcc82e37d5e9f60698ca2bb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/LineDetector.py": {
+      "filePath": "src/soccer_homography/LineDetector.py",
+      "contentHash": "2423e5aba1982a66d18c5cd857299bfa3a3b38c4c007c519175fab08b43729ba",
+      "functions": [],
+      "classes": [
+        {
+          "name": "LineDetector",
+          "methods": [
+            "__init__",
+            "getSkyMask",
+            "blurIt",
+            "enhanceIt",
+            "getHoughEdges",
+            "getHoughLines",
+            "getScharrEdges",
+            "rebuildEdges",
+            "drawOnMask",
+            "getLines",
+            "processForLines"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 84
+        }
+      ],
+      "imports": [
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "cv2.typing",
+          "specifiers": [
+            "MatLike"
+          ]
+        },
+        {
+          "source": "soccer_homography.appState",
+          "specifiers": [
+            "ImageOptions"
+          ]
+        }
+      ],
+      "exports": [
+        "LineDetector"
+      ],
+      "totalLines": 92,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/SportsTracker.py": {
+      "filePath": "src/soccer_homography/SportsTracker.py",
+      "contentHash": "c56f78966d80b2b71252b5680fec9060bd37b32d426679a700692507d6d717a5",
+      "functions": [],
+      "classes": [
+        {
+          "name": "CommandType",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "OutputType",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "Command",
+          "methods": [],
+          "properties": [
+            "type",
+            "start",
+            "end",
+            "payload"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "FrameResult",
+          "methods": [],
+          "properties": [
+            "frame",
+            "boxes",
+            "tracks",
+            "mode"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "Output",
+          "methods": [],
+          "properties": [
+            "type",
+            "data"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "SportsTracker",
+          "methods": [
+            "__post_init__",
+            "start",
+            "pause",
+            "resume",
+            "stop",
+            "setImagePos",
+            "processCommands",
+            "processResults",
+            "checkCompletion",
+            "run",
+            "processTracking",
+            "flushTrackingBatch",
+            "releaseResources"
+          ],
+          "properties": [
+            "mdlOpts",
+            "videoFile",
+            "range",
+            "index",
+            "model",
+            "activeMdlOpts",
+            "tracker",
+            "data",
+            "cap",
+            "in_queue",
+            "out_queue",
+            "paused",
+            "stopped",
+            "thread",
+            "curMode",
+            "inBoxes",
+            "curClipID"
+          ],
+          "exported": true,
+          "lineCount": 217
+        }
+      ],
+      "imports": [
+        {
+          "source": "gc",
+          "specifiers": [
+            "gc"
+          ]
+        },
+        {
+          "source": "queue",
+          "specifiers": [
+            "queue"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass",
+            "field",
+            "replace"
+          ]
+        },
+        {
+          "source": "enum",
+          "specifiers": [
+            "Enum",
+            "auto"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "boxmot",
+          "specifiers": [
+            "OccluBoost"
+          ]
+        },
+        {
+          "source": "boxmot.trackers",
+          "specifiers": [
+            "Tracker"
+          ]
+        },
+        {
+          "source": "ultralytics",
+          "specifiers": [
+            "YOLO"
+          ]
+        },
+        {
+          "source": "soccer_homography.appState",
+          "specifiers": [
+            "ModelOptions"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "BoundingBox",
+            "Homography",
+            "TrackData"
+          ]
+        },
+        {
+          "source": "soccer_homography.detectionadapter",
+          "specifiers": [
+            "DetectionAdapter"
+          ]
+        },
+        {
+          "source": "soccer_homography.log",
+          "specifiers": [
+            "logger"
+          ]
+        }
+      ],
+      "exports": [
+        "CommandType",
+        "OutputType",
+        "Command",
+        "FrameResult",
+        "Output",
+        "SportsTracker"
+      ],
+      "totalLines": 287,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/__init__.py": {
+      "filePath": "src/soccer_homography/__init__.py",
+      "contentHash": "bbac4b8c7c667ecd3f90843085ed5c4795192dd207401fd177b3f316f324afb2",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "soccer_homography.web",
+          "specifiers": [
+            "create_app",
+            "main"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/__main__.py": {
+      "filePath": "src/soccer_homography/__main__.py",
+      "contentHash": "5e28739d472cad503139a8dcd3f8c75a9838b67e9fc9b5b0468a2963da5a9f62",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": ".",
+          "specifiers": [
+            "main"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/appState.py": {
+      "filePath": "src/soccer_homography/appState.py",
+      "contentHash": "e3883ccb82e56604448589f146222ba72a832a645256f928ce76962996158aa7",
+      "functions": [],
+      "classes": [
+        {
+          "name": "ImageOptions",
+          "methods": [
+            "to_dict",
+            "to_json"
+          ],
+          "properties": [
+            "showHough",
+            "showProjectedField",
+            "fitAllHomographyPoints",
+            "preBlur",
+            "removeSky",
+            "edgeEnhance",
+            "closeEdges",
+            "edgeType",
+            "lineType"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "ModelOptions",
+          "methods": [
+            "to_dict",
+            "to_json"
+          ],
+          "properties": [
+            "withReID",
+            "size",
+            "imgSz",
+            "engine",
+            "batchSize"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "AppState",
+          "methods": [
+            "__post_init__"
+          ],
+          "properties": [
+            "last_image_click",
+            "sel_world_point",
+            "data",
+            "cfg",
+            "colors",
+            "pitch",
+            "cap",
+            "videoFile",
+            "imgOpts",
+            "mdlOpts",
+            "tracks",
+            "boxes",
+            "framesProcessed",
+            "detectChunk",
+            "trackChunk",
+            "frameRate",
+            "curClipID",
+            "curHomographyID",
+            "db",
+            "heatmaps"
+          ],
+          "exported": true,
+          "lineCount": 43
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "asdict",
+            "dataclass",
+            "field"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "duckdb",
+          "specifiers": [
+            "duckdb"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "BoundingBox",
+            "Homography",
+            "ParticipationRole",
+            "SelectionPoint",
+            "Track",
+            "heatmap",
+            "roles"
+          ]
+        },
+        {
+          "source": "soccer_homography.pitch",
+          "specifiers": [
+            "SoccerPitchColors",
+            "SoccerPitchConfiguration",
+            "SoccerPitchImage"
+          ]
+        }
+      ],
+      "exports": [
+        "ImageOptions",
+        "ModelOptions",
+        "AppState"
+      ],
+      "totalLines": 101,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/crop_worker.py": {
+      "filePath": "src/soccer_homography/crop_worker.py",
+      "contentHash": "b6b01f2669b842d1658932cc681168308f3a9b6c461c6b515b5a2f5c1efb47f2",
+      "functions": [
+        {
+          "name": "normalizeTrackBoxes",
+          "params": [
+            "item"
+          ],
+          "returnType": "TrackBoxes",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "deleteTrackCrops",
+          "params": [
+            "clip_id",
+            "track_ids"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "planCropFrames",
+          "params": [
+            "tracks",
+            "max_crops",
+            "cancel_event"
+          ],
+          "returnType": "list[ PlannedCropFrame ]",
+          "exported": true,
+          "lineCount": 74
+        },
+        {
+          "name": "cropFromFrame",
+          "params": [
+            "frame",
+            "box"
+          ],
+          "returnType": "np.ndarray | None",
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "CropJobMessage",
+          "methods": [],
+          "properties": [
+            "generation",
+            "kind",
+            "completed",
+            "total",
+            "crops",
+            "error",
+            "stage"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "PlannedCropFrame",
+          "methods": [],
+          "properties": [
+            "frameNumber",
+            "trackBoxes"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "CropExtractionWorker",
+          "methods": [
+            "__init__",
+            "cancel",
+            "run",
+            "cropPath",
+            "persistCrop",
+            "getUncachedSegmentsFromDisk",
+            "loadCachedCrops"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 141
+        }
+      ],
+      "imports": [
+        {
+          "source": "queue",
+          "specifiers": [
+            "queue"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "bisect",
+          "specifiers": [
+            "bisect_left",
+            "insort"
+          ]
+        },
+        {
+          "source": "collections",
+          "specifiers": [
+            "Counter"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Sequence"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "cast"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "BoundingBox"
+          ]
+        },
+        {
+          "source": "soccer_homography.log",
+          "specifiers": [
+            "logger"
+          ]
+        }
+      ],
+      "exports": [
+        "normalizeTrackBoxes",
+        "deleteTrackCrops",
+        "CropJobMessage",
+        "PlannedCropFrame",
+        "planCropFrames",
+        "CropExtractionWorker",
+        "cropFromFrame"
+      ],
+      "totalLines": 304,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/data/__init__.py": {
+      "filePath": "src/soccer_homography/data/__init__.py",
+      "contentHash": "ff1e76ceeb364122d57cb865e504a1c30f10dba6cf0adb3bc86288971e68a445",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": ".constants",
+          "specifiers": [
+            "CHUNK_SIZE"
+          ]
+        },
+        {
+          "source": ".dataTypes",
+          "specifiers": [
+            "BoundingBox",
+            "Homography",
+            "ParticipationRole",
+            "Person",
+            "Point2D",
+            "SelectionPoint",
+            "Track",
+            "TrackData",
+            "TrackSegment",
+            "VideoData",
+            "ViewTransform",
+            "roles"
+          ]
+        },
+        {
+          "source": ".heatmap",
+          "specifiers": [
+            "heatmap"
+          ]
+        },
+        {
+          "source": ".smoothing",
+          "specifiers": [
+            "ExponentialSmoother",
+            "KalmanSmoother",
+            "PositionEstimate",
+            "PositionSmoother"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/data/constants.py": {
+      "filePath": "src/soccer_homography/data/constants.py",
+      "contentHash": "13f277952a00d4697b7797ad19f4523e9c82d29a8f0831b51e5a9b206d1932fb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/data/dataTypes.py": {
+      "filePath": "src/soccer_homography/data/dataTypes.py",
+      "contentHash": "7d48bec9682c624adc3c2ae45b6301c0d71b5fac3767596c7ff0eff851b116df",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Point2D",
+          "methods": [
+            "__post_init__",
+            "__add__",
+            "__sub__",
+            "__iter__",
+            "to_numpy",
+            "magnitude"
+          ],
+          "properties": [
+            "x",
+            "y"
+          ],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "SelectionPoint",
+          "methods": [],
+          "properties": [
+            "index",
+            "coords"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "VideoData",
+          "methods": [
+            "__init__"
+          ],
+          "properties": [
+            "width",
+            "height",
+            "fourcc",
+            "fps",
+            "frames"
+          ],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "ViewTransform",
+          "methods": [
+            "__init__",
+            "toImage",
+            "toDisplay",
+            "scaledDimensions",
+            "getScaledPoints"
+          ],
+          "properties": [
+            "dimensions",
+            "scale",
+            "offset"
+          ],
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "Homography",
+          "methods": [
+            "setSourceDimensions",
+            "computeScaledHomography",
+            "compute",
+            "to_dict",
+            "to_json",
+            "save",
+            "load_point",
+            "load",
+            "load_dict",
+            "shazam"
+          ],
+          "properties": [
+            "img_pts_4k",
+            "world_pts",
+            "display",
+            "source",
+            "hom4k"
+          ],
+          "exported": true,
+          "lineCount": 79
+        },
+        {
+          "name": "Person",
+          "methods": [],
+          "properties": [
+            "id",
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "BoundingBox",
+          "methods": [
+            "to_dict",
+            "to_boxmot"
+          ],
+          "properties": [
+            "x1",
+            "y1",
+            "x2",
+            "y2",
+            "conf",
+            "cls",
+            "frame"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "TrackData",
+          "methods": [],
+          "properties": [
+            "clip",
+            "tid",
+            "data"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "TrackSegment",
+          "methods": [],
+          "properties": [
+            "frame_start",
+            "frame_end",
+            "person_id"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "Track",
+          "methods": [
+            "__post_init__",
+            "refreshSegments",
+            "addBox",
+            "segmentAt",
+            "roleAt",
+            "forExport",
+            "numId",
+            "to_dict",
+            "getByIndex",
+            "getListIndex",
+            "clearFrame",
+            "clearHomography",
+            "refreshHomography"
+          ],
+          "properties": [
+            "clip",
+            "id",
+            "person",
+            "boxes",
+            "role",
+            "raw_position",
+            "raw_velocity",
+            "filtered_position",
+            "filtered_velocity",
+            "segments",
+            "smoother"
+          ],
+          "exported": true,
+          "lineCount": 156
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "asdict",
+            "dataclass",
+            "field"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Literal"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "cv2.typing",
+          "specifiers": [
+            "MatLike"
+          ]
+        },
+        {
+          "source": ".smoothing",
+          "specifiers": [
+            "KalmanSmoother",
+            "PositionSmoother"
+          ]
+        }
+      ],
+      "exports": [
+        "Point2D",
+        "SelectionPoint",
+        "VideoData",
+        "ViewTransform",
+        "Homography",
+        "Person",
+        "BoundingBox",
+        "TrackData",
+        "TrackSegment",
+        "Track"
+      ],
+      "totalLines": 394,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/data/heatmap.py": {
+      "filePath": "src/soccer_homography/data/heatmap.py",
+      "contentHash": "aa6992173cd465b55173c914e4ccec66f2af6cd27ef4a8770f8178c399b9737a",
+      "functions": [],
+      "classes": [
+        {
+          "name": "heatmap",
+          "methods": [
+            "__init__",
+            "reset",
+            "accumulate",
+            "get_display_image"
+          ],
+          "properties": [
+            "cellSize",
+            "height",
+            "width",
+            "data"
+          ],
+          "exported": true,
+          "lineCount": 40
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass",
+            "field"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        }
+      ],
+      "exports": [
+        "heatmap"
+      ],
+      "totalLines": 48,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/data/smoothing.py": {
+      "filePath": "src/soccer_homography/data/smoothing.py",
+      "contentHash": "070d8714040df3149460a299f86005614f41a20d14db78910f1d54cee07e8e18",
+      "functions": [],
+      "classes": [
+        {
+          "name": "PositionEstimate",
+          "methods": [],
+          "properties": [
+            "position",
+            "velocity"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "PositionSmoother",
+          "methods": [
+            "reset",
+            "update"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "ExponentialSmoother",
+          "methods": [
+            "__init__",
+            "reset",
+            "update"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 35
+        },
+        {
+          "name": "KalmanSmoother",
+          "methods": [
+            "__init__",
+            "reset",
+            "update"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 72
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "hypot"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Protocol"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "filterpy.kalman",
+          "specifiers": [
+            "KalmanFilter"
+          ]
+        }
+      ],
+      "exports": [
+        "PositionEstimate",
+        "PositionSmoother",
+        "ExponentialSmoother",
+        "KalmanSmoother"
+      ],
+      "totalLines": 136,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/db/__init__.py": {
+      "filePath": "src/soccer_homography/db/__init__.py",
+      "contentHash": "34844bb0bc9304b6ac4d71542b3dda7646cae9d4b1f3850d0096f9e3d7ebb505",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": ".chunk_writer",
+          "specifiers": [
+            "AsyncChunkWriter"
+          ]
+        },
+        {
+          "source": ".io",
+          "specifiers": [
+            "deleteTrackingChunks",
+            "readDetectionChunks",
+            "readTrackingChunks",
+            "writeBatchDetections",
+            "writeBatchTracking"
+          ]
+        },
+        {
+          "source": ".persist",
+          "specifiers": [
+            "Camera",
+            "ClipDB",
+            "ClipHomographyDB",
+            "Match",
+            "MatchImportResult",
+            "Person",
+            "PersonParticipation",
+            "PersonParticipationDB",
+            "TrackSegmentDB",
+            "Video",
+            "addGenericPeopleToMatch",
+            "createPlaceholderParticipation",
+            "deleteTrackSegments",
+            "deleteVideo",
+            "ensureGenericPersons",
+            "getCameraByID",
+            "getClip",
+            "getClipByID",
+            "getClipHomography",
+            "getConn",
+            "getMatchByID",
+            "getVideoByID",
+            "importSquadiDivision",
+            "initDB",
+            "listCameras",
+            "listClipParticipants",
+            "listClips",
+            "listMatches",
+            "listPersons",
+            "listTrackSegments",
+            "listVideos",
+            "parseMatchDate",
+            "reorderClips",
+            "replaceTrackSegments",
+            "saveClipHomography",
+            "upsertCamera",
+            "upsertClip",
+            "upsertMatch",
+            "upsertPerson",
+            "upsertPersonParticipation",
+            "upsertTrackSegment",
+            "upsertVideo"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 104,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/db/chunk_writer.py": {
+      "filePath": "src/soccer_homography/db/chunk_writer.py",
+      "contentHash": "0fb2cd97c6555628bbdde035871aadfda4ce5d6a8586cac6f98d8ebc0b11bad8",
+      "functions": [],
+      "classes": [
+        {
+          "name": "AsyncChunkWriter",
+          "methods": [
+            "__init__",
+            "submit",
+            "writeChunk",
+            "schedulePoll",
+            "poll",
+            "waitForPending",
+            "shutdown"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 71
+        }
+      ],
+      "imports": [
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Callable"
+          ]
+        },
+        {
+          "source": "concurrent.futures",
+          "specifiers": [
+            "Future",
+            "ThreadPoolExecutor",
+            "wait"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "TypeVar"
+          ]
+        },
+        {
+          "source": "soccer_homography.log",
+          "specifiers": [
+            "logger"
+          ]
+        }
+      ],
+      "exports": [
+        "AsyncChunkWriter"
+      ],
+      "totalLines": 82,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/db/io.py": {
+      "filePath": "src/soccer_homography/db/io.py",
+      "contentHash": "2927b5651f1a406d430520216a7917ab51fd3df6a51923ffd6f6e8fc202314eb",
+      "functions": [
+        {
+          "name": "boxToRow",
+          "params": [
+            "clip_id",
+            "box",
+            "track_id"
+          ],
+          "returnType": "dict[ str, int | float | None ]",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "tracksToArrow",
+          "params": [
+            "records"
+          ],
+          "returnType": "pa.Table",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "boxesToArrow",
+          "params": [
+            "clip_id",
+            "records"
+          ],
+          "returnType": "pa.Table",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "fileFromClipChunk",
+          "params": [
+            "clipID",
+            "chunkID",
+            "type"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "writeBatchDetections",
+          "params": [
+            "clipID",
+            "chunkID",
+            "records"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "writeBatchTracking",
+          "params": [
+            "clipID",
+            "chunkID",
+            "records"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "getChunkFiles",
+          "params": [
+            "clip_id",
+            "data_type"
+          ],
+          "returnType": "list[ Path ]",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "deleteTrackingChunks",
+          "params": [
+            "clip_id"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "getBoundingBoxFromRow",
+          "params": [
+            "row"
+          ],
+          "returnType": "BoundingBox",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "readDetectionChunks",
+          "params": [
+            "clip_id"
+          ],
+          "returnType": "dict[ int, list[ BoundingBox ] ]",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "readTrackingChunks",
+          "params": [
+            "clip_id"
+          ],
+          "returnType": "dict[ int, Track ]",
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "pyarrow",
+          "specifiers": [
+            "pa"
+          ]
+        },
+        {
+          "source": "pyarrow.parquet",
+          "specifiers": [
+            "pq"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "BoundingBox",
+            "Track"
+          ]
+        },
+        {
+          "source": "soccer_homography.log",
+          "specifiers": [
+            "logger"
+          ]
+        }
+      ],
+      "exports": [
+        "boxToRow",
+        "tracksToArrow",
+        "boxesToArrow",
+        "fileFromClipChunk",
+        "writeBatchDetections",
+        "writeBatchTracking",
+        "getChunkFiles",
+        "deleteTrackingChunks",
+        "getBoundingBoxFromRow",
+        "readDetectionChunks",
+        "readTrackingChunks"
+      ],
+      "totalLines": 130,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/db/persist.py": {
+      "filePath": "src/soccer_homography/db/persist.py",
+      "contentHash": "04839ea116ef74900d0cb03736bfa8c3db52e22fac7f27d441adf3019663d4c7",
+      "functions": [
+        {
+          "name": "getConn",
+          "params": [
+            "db_path"
+          ],
+          "returnType": "duckdb.DuckDBPyConnection",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "initDB",
+          "params": [
+            "db_path"
+          ],
+          "returnType": "duckdb.DuckDBPyConnection",
+          "exported": true,
+          "lineCount": 91
+        },
+        {
+          "name": "transaction",
+          "params": [
+            "conn"
+          ],
+          "returnType": "Generator[ None, None, None ]",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "parseMatchDate",
+          "params": [
+            "value"
+          ],
+          "returnType": "datetime | None",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "upsertVideo",
+          "params": [
+            "conn",
+            "video"
+          ],
+          "returnType": "Video",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "listVideos",
+          "params": [
+            "conn"
+          ],
+          "returnType": "list[ Video ]",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "deleteVideo",
+          "params": [
+            "conn",
+            "video_id"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "upsertMatch",
+          "params": [
+            "conn",
+            "match"
+          ],
+          "returnType": "Match",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "listMatches",
+          "params": [
+            "conn"
+          ],
+          "returnType": "list[ Match ]",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "upsertCamera",
+          "params": [
+            "conn",
+            "camera"
+          ],
+          "returnType": "Camera",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "listCameras",
+          "params": [
+            "conn"
+          ],
+          "returnType": "list[ Camera ]",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "upsertClip",
+          "params": [
+            "conn",
+            "clip"
+          ],
+          "returnType": "ClipDB",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "getClip",
+          "params": [
+            "conn",
+            "video_id",
+            "match_id",
+            "camera_id",
+            "sequence"
+          ],
+          "returnType": "ClipDB | None",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "getClipByID",
+          "params": [
+            "conn",
+            "clip_id"
+          ],
+          "returnType": "ClipDB | None",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "listClipParticipants",
+          "params": [
+            "conn",
+            "clip_id"
+          ],
+          "returnType": "list[ PersonParticipation ]",
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "listTrackSegments",
+          "params": [
+            "conn",
+            "clip_id"
+          ],
+          "returnType": "list[ TrackSegmentDB ]",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "upsertTrackSegment",
+          "params": [
+            "conn",
+            "segment"
+          ],
+          "returnType": "TrackSegmentDB",
+          "exported": true,
+          "lineCount": 55
+        },
+        {
+          "name": "replaceTrackSegments",
+          "params": [
+            "conn",
+            "clip_id",
+            "track_id",
+            "segments"
+          ],
+          "returnType": "list[ TrackSegmentDB ]",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "deleteTrackSegments",
+          "params": [
+            "conn",
+            "clip_id"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "getClipHomography",
+          "params": [
+            "conn",
+            "clip_id"
+          ],
+          "returnType": "ClipHomographyDB | None",
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "saveClipHomography",
+          "params": [
+            "conn",
+            "clip_id",
+            "payload",
+            "homography_id",
+            "frame_start",
+            "frame_end"
+          ],
+          "returnType": "ClipHomographyDB",
+          "exported": true,
+          "lineCount": 48
+        },
+        {
+          "name": "listClips",
+          "params": [
+            "conn",
+            "video_id",
+            "match_id",
+            "camera_id"
+          ],
+          "returnType": "list[ ClipDB ]",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "listPersons",
+          "params": [
+            "conn"
+          ],
+          "returnType": "list[ Person ]",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "upsertPerson",
+          "params": [
+            "conn",
+            "person"
+          ],
+          "returnType": "Person",
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "_ensureGenericPersons",
+          "params": [
+            "conn"
+          ],
+          "returnType": "list[ tuple[ Person, ParticipationRole ] ]",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "ensureGenericPersons",
+          "params": [
+            "conn"
+          ],
+          "returnType": "list[ Person ]",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "addGenericPeopleToMatch",
+          "params": [
+            "conn",
+            "match_id"
+          ],
+          "returnType": "list[ PersonParticipationDB ]",
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "upsertPersonParticipation",
+          "params": [
+            "conn",
+            "participation"
+          ],
+          "returnType": "PersonParticipationDB",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "createPlaceholderParticipation",
+          "params": [
+            "conn",
+            "match_id",
+            "role"
+          ],
+          "returnType": "PersonParticipationDB",
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "importSquadiDivision",
+          "params": [
+            "conn",
+            "division",
+            "match_teams"
+          ],
+          "returnType": "MatchImportResult",
+          "exported": true,
+          "lineCount": 96
+        },
+        {
+          "name": "reorderClips",
+          "params": [
+            "conn",
+            "clips"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "getVideoByID",
+          "params": [
+            "conn",
+            "video_id"
+          ],
+          "returnType": "Video | None",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "getMatchByID",
+          "params": [
+            "conn",
+            "match_id"
+          ],
+          "returnType": "Match | None",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "getCameraByID",
+          "params": [
+            "conn",
+            "camera_id"
+          ],
+          "returnType": "Camera | None",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "readTrackingForClip",
+          "params": [
+            "conn",
+            "parquet_path",
+            "clip"
+          ],
+          "returnType": "duckdb.DuckDBPyRelation",
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "classes": [
+        {
+          "name": "Video",
+          "methods": [],
+          "properties": [
+            "id",
+            "file"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "Match",
+          "methods": [],
+          "properties": [
+            "id",
+            "date",
+            "home",
+            "away",
+            "division",
+            "squadi_id"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "MatchImportResult",
+          "methods": [],
+          "properties": [
+            "matches_created",
+            "persons_created",
+            "participations_created",
+            "participations_updated",
+            "errors"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "Camera",
+          "methods": [],
+          "properties": [
+            "id",
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "ClipDB",
+          "methods": [],
+          "properties": [
+            "id",
+            "video_id",
+            "match_id",
+            "camera_id",
+            "sequence"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "TrackSegmentDB",
+          "methods": [],
+          "properties": [
+            "clip_id",
+            "track_id",
+            "person_id",
+            "frame_start",
+            "frame_end"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "ClipHomographyDB",
+          "methods": [],
+          "properties": [
+            "clip_id",
+            "homography_id",
+            "payload",
+            "frame_start",
+            "frame_end"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "Person",
+          "methods": [],
+          "properties": [
+            "id",
+            "first_name",
+            "last_name"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "PersonParticipationDB",
+          "methods": [],
+          "properties": [
+            "match_id",
+            "person_id",
+            "shirt_number",
+            "role",
+            "is_placeholder"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "Clip",
+          "methods": [],
+          "properties": [
+            "id",
+            "video_id",
+            "match_id",
+            "camera_id",
+            "sequence"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "PersonParticipation",
+          "methods": [],
+          "properties": [
+            "match_id",
+            "person_id",
+            "shirt_number",
+            "role",
+            "is_placeholder"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "itertools",
+          "specifiers": [
+            "itertools"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Generator"
+          ]
+        },
+        {
+          "source": "contextlib",
+          "specifiers": [
+            "contextmanager"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass",
+            "field"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any",
+            "cast"
+          ]
+        },
+        {
+          "source": "duckdb",
+          "specifiers": [
+            "duckdb"
+          ]
+        },
+        {
+          "source": "squadi_data.fixed",
+          "specifiers": [
+            "DivisionData"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "ParticipationRole"
+          ]
+        }
+      ],
+      "exports": [
+        "Video",
+        "Match",
+        "MatchImportResult",
+        "Camera",
+        "ClipDB",
+        "TrackSegmentDB",
+        "ClipHomographyDB",
+        "Person",
+        "PersonParticipationDB",
+        "Clip",
+        "PersonParticipation",
+        "getConn",
+        "initDB",
+        "transaction",
+        "parseMatchDate",
+        "upsertVideo",
+        "listVideos",
+        "deleteVideo",
+        "upsertMatch",
+        "listMatches",
+        "upsertCamera",
+        "listCameras",
+        "upsertClip",
+        "getClip",
+        "getClipByID",
+        "listClipParticipants",
+        "listTrackSegments",
+        "upsertTrackSegment",
+        "replaceTrackSegments",
+        "deleteTrackSegments",
+        "getClipHomography",
+        "saveClipHomography",
+        "listClips",
+        "listPersons",
+        "upsertPerson",
+        "_ensureGenericPersons",
+        "ensureGenericPersons",
+        "addGenericPeopleToMatch",
+        "upsertPersonParticipation",
+        "createPlaceholderParticipation",
+        "importSquadiDivision",
+        "reorderClips",
+        "getVideoByID",
+        "getMatchByID",
+        "getCameraByID",
+        "readTrackingForClip"
+      ],
+      "totalLines": 891,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/detectionadapter.py": {
+      "filePath": "src/soccer_homography/detectionadapter.py",
+      "contentHash": "9d1e334e11599a5b3257d4a6b78489644d7272b913f0b47fdb5b7c142d58f331",
+      "functions": [],
+      "classes": [
+        {
+          "name": "DetectionAdapter",
+          "methods": [
+            "__init__",
+            "from_yolo",
+            "from_rfdetr",
+            "mask",
+            "__getitem__",
+            "__len__",
+            "to_supervision"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 72
+        }
+      ],
+      "imports": [
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "supervision",
+          "specifiers": [
+            "sv"
+          ]
+        },
+        {
+          "source": "ultralytics",
+          "specifiers": [
+            "ultralytics"
+          ]
+        }
+      ],
+      "exports": [
+        "DetectionAdapter"
+      ],
+      "totalLines": 78,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/encoder.py": {
+      "filePath": "src/soccer_homography/encoder.py",
+      "contentHash": "313cde60c3dab2292a4722816ba0635de8877f81507899568462fb39c7668387",
+      "functions": [],
+      "classes": [
+        {
+          "name": "BaseVideoEncoder",
+          "methods": [
+            "save",
+            "dimensions",
+            "pil_to_cv"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "Mp4Encoder",
+          "methods": [
+            "save"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 32
+        },
+        {
+          "name": "GifEncoder",
+          "methods": [
+            "save"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 30
+        }
+      ],
+      "imports": [
+        {
+          "source": "abc",
+          "specifiers": [
+            "abc"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Callable"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "PIL",
+          "specifiers": [
+            "Image"
+          ]
+        }
+      ],
+      "exports": [
+        "BaseVideoEncoder",
+        "Mp4Encoder",
+        "GifEncoder"
+      ],
+      "totalLines": 101,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/field_projection.py": {
+      "filePath": "src/soccer_homography/field_projection.py",
+      "contentHash": "25f0665b61c5b73724f8b3cc313721c8a7fb1c7f780697e14599293882b90dbd",
+      "functions": [
+        {
+          "name": "project_point",
+          "params": [
+            "inverse",
+            "point"
+          ],
+          "returnType": "tuple[ float, float ] | None",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "clip_to_image",
+          "params": [
+            "start",
+            "end",
+            "width",
+            "height"
+          ],
+          "returnType": "ProjectedSegment | None",
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "project_field_lines",
+          "params": [
+            "homography",
+            "configuration",
+            "image_width",
+            "image_height"
+          ],
+          "returnType": "list[ ProjectedSegment ]",
+          "exported": true,
+          "lineCount": 29
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "itertools",
+          "specifiers": [
+            "pairwise"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "soccer_homography.pitch",
+          "specifiers": [
+            "SoccerPitchConfiguration"
+          ]
+        }
+      ],
+      "exports": [
+        "project_point",
+        "clip_to_image",
+        "project_field_lines"
+      ],
+      "totalLines": 84,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/homography_frames.py": {
+      "filePath": "src/soccer_homography/homography_frames.py",
+      "contentHash": "51c8f7d92d8087e69623b415c519d172cf73ec793f6bb6c62c1d9bcc294ac589",
+      "functions": [],
+      "classes": [
+        {
+          "name": "HomographyMarker",
+          "methods": [],
+          "properties": [
+            "role",
+            "point",
+            "smoothed"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "HomographyFrame",
+          "methods": [],
+          "properties": [
+            "frame_number",
+            "markers",
+            "heatmap_points"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "HomographyFrameSource",
+          "methods": [
+            "__init__",
+            "iterFrames"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "HomographyFrameRenderer",
+          "methods": [
+            "__init__",
+            "render"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 77
+        }
+      ],
+      "imports": [
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Iterator",
+            "Mapping"
+          ]
+        },
+        {
+          "source": "copy",
+          "specifiers": [
+            "copy"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "PIL",
+          "specifiers": [
+            "Image",
+            "ImageDraw"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "ParticipationRole",
+            "Point2D",
+            "Track",
+            "heatmap"
+          ]
+        },
+        {
+          "source": "soccer_homography.pitch",
+          "specifiers": [
+            "SoccerPitchImage"
+          ]
+        }
+      ],
+      "exports": [
+        "HomographyMarker",
+        "HomographyFrame",
+        "HomographyFrameSource",
+        "HomographyFrameRenderer"
+      ],
+      "totalLines": 140,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/inference/__init__.py": {
+      "filePath": "src/soccer_homography/inference/__init__.py",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/inference/abstractions.py": {
+      "filePath": "src/soccer_homography/inference/abstractions.py",
+      "contentHash": "832c11ba7e201b71fe999f31f76831f9319bcb296c07df32faf84478c25b8ff8",
+      "functions": [
+        {
+          "name": "selectModelDevice",
+          "params": [
+            "torch_module",
+            "minBytes"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "IdentificationImageResult",
+          "methods": [],
+          "properties": [
+            "frame_number",
+            "role",
+            "confidence"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "IdentificationResult",
+          "methods": [],
+          "properties": [
+            "role",
+            "confidence"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "AbstractInferenceModel",
+          "methods": [
+            "query",
+            "loadModel",
+            "processResponse"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 13
+        }
+      ],
+      "imports": [
+        {
+          "source": "abc",
+          "specifiers": [
+            "abstractmethod"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "ParticipationRole"
+          ]
+        }
+      ],
+      "exports": [
+        "IdentificationImageResult",
+        "IdentificationResult",
+        "AbstractInferenceModel",
+        "selectModelDevice"
+      ],
+      "totalLines": 44,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/inference/clip_model.py": {
+      "filePath": "src/soccer_homography/inference/clip_model.py",
+      "contentHash": "d07dacc054c443373dcb69cdd547f8e8713dc9fc77104af6d2409b5c8c1622dc",
+      "functions": [],
+      "classes": [
+        {
+          "name": "ClipResponse",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "ClipImageResult",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "ClipRoleClassifier",
+          "methods": [
+            "__init__",
+            "query",
+            "loadModel",
+            "processResponse"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 71
+        }
+      ],
+      "imports": [
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "ParticipationRole"
+          ]
+        },
+        {
+          "source": "soccer_homography.inference.abstractions",
+          "specifiers": [
+            "AbstractInferenceModel",
+            "IdentificationImageResult",
+            "IdentificationResult",
+            "selectModelDevice"
+          ]
+        },
+        {
+          "source": "soccer_homography.log",
+          "specifiers": [
+            "logger"
+          ]
+        }
+      ],
+      "exports": [
+        "ClipResponse",
+        "ClipImageResult",
+        "ClipRoleClassifier"
+      ],
+      "totalLines": 140,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/inference/crop_inference.py": {
+      "filePath": "src/soccer_homography/inference/crop_inference.py",
+      "contentHash": "85a097fe108582a115c01d3d0e669c14ebffad97e0b50237caf15d9df1160f23",
+      "functions": [
+        {
+          "name": "loadIdentificationPrompt",
+          "params": [
+            "path"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "saveIdentificationPrompt",
+          "params": [
+            "prompt",
+            "path"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "roleVoteCounts",
+          "params": [
+            "results"
+          ],
+          "returnType": "dict[ ParticipationRole, int ]",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "mostLikelyRole",
+          "params": [
+            "counts"
+          ],
+          "returnType": "ParticipationRole | None",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "CropInferenceJobMessage",
+          "methods": [],
+          "properties": [
+            "generation",
+            "kind",
+            "track_id",
+            "clip_id",
+            "completed",
+            "total",
+            "answers",
+            "role",
+            "vote_counts",
+            "image_result",
+            "error"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "CropInferenceWorker",
+          "methods": [
+            "__init__",
+            "cancel",
+            "run"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 69
+        }
+      ],
+      "imports": [
+        {
+          "source": "queue",
+          "specifiers": [
+            "queue"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "ParticipationRole"
+          ]
+        },
+        {
+          "source": "soccer_homography.inference.abstractions",
+          "specifiers": [
+            "AbstractInferenceModel",
+            "IdentificationImageResult"
+          ]
+        },
+        {
+          "source": "soccer_homography.inference.clip_model",
+          "specifiers": [
+            "CLIP_ROLES"
+          ]
+        }
+      ],
+      "exports": [
+        "loadIdentificationPrompt",
+        "saveIdentificationPrompt",
+        "CropInferenceJobMessage",
+        "CropInferenceWorker",
+        "roleVoteCounts",
+        "mostLikelyRole"
+      ],
+      "totalLines": 140,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/inference/vlm_model.py": {
+      "filePath": "src/soccer_homography/inference/vlm_model.py",
+      "contentHash": "3a07702933d2081d4fda6e638b0c64a029ecd7a8f564f9d1ec138809edf7916d",
+      "functions": [
+        {
+          "name": "guessRole",
+          "params": [
+            "answers"
+          ],
+          "returnType": "ParticipationRole | None",
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "classes": [
+        {
+          "name": "VLMResponse",
+          "methods": [],
+          "properties": [
+            "answer"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "VLMImageResult",
+          "methods": [],
+          "properties": [
+            "answer"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "MoondreamVLM",
+          "methods": [
+            "__init__",
+            "query",
+            "loadModel",
+            "processResponse"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 45
+        }
+      ],
+      "imports": [
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "ParticipationRole",
+            "roles"
+          ]
+        },
+        {
+          "source": "soccer_homography.inference.abstractions",
+          "specifiers": [
+            "AbstractInferenceModel",
+            "IdentificationImageResult",
+            "IdentificationResult",
+            "selectModelDevice"
+          ]
+        },
+        {
+          "source": "soccer_homography.log",
+          "specifiers": [
+            "logger"
+          ]
+        }
+      ],
+      "exports": [
+        "VLMResponse",
+        "VLMImageResult",
+        "MoondreamVLM",
+        "guessRole"
+      ],
+      "totalLines": 98,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/log.py": {
+      "filePath": "src/soccer_homography/log.py",
+      "contentHash": "2aadc6ad484ad5a1b31a8ce10d7f7eded037e2cc413c5afc3bd8355017eee600",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/pitch.py": {
+      "filePath": "src/soccer_homography/pitch.py",
+      "contentHash": "3f3f49a5f779c51e66edc18eea2c3d84305692fad205568166e7a39fcc336894",
+      "functions": [],
+      "classes": [
+        {
+          "name": "SoccerPitchConfiguration",
+          "methods": [
+            "vertices",
+            "STD_PITCH_LENGTH",
+            "STD_PITCH_WIDTH"
+          ],
+          "properties": [
+            "width",
+            "length",
+            "penalty_box_width",
+            "penalty_box_length",
+            "goal_box_width",
+            "goal_box_length",
+            "centre_circle_radius",
+            "penalty_spot_distance",
+            "edges",
+            "labels",
+            "colors"
+          ],
+          "exported": true,
+          "lineCount": 95
+        },
+        {
+          "name": "SoccerPitchColors",
+          "methods": [],
+          "properties": [
+            "background_color",
+            "line_color",
+            "point_color",
+            "highlight_color",
+            "hover_color",
+            "sel_color"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "SoccerPitchImage",
+          "methods": [
+            "get_pitch_scale",
+            "get_pitch_centre",
+            "makeEmptyPitch",
+            "calcPointOffset",
+            "nearestFieldPoint"
+          ],
+          "properties": [
+            "width",
+            "height",
+            "padding",
+            "line_thickness",
+            "point_radius",
+            "cfg",
+            "colors",
+            "empty"
+          ],
+          "exported": true,
+          "lineCount": 76
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass",
+            "field"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "supervision",
+          "specifiers": [
+            "sv"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "Point2D",
+            "SelectionPoint"
+          ]
+        }
+      ],
+      "exports": [
+        "SoccerPitchConfiguration",
+        "SoccerPitchColors",
+        "SoccerPitchImage"
+      ],
+      "totalLines": 201,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/__init__.py": {
+      "filePath": "src/soccer_homography/web/__init__.py",
+      "contentHash": "af2d8d338274935e81eee40c6e131ed6333d4ca38c8a94ba32670c86cace4d3e",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "soccer_homography.web.app",
+          "specifiers": [
+            "create_app",
+            "main"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/app.py": {
+      "filePath": "src/soccer_homography/web/app.py",
+      "contentHash": "aeda8be866447a8390f13b7a3e08d8aa22169e1e06ea5d2bdd9b1c07c6cd24f8",
+      "functions": [
+        {
+          "name": "create_app",
+          "params": [
+            "workspace",
+            "password",
+            "secret_key",
+            "session_cookie_secure"
+          ],
+          "returnType": "Flask",
+          "exported": true,
+          "lineCount": 88
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 31
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "hmac",
+          "specifiers": [
+            "hmac"
+          ]
+        },
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "duckdb",
+          "specifiers": [
+            "duckdb"
+          ]
+        },
+        {
+          "source": "flask",
+          "specifiers": [
+            "Flask",
+            "Response",
+            "jsonify",
+            "redirect",
+            "request",
+            "session",
+            "url_for"
+          ]
+        },
+        {
+          "source": "soccer_homography.log",
+          "specifiers": [
+            "logger"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.constants",
+          "specifiers": [
+            "UNSAFE_METHODS"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.events",
+          "specifiers": [
+            "EventHub"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.jobs",
+          "specifiers": [
+            "ActiveJobError",
+            "WebJobManager"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.log_buffer",
+          "specifiers": [
+            "web_log_handler"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.routes",
+          "specifiers": [
+            "register_routes"
+          ]
+        },
+        {
+          "source": "soccer_homography.workspace",
+          "specifiers": [
+            "ApplicationWorkspace"
+          ]
+        }
+      ],
+      "exports": [
+        "create_app",
+        "main"
+      ],
+      "totalLines": 141,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/constants.py": {
+      "filePath": "src/soccer_homography/web/constants.py",
+      "contentHash": "243684266036f604a192ee022fc12f379c2fb1e5972868a2ab6cc5b8b294f673",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "ParticipationRole",
+            "roles"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/context.py": {
+      "filePath": "src/soccer_homography/web/context.py",
+      "contentHash": "11fda72c2c60a019dc659a3932da0ef8b45478284d7b8d469256d37d8e9f81c3",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "flask",
+          "specifiers": [
+            "current_app"
+          ]
+        },
+        {
+          "source": "werkzeug.local",
+          "specifiers": [
+            "LocalProxy"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.events",
+          "specifiers": [
+            "EventHub"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.jobs",
+          "specifiers": [
+            "WebJobManager"
+          ]
+        },
+        {
+          "source": "soccer_homography.workspace",
+          "specifiers": [
+            "ApplicationWorkspace"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/events.py": {
+      "filePath": "src/soccer_homography/web/events.py",
+      "contentHash": "a2c3e1bb72326713fa7913938e02c74297969be4b34a75a4463f18436f929114",
+      "functions": [],
+      "classes": [
+        {
+          "name": "_Subscriber",
+          "methods": [
+            "__init__",
+            "publish",
+            "publish_frames",
+            "next_frame"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 46
+        },
+        {
+          "name": "EventHub",
+          "methods": [
+            "__init__",
+            "publish",
+            "_is_active",
+            "subscribe"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 71
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "queue",
+          "specifiers": [
+            "queue"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Iterator"
+          ]
+        }
+      ],
+      "exports": [
+        "_Subscriber",
+        "EventHub"
+      ],
+      "totalLines": 145,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/frontend/package.json": {
+      "filePath": "src/soccer_homography/web/frontend/package.json",
+      "contentHash": "971d39146bd6ca1da9fb8740784ab3699b05cf526bc29ccdad1bf338ffc86ec1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/App.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/App.vue",
+      "contentHash": "2c1ceaeb9f0d0a9c9fe8d4ed7251b0cb482489d66c54d669789f0df343c414e0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 881,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/api.ts": {
+      "filePath": "src/soccer_homography/web/frontend/src/api.ts",
+      "contentHash": "c6d7827a8ade950d975914c225b2f37b9071645226f7ebfe7923e3d44b4120bb",
+      "functions": [
+        {
+          "name": "requestJson",
+          "params": [
+            "path",
+            "options"
+          ],
+          "returnType": "Promise<T>",
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "fetchClips",
+          "params": [],
+          "returnType": "Promise<ClipSummary[]>",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "fetchAppState",
+          "params": [],
+          "returnType": "Promise<AppSnapshot>",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "startLoadClip",
+          "params": [
+            "clipId"
+          ],
+          "returnType": "Promise<void>",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./types",
+          "specifiers": [
+            "AppSnapshot",
+            "ClipSummary"
+          ]
+        }
+      ],
+      "exports": [
+        "requestJson",
+        "fetchClips",
+        "fetchAppState",
+        "startLoadClip"
+      ],
+      "totalLines": 51,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/frontend/src/components/CalibrationPanel.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/CalibrationPanel.vue",
+      "contentHash": "ece420aa1671f0d059c4383c9b5fd847cb24b9f5acc28794c93cd099d02c06f6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 68,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/ClipSelector.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/ClipSelector.vue",
+      "contentHash": "2c14ca283ba5a83a46af94cb798c83bffd47eb58ff116605d36ce3551ec0d507",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/FrameViewer.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/FrameViewer.vue",
+      "contentHash": "c0ebd5055293f903d9fca41630e95099c5c7f27414573b816694c04b474a2be2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 406,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/JobPanel.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/JobPanel.vue",
+      "contentHash": "382e12f08835e4c9818f88d89603cc3dccccc6a59d3c8459d7b412e9490bf833",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/LoginApp.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/LoginApp.vue",
+      "contentHash": "0547490eddfb4ae12bb46e86d491a45b15bdc40459e2c2e8984ffc3516a8541f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 79,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/MaintenancePanel.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/MaintenancePanel.vue",
+      "contentHash": "5a4358756ba501952f52c34db9d91b769001341e6deceafad65b0000d49b368a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 706,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/ParticipantList.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/ParticipantList.vue",
+      "contentHash": "7150f07dd426dca884c1025cf490ef8a5ae425768ea8199219c7e94d960d5d6e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 58,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/PitchView.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/PitchView.vue",
+      "contentHash": "e7edb4e91dcba5ffe19c5ecf163eb8c8aebe5c19c2bd7f9845fb474893621957",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 179,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/PlaybackControls.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/PlaybackControls.vue",
+      "contentHash": "6839ae2398236051ef5a78720d418863354fa86ec29f69a2f8047abd93ca1026",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 81,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/PlotPanel.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/PlotPanel.vue",
+      "contentHash": "0278058f56038bc61283b97994488187a93d51f3de2e3368198d4ea37d1fd598",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 116,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/RadarView.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/RadarView.vue",
+      "contentHash": "2ee979135a7fdf6656291a084fd39b81417d349d974be3ad333ebe840846cce4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 60,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/SettingsPanel.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/SettingsPanel.vue",
+      "contentHash": "b4fd6b17bff55ad2b0c38438c28998a2385fe06bcca9f6c8238f615855b5673c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 96,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/Timeline.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/Timeline.vue",
+      "contentHash": "c5d08627d7cbfe3f5e0b6e1b1135eace41237836bba1d3c1e8113b486a1065a9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 79,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/components/TrackList.vue": {
+      "filePath": "src/soccer_homography/web/frontend/src/components/TrackList.vue",
+      "contentHash": "1fa4c99dc4d4be8b7d31820d7ae75e2d5876a98394631e416d5745137420d817",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 142,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/frameProvider.ts": {
+      "filePath": "src/soccer_homography/web/frontend/src/frameProvider.ts",
+      "contentHash": "5f3b0cdd26e699cb7681f47fb1ba6ce986e3d8a95f67b074efd1968aac52185f",
+      "functions": [
+        {
+          "name": "responseError",
+          "params": [
+            "response"
+          ],
+          "returnType": "Promise<Error>",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "checkedFetch",
+          "params": [
+            "path",
+            "signal"
+          ],
+          "returnType": "Promise<Response>",
+          "exported": false,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "JpegFrameProvider",
+          "methods": [
+            "getFrame"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 29
+        }
+      ],
+      "imports": [
+        {
+          "source": "./types",
+          "specifiers": [
+            "FrameSnapshot"
+          ]
+        }
+      ],
+      "exports": [
+        "JpegFrameProvider",
+        "jpegFrameProvider"
+      ],
+      "totalLines": 70,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/frontend/src/main.ts": {
+      "filePath": "src/soccer_homography/web/frontend/src/main.ts",
+      "contentHash": "b495d0195d7697bdf924e319965999023e6b36fa200bff1cfeec8beceef87950",
+      "functions": [
+        {
+          "name": "main",
+          "params": [],
+          "exported": false,
+          "lineCount": 14
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue",
+          "specifiers": [
+            "createApp"
+          ]
+        },
+        {
+          "source": "./App.vue",
+          "specifiers": [
+            "App"
+          ]
+        },
+        {
+          "source": "./components/LoginApp.vue",
+          "specifiers": [
+            "LoginApp"
+          ]
+        },
+        {
+          "source": "./styles/base.css",
+          "specifiers": []
+        },
+        {
+          "source": "./state",
+          "specifiers": [
+            "applyAppSnapshot",
+            "initializeFrontend",
+            "refreshClips"
+          ]
+        },
+        {
+          "source": "./types",
+          "specifiers": [
+            "AppSnapshot"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 42,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/frontend/src/state.ts": {
+      "filePath": "src/soccer_homography/web/frontend/src/state.ts",
+      "contentHash": "bc2326c521c4b55b2f65cfd4c6be4b4e0f7efc4295efb283b92fc87ff9711e9c",
+      "functions": [
+        {
+          "name": "applyAppSnapshot",
+          "params": [
+            "snapshot"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "applyFrameSnapshot",
+          "params": [
+            "frameSnapshot"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "refreshClips",
+          "params": [],
+          "returnType": "Promise<void>",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "initializeFrontend",
+          "params": [],
+          "returnType": "Promise<AppSnapshot>",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "errorMessage",
+          "params": [
+            "error"
+          ],
+          "returnType": "string",
+          "exported": false,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue",
+          "specifiers": [
+            "reactive"
+          ]
+        },
+        {
+          "source": "./api",
+          "specifiers": [
+            "fetchAppState",
+            "fetchClips"
+          ]
+        },
+        {
+          "source": "./types",
+          "specifiers": [
+            "AppSnapshot",
+            "BoundingBox",
+            "ClipSummary",
+            "FrameSnapshot",
+            "ImageOptions",
+            "ModelOptions",
+            "Participant",
+            "PitchMetadata",
+            "Point2D",
+            "SelectionPoint",
+            "TrackSnapshot",
+            "VideoMetadata"
+          ]
+        }
+      ],
+      "exports": [
+        "appState",
+        "applyAppSnapshot",
+        "applyFrameSnapshot",
+        "refreshClips",
+        "initializeFrontend"
+      ],
+      "totalLines": 126,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/frontend/src/styles/base.css": {
+      "filePath": "src/soccer_homography/web/frontend/src/styles/base.css",
+      "contentHash": "6ca22d0123ca149734e1ef4949ff13b5763119221a05282090fbf35696f3a0e4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 191,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/src/types.ts": {
+      "filePath": "src/soccer_homography/web/frontend/src/types.ts",
+      "contentHash": "cb678dce900795fdd2980bf7a5295df0f16fc062d33fb248df0608cb9cc2f028",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 176,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/frontend/tsconfig.json": {
+      "filePath": "src/soccer_homography/web/frontend/tsconfig.json",
+      "contentHash": "41462a0c8a8a392450b02fd8d7fa311a5b58e273c54cbd2d87311bd5636e1b54",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/frontend/vite.config.ts": {
+      "filePath": "src/soccer_homography/web/frontend/vite.config.ts",
+      "contentHash": "530ebdb97744bb907a3c1d803561575635808f784e3e2358e03865d7938252f0",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "@vitejs/plugin-vue",
+          "specifiers": [
+            "vue"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/jobs.py": {
+      "filePath": "src/soccer_homography/web/jobs.py",
+      "contentHash": "5fb134ba1dac85f844331f901399158d69e5e12a33568160b9dcbe7cfcec9623",
+      "functions": [
+        {
+          "name": "_is_json_safe",
+          "params": [
+            "value"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "ActiveJobError",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "JobCancelled",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "WebJobManager",
+          "methods": [
+            "__init__",
+            "status",
+            "_job_snapshot",
+            "_notify_job",
+            "start_detection",
+            "start_tracking",
+            "start_crops",
+            "start_identification",
+            "start_heatmap",
+            "start_export",
+            "export_path",
+            "crops",
+            "_run_export",
+            "ensure_idle",
+            "load_clip",
+            "start_clip_load",
+            "_ensure_idle",
+            "cancel",
+            "delete_tracks",
+            "_start",
+            "_run_job",
+            "_cancel_requested",
+            "_check_cancelled",
+            "_run_tracker",
+            "_persist_job_chunks",
+            "_run_crops",
+            "_run_identification",
+            "_run_heatmap",
+            "heatmap_png",
+            "crop_png",
+            "_validate_range",
+            "_update"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 628
+        }
+      ],
+      "imports": [
+        {
+          "source": "queue",
+          "specifiers": [
+            "queue"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Callable"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "PIL",
+          "specifiers": [
+            "Image"
+          ]
+        },
+        {
+          "source": "soccer_homography.crop_worker",
+          "specifiers": [
+            "CropCache",
+            "CropExtractionWorker",
+            "CropJobMessage",
+            "deleteTrackCrops"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "CHUNK_SIZE",
+            "BoundingBox",
+            "Track",
+            "TrackSegment"
+          ]
+        },
+        {
+          "source": "soccer_homography.db",
+          "specifiers": [
+            "deleteTrackingChunks",
+            "deleteTrackSegments",
+            "writeBatchDetections",
+            "writeBatchTracking"
+          ]
+        },
+        {
+          "source": "soccer_homography.encoder",
+          "specifiers": [
+            "GifEncoder",
+            "Mp4Encoder"
+          ]
+        },
+        {
+          "source": "soccer_homography.homography_frames",
+          "specifiers": [
+            "HomographyFrameRenderer",
+            "HomographyFrameSource"
+          ]
+        },
+        {
+          "source": "soccer_homography.inference.clip_model",
+          "specifiers": [
+            "ClipRoleClassifier"
+          ]
+        },
+        {
+          "source": "soccer_homography.inference.crop_inference",
+          "specifiers": [
+            "CropInferenceJobMessage",
+            "CropInferenceWorker"
+          ]
+        },
+        {
+          "source": "soccer_homography.inference.vlm_model",
+          "specifiers": [
+            "MoondreamVLM"
+          ]
+        },
+        {
+          "source": "soccer_homography.log",
+          "specifiers": [
+            "logger"
+          ]
+        },
+        {
+          "source": "soccer_homography.SportsTracker",
+          "specifiers": [
+            "Command",
+            "CommandType",
+            "FrameResult",
+            "Output",
+            "OutputType",
+            "SportsTracker"
+          ]
+        },
+        {
+          "source": "soccer_homography.workspace",
+          "specifiers": [
+            "ApplicationWorkspace"
+          ]
+        }
+      ],
+      "exports": [
+        "_is_json_safe",
+        "ActiveJobError",
+        "JobCancelled",
+        "WebJobManager"
+      ],
+      "totalLines": 693,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/log_buffer.py": {
+      "filePath": "src/soccer_homography/web/log_buffer.py",
+      "contentHash": "e90a4c39dda80de2770155b57adec73c23735a75b9d7a3386f57b503c8d58c6a",
+      "functions": [],
+      "classes": [
+        {
+          "name": "WebLogHandler",
+          "methods": [
+            "__init__",
+            "emit",
+            "after"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 25
+        }
+      ],
+      "imports": [
+        {
+          "source": "collections",
+          "specifiers": [
+            "collections"
+          ]
+        },
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        }
+      ],
+      "exports": [
+        "WebLogHandler"
+      ],
+      "totalLines": 38,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/request_utils.py": {
+      "filePath": "src/soccer_homography/web/request_utils.py",
+      "contentHash": "f13db5dc239b9884a24a9594cb6f9623c197cffd3545b2ed08f6383fd2994afc",
+      "functions": [
+        {
+          "name": "object_payload",
+          "params": [],
+          "returnType": "dict[ str, Any ]",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "integer",
+          "params": [
+            "payload",
+            "key",
+            "minimum",
+            "default"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "required_string",
+          "params": [
+            "payload",
+            "key"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "optional_string",
+          "params": [
+            "payload",
+            "key"
+          ],
+          "returnType": "str | None",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "point_value",
+          "params": [
+            "payload",
+            "key"
+          ],
+          "returnType": "Point2D",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "as_point",
+          "params": [
+            "points",
+            "index"
+          ],
+          "returnType": "dict[ str, float ] | None",
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "flask",
+          "specifiers": [
+            "request"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "Point2D"
+          ]
+        }
+      ],
+      "exports": [
+        "object_payload",
+        "integer",
+        "required_string",
+        "optional_string",
+        "point_value",
+        "as_point"
+      ],
+      "totalLines": 61,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/routes/__init__.py": {
+      "filePath": "src/soccer_homography/web/routes/__init__.py",
+      "contentHash": "f787b2728275eb9b7f0d09cd2ced97b20bfec9b9fdcdf8d6d6559dbef5903da0",
+      "functions": [
+        {
+          "name": "register_routes",
+          "params": [
+            "app"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "flask",
+          "specifiers": [
+            "Flask"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.routes.maintenance",
+          "specifiers": [
+            "blueprint"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.routes.pages",
+          "specifiers": [
+            "blueprint"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.routes.tracking",
+          "specifiers": [
+            "blueprint"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.routes.workspace",
+          "specifiers": [
+            "blueprint"
+          ]
+        }
+      ],
+      "exports": [
+        "register_routes"
+      ],
+      "totalLines": 14,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/routes/maintenance.py": {
+      "filePath": "src/soccer_homography/web/routes/maintenance.py",
+      "contentHash": "cf849c9cf8b727f5029edf59b5afc7708e4b6d007c991d562b929b4dd8cfa9e6",
+      "functions": [
+        {
+          "name": "api_maintenance",
+          "params": [],
+          "exported": true,
+          "lineCount": 41
+        },
+        {
+          "name": "api_add_video",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "api_delete_video",
+          "params": [
+            "video_id"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "api_save_match",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "api_save_camera",
+          "params": [],
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "api_add_clip",
+          "params": [],
+          "exported": true,
+          "lineCount": 40
+        },
+        {
+          "name": "api_reorder_clips",
+          "params": [],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "api_ensure_generic",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "api_import_squadi",
+          "params": [],
+          "exported": true,
+          "lineCount": 44
+        },
+        {
+          "name": "_rename_referenced_camera",
+          "params": [
+            "conn",
+            "camera",
+            "referenced_clips"
+          ],
+          "returnType": "Camera",
+          "exported": true,
+          "lineCount": 58
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "duckdb",
+          "specifiers": [
+            "duckdb"
+          ]
+        },
+        {
+          "source": "flask",
+          "specifiers": [
+            "Blueprint",
+            "jsonify",
+            "request"
+          ]
+        },
+        {
+          "source": "soccer_homography.db",
+          "specifiers": [
+            "Camera",
+            "ClipDB",
+            "Match",
+            "Video",
+            "deleteVideo",
+            "ensureGenericPersons",
+            "getCameraByID",
+            "importSquadiDivision",
+            "listCameras",
+            "listClips",
+            "listMatches",
+            "listPersons",
+            "listVideos",
+            "parseMatchDate",
+            "reorderClips",
+            "upsertCamera",
+            "upsertClip",
+            "upsertMatch",
+            "upsertVideo"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.context",
+          "specifiers": [
+            "app_workspace"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.request_utils",
+          "specifiers": [
+            "integer",
+            "object_payload",
+            "optional_string",
+            "required_string"
+          ]
+        }
+      ],
+      "exports": [
+        "api_maintenance",
+        "api_add_video",
+        "api_delete_video",
+        "api_save_match",
+        "api_save_camera",
+        "api_add_clip",
+        "api_reorder_clips",
+        "api_ensure_generic",
+        "api_import_squadi",
+        "_rename_referenced_camera"
+      ],
+      "totalLines": 328,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/routes/pages.py": {
+      "filePath": "src/soccer_homography/web/routes/pages.py",
+      "contentHash": "09510f0cc049f1c87e4303d48ea11aeef8e7ce63d870a3f6e94fcca95fb01034",
+      "functions": [
+        {
+          "name": "login",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "login_post",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "logout",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "index",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "hmac",
+          "specifiers": [
+            "hmac"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "flask",
+          "specifiers": [
+            "Blueprint",
+            "current_app",
+            "redirect",
+            "render_template",
+            "request",
+            "session",
+            "url_for"
+          ]
+        }
+      ],
+      "exports": [
+        "login",
+        "login_post",
+        "logout",
+        "index"
+      ],
+      "totalLines": 42,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/routes/tracking.py": {
+      "filePath": "src/soccer_homography/web/routes/tracking.py",
+      "contentHash": "2123f588bf9dbb0950ddd6bb1d85d9814729a9f744adb28bb37b8854940757a6",
+      "functions": [
+        {
+          "name": "api_detection",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "api_tracking",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "api_collect_crops",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "api_identification",
+          "params": [],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "api_save_identification_prompt",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "api_heatmap",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "api_export",
+          "params": [],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "api_download_export",
+          "params": [
+            "job_id"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "api_job_status",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "_wire_snapshot",
+          "params": [
+            "job"
+          ],
+          "returnType": "dict | None",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "api_job_events",
+          "params": [],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "api_cancel_job",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "api_logs",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "api_heatmap_image",
+          "params": [
+            "role"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "api_crop_image",
+          "params": [
+            "track_id",
+            "segment_start",
+            "frame"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "api_crops",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "api_assign_person",
+          "params": [
+            "track_id"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "api_split_segment",
+          "params": [
+            "track_id"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "api_delete_tracks",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "api_apply_identified_role",
+          "params": [
+            "track_id"
+          ],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "api_add_generic",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "api_update_participant",
+          "params": [
+            "person_id"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "api_track_plot",
+          "params": [
+            "track_id"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "_apply_identified_role",
+          "params": [
+            "workspace",
+            "track_id",
+            "frame",
+            "role",
+            "segment_start"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 37
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "flask",
+          "specifiers": [
+            "Blueprint",
+            "Response",
+            "abort",
+            "jsonify",
+            "request",
+            "send_file"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "ParticipationRole"
+          ]
+        },
+        {
+          "source": "soccer_homography.inference.crop_inference",
+          "specifiers": [
+            "loadIdentificationPrompt",
+            "saveIdentificationPrompt"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.constants",
+          "specifiers": [
+            "ROLE_VALUES"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.context",
+          "specifiers": [
+            "app_workspace",
+            "events",
+            "jobs"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.log_buffer",
+          "specifiers": [
+            "web_log_handler"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.request_utils",
+          "specifiers": [
+            "as_point",
+            "integer",
+            "object_payload"
+          ]
+        },
+        {
+          "source": "soccer_homography.workspace",
+          "specifiers": [
+            "ApplicationWorkspace"
+          ]
+        }
+      ],
+      "exports": [
+        "api_detection",
+        "api_tracking",
+        "api_collect_crops",
+        "api_identification",
+        "api_save_identification_prompt",
+        "api_heatmap",
+        "api_export",
+        "api_download_export",
+        "api_job_status",
+        "_wire_snapshot",
+        "api_job_events",
+        "api_cancel_job",
+        "api_logs",
+        "api_heatmap_image",
+        "api_crop_image",
+        "api_crops",
+        "api_assign_person",
+        "api_split_segment",
+        "api_delete_tracks",
+        "api_apply_identified_role",
+        "api_add_generic",
+        "api_update_participant",
+        "api_track_plot",
+        "_apply_identified_role"
+      ],
+      "totalLines": 295,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/routes/workspace.py": {
+      "filePath": "src/soccer_homography/web/routes/workspace.py",
+      "contentHash": "815fc221487e56a5daeaadb4cc95b563b635a538038c984a409ad39849ab76fb",
+      "functions": [
+        {
+          "name": "api_state",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "api_frame_state",
+          "params": [
+            "frame_index"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "api_clips",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "api_load_clip",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "api_frame",
+          "params": [
+            "frame_index"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "api_pitch",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "api_add_calibration_point",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "api_update_calibration_point",
+          "params": [
+            "index"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "api_delete_calibration_point",
+          "params": [
+            "index"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "api_compute_calibration",
+          "params": [],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "api_update_options",
+          "params": [],
+          "exported": true,
+          "lineCount": 56
+        },
+        {
+          "name": "api_hough_lines",
+          "params": [
+            "frame_index"
+          ],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "api_get_identification_prompt",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "api_save_calibration",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "api_export_calibration",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "api_import_calibration",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "flask",
+          "specifiers": [
+            "Blueprint",
+            "Response",
+            "jsonify",
+            "request",
+            "session"
+          ]
+        },
+        {
+          "source": "soccer_homography.inference.crop_inference",
+          "specifiers": [
+            "loadIdentificationPrompt",
+            "saveIdentificationPrompt"
+          ]
+        },
+        {
+          "source": "soccer_homography.LineDetector",
+          "specifiers": [
+            "LineDetector"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.constants",
+          "specifiers": [
+            "DETECTOR_PROFILES"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.context",
+          "specifiers": [
+            "app_workspace",
+            "jobs"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.request_utils",
+          "specifiers": [
+            "integer",
+            "object_payload",
+            "point_value"
+          ]
+        }
+      ],
+      "exports": [
+        "api_state",
+        "api_frame_state",
+        "api_clips",
+        "api_load_clip",
+        "api_frame",
+        "api_pitch",
+        "api_add_calibration_point",
+        "api_update_calibration_point",
+        "api_delete_calibration_point",
+        "api_compute_calibration",
+        "api_update_options",
+        "api_hough_lines",
+        "api_get_identification_prompt",
+        "api_save_calibration",
+        "api_export_calibration",
+        "api_import_calibration"
+      ],
+      "totalLines": 217,
+      "hasStructuralAnalysis": true
+    },
+    "src/soccer_homography/web/templates/index.html": {
+      "filePath": "src/soccer_homography/web/templates/index.html",
+      "contentHash": "b521dc4ef1be5902c75b1b00e3dbf0002b10909c6c2c1237f1d206ca47256988",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/web/templates/login.html": {
+      "filePath": "src/soccer_homography/web/templates/login.html",
+      "contentHash": "c44404abb59db5b5c3ab196e472a22ca4e6b3101be2da69846a56138f93b81f2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "src/soccer_homography/workspace.py": {
+      "filePath": "src/soccer_homography/workspace.py",
+      "contentHash": "991f4fc431d89795313c7932c44c7c0de7a0874f6441ace852278c80017b220c",
+      "functions": [],
+      "classes": [
+        {
+          "name": "ApplicationWorkspace",
+          "methods": [
+            "__init__",
+            "close",
+            "clips",
+            "load_clip",
+            "frame_jpeg",
+            "frame_snapshot",
+            "add_calibration_pair",
+            "update_calibration_point",
+            "delete_calibration_point",
+            "compute_homography",
+            "fit_homography",
+            "recompute_tracks",
+            "save_homography",
+            "set_smoother",
+            "assign_person",
+            "split_segment",
+            "persist_segments",
+            "update_participant_role",
+            "add_generic_people",
+            "participants",
+            "snapshot",
+            "connection",
+            "connection_participants",
+            "validate_point"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 426
+        }
+      ],
+      "imports": [
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "asdict"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "duckdb",
+          "specifiers": [
+            "duckdb"
+          ]
+        },
+        {
+          "source": "pyarrow",
+          "specifiers": [
+            "pa"
+          ]
+        },
+        {
+          "source": "soccer_homography.appState",
+          "specifiers": [
+            "AppState"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "ExponentialSmoother",
+            "Homography",
+            "KalmanSmoother",
+            "ParticipationRole",
+            "Point2D",
+            "SelectionPoint",
+            "TrackSegment",
+            "VideoData"
+          ]
+        },
+        {
+          "source": "soccer_homography.db",
+          "specifiers": [
+            "PersonParticipationDB",
+            "TrackSegmentDB",
+            "addGenericPeopleToMatch",
+            "getCameraByID",
+            "getClipByID",
+            "getClipHomography",
+            "getMatchByID",
+            "getVideoByID",
+            "initDB",
+            "listClipParticipants",
+            "listClips",
+            "listTrackSegments",
+            "readDetectionChunks",
+            "readTrackingChunks",
+            "replaceTrackSegments",
+            "saveClipHomography",
+            "upsertPersonParticipation"
+          ]
+        },
+        {
+          "source": "soccer_homography.field_projection",
+          "specifiers": [
+            "project_field_lines"
+          ]
+        },
+        {
+          "source": "soccer_homography.log",
+          "specifiers": [
+            "logger"
+          ]
+        }
+      ],
+      "exports": [
+        "ApplicationWorkspace"
+      ],
+      "totalLines": 473,
+      "hasStructuralAnalysis": true
+    },
+    "tests/conftest.py": {
+      "filePath": "tests/conftest.py",
+      "contentHash": "764ceacc7ccebbab62ee33365b5503b11bcf506f270f7ef6d0a6dadc3aa3c6a0",
+      "functions": [
+        {
+          "name": "clear_test_database",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "conn",
+          "params": [
+            "clear_test_database"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "video",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "match",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "camera",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "clip",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "updated_clip",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "soccer_homography.db.persist",
+          "specifiers": [
+            "Camera",
+            "ClipDB",
+            "Match",
+            "Video"
+          ]
+        }
+      ],
+      "exports": [
+        "clear_test_database",
+        "conn",
+        "video",
+        "match",
+        "camera",
+        "clip",
+        "updated_clip"
+      ],
+      "totalLines": 64,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_chunk_writer.py": {
+      "filePath": "tests/test_chunk_writer.py",
+      "contentHash": "fe0bc46b59f03a3c2e2cd9529f4b040146ec179c1596df59de944780999d8d1c",
+      "functions": [
+        {
+          "name": "flush_writer",
+          "params": [
+            "writer",
+            "scheduler"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_async_chunk_writer_serializes_submissions_and_reports_errors",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 29
+        },
+        {
+          "name": "test_detection_and_tracking_writers_write_separate_parquet_chunks",
+          "params": [
+            "tmp_path",
+            "monkeypatch"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 44
+        },
+        {
+          "name": "test_wait_for_pending_flushes_tracking_writes",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "test_delete_tracking_chunks_only_removes_tracking_files_for_requested_clip",
+          "params": [
+            "tmp_path",
+            "monkeypatch"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 18
+        }
+      ],
+      "classes": [
+        {
+          "name": "ManualScheduler",
+          "methods": [
+            "__init__",
+            "after",
+            "after_cancel",
+            "run_pending"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 22
+        }
+      ],
+      "imports": [
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "Callable"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "TypeVar"
+          ]
+        },
+        {
+          "source": "pyarrow.parquet",
+          "specifiers": [
+            "pq"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "BoundingBox",
+            "Track"
+          ]
+        },
+        {
+          "source": "soccer_homography.db",
+          "specifiers": [
+            "AsyncChunkWriter",
+            "deleteTrackingChunks",
+            "readDetectionChunks",
+            "readTrackingChunks",
+            "writeBatchDetections",
+            "writeBatchTracking"
+          ]
+        }
+      ],
+      "exports": [
+        "ManualScheduler",
+        "flush_writer",
+        "test_async_chunk_writer_serializes_submissions_and_reports_errors",
+        "test_detection_and_tracking_writers_write_separate_parquet_chunks",
+        "test_wait_for_pending_flushes_tracking_writes",
+        "test_delete_tracking_chunks_only_removes_tracking_files_for_requested_clip"
+      ],
+      "totalLines": 171,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_db.py": {
+      "filePath": "tests/test_db.py",
+      "contentHash": "05d3b75143fc59c725d9d42412c357094c157197a4edb519132076dee663b2c7",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestUpsertVideo",
+          "methods": [
+            "test_upsert_video_insert_new",
+            "test_upsert_video_update_existing",
+            "test_upsert_video_id_zero_inserts",
+            "test_upsert_video_returns_updated_object"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 42
+        },
+        {
+          "name": "TestUpsertMatch",
+          "methods": [
+            "test_upsert_match_insert_new",
+            "test_upsert_match_update_existing",
+            "test_upsert_match_id_zero_inserts",
+            "test_upsert_match_returns_updated_object"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 43
+        },
+        {
+          "name": "TestUpsertCamera",
+          "methods": [
+            "test_upsert_camera_insert_new",
+            "test_upsert_camera_update_existing",
+            "test_upsert_camera_id_zero_inserts",
+            "test_upsert_camera_returns_updated_object"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 42
+        },
+        {
+          "name": "TestUpsertClip",
+          "methods": [
+            "test_upsert_clip_insert_new",
+            "test_upsert_clip_update_existing",
+            "test_upsert_clip_id_zero_inserts",
+            "test_upsert_clip_returns_updated_object"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 85
+        },
+        {
+          "name": "TestClipParticipants",
+          "methods": [
+            "test_list_clip_participants_returns_only_people_from_clip_match"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 42
+        },
+        {
+          "name": "TestTrackSegment",
+          "methods": [
+            "test_track_segments_keep_person_assignment_scoped_to_frame_ranges",
+            "test_replace_track_segments_is_atomic_and_accepts_unassigned_ranges",
+            "test_track_segment_person_must_participate_in_clips_match"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 65
+        },
+        {
+          "name": "TestClipHomography",
+          "methods": [
+            "test_save_clip_homography_creates_then_updates_locked_off_record",
+            "test_save_clip_homography_requires_complete_frame_range"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 24
+        }
+      ],
+      "imports": [
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "soccer_homography.db",
+          "specifiers": [
+            "persist"
+          ]
+        }
+      ],
+      "exports": [
+        "TestUpsertVideo",
+        "TestUpsertMatch",
+        "TestUpsertCamera",
+        "TestUpsertClip",
+        "TestClipParticipants",
+        "TestTrackSegment",
+        "TestClipHomography"
+      ],
+      "totalLines": 365,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_generic_people.py": {
+      "filePath": "tests/test_generic_people.py",
+      "contentHash": "9a0ddf3eb774f975da119cd2412f35356fc716c8250061e4242cbb055b26ef99",
+      "functions": [
+        {
+          "name": "test_add_generic_people_to_current_clip_assigns_them_to_clip_match",
+          "params": [
+            "conn"
+          ],
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "collections",
+          "specifiers": [
+            "Counter"
+          ]
+        },
+        {
+          "source": "soccer_homography.db",
+          "specifiers": [
+            "Camera",
+            "ClipDB",
+            "Match",
+            "Video",
+            "listClipParticipants",
+            "upsertCamera",
+            "upsertClip",
+            "upsertMatch",
+            "upsertVideo"
+          ]
+        },
+        {
+          "source": "soccer_homography.workspace",
+          "specifiers": [
+            "ApplicationWorkspace"
+          ]
+        }
+      ],
+      "exports": [
+        "test_add_generic_people_to_current_clip_assigns_them_to_clip_match"
+      ],
+      "totalLines": 37,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_match_import.py": {
+      "filePath": "tests/test_match_import.py",
+      "contentHash": "93d22fbf430d75a242dd23ffb13cd2f9be1dbf8989b941f67ce1b0a0a2222345",
+      "functions": [
+        {
+          "name": "test_transaction_context_commits_and_rolls_back",
+          "params": [
+            "conn"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_match_squadi_id_is_nullable_and_unique",
+          "params": [
+            "conn"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_parse_match_date_as_timestamp",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_updating_match_without_squadi_id_keeps_existing_squadi_id",
+          "params": [
+            "conn"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_import_squadi_division_creates_matches_people_and_participations",
+          "params": [
+            "conn"
+          ],
+          "exported": true,
+          "lineCount": 46
+        },
+        {
+          "name": "test_import_updates_existing_match_participations_and_adds_late_players",
+          "params": [
+            "conn"
+          ],
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "test_import_continues_after_invalid_player_and_reports_error",
+          "params": [
+            "conn"
+          ],
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "test_person_and_participation_upserts_and_explicit_roles",
+          "params": [
+            "conn"
+          ],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "test_generic_people_are_created_once_and_assigned_with_generic_roles",
+          "params": [
+            "conn"
+          ],
+          "exported": true,
+          "lineCount": 38
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "duckdb",
+          "specifiers": [
+            "duckdb"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "squadi_data.fixed",
+          "specifiers": [
+            "DivisionData",
+            "Fixture",
+            "FixtureWrapper",
+            "Player"
+          ]
+        },
+        {
+          "source": "squadi_data.shared",
+          "specifiers": [
+            "Division"
+          ]
+        },
+        {
+          "source": "soccer_homography.db",
+          "specifiers": [
+            "Match",
+            "Person",
+            "PersonParticipationDB",
+            "addGenericPeopleToMatch",
+            "ensureGenericPersons",
+            "getMatchByID",
+            "importSquadiDivision",
+            "parseMatchDate",
+            "upsertMatch",
+            "upsertPerson",
+            "upsertPersonParticipation"
+          ]
+        },
+        {
+          "source": "soccer_homography.db.persist",
+          "specifiers": [
+            "transaction"
+          ]
+        }
+      ],
+      "exports": [
+        "test_transaction_context_commits_and_rolls_back",
+        "test_match_squadi_id_is_nullable_and_unique",
+        "test_parse_match_date_as_timestamp",
+        "test_updating_match_without_squadi_id_keeps_existing_squadi_id",
+        "test_import_squadi_division_creates_matches_people_and_participations",
+        "test_import_updates_existing_match_participations_and_adds_late_players",
+        "test_import_continues_after_invalid_player_and_reports_error",
+        "test_person_and_participation_upserts_and_explicit_roles",
+        "test_generic_people_are_created_once_and_assigned_with_generic_roles"
+      ],
+      "totalLines": 236,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_web_app.py": {
+      "filePath": "tests/test_web_app.py",
+      "contentHash": "733bdabab9bf0a2a27c23664b7b36dbaa8c72b23fc7e45ba6eeaed180850f73b",
+      "functions": [
+        {
+          "name": "web_app",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "https_client",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "login",
+          "params": [
+            "client",
+            "request_options"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_web_app_requires_password_and_signing_key",
+          "params": [
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_web_loopback_session_can_use_http",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_web_state_includes_pitch_landmarks_and_processed_ranges",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_homepage_serves_vue_bundle_from_flask_static_files",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "test_frame_state_api_returns_current_track_positions_and_checks_bounds",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 28
+        },
+        {
+          "name": "test_workspace_snapshot_projects_and_clips_field_lines_to_video_dimensions",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "test_workspace_sequential_frame_reads_only_seek_on_discontinuity",
+          "params": [
+            "web_app",
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 32
+        },
+        {
+          "name": "test_workspace_retries_a_failed_sequential_frame_after_seeking",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 38
+        },
+        {
+          "name": "test_web_export_job_encodes_double_resolution_frames_and_releases_capture",
+          "params": [
+            "web_app",
+            "monkeypatch",
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 47
+        },
+        {
+          "name": "test_clip_load_serializes_numpy_track_positions",
+          "params": [
+            "web_app",
+            "monkeypatch"
+          ],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "test_web_api_requires_login_and_csrf_for_workspace_mutations",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "test_web_rejects_non_finite_calibration_points",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "test_starting_a_second_job_does_not_clear_detections",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "test_workspace_calibration_mutations_keep_image_and_pitch_points_paired",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "test_track_plot_api_includes_position_and_velocity_components",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "test_web_logs_return_new_application_messages",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_web_job_can_be_cancelled_through_api",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 28
+        },
+        {
+          "name": "test_maintenance_supports_multi_add_order_and_protected_video_removal",
+          "params": [
+            "web_app"
+          ],
+          "exported": true,
+          "lineCount": 63
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "types",
+          "specifiers": [
+            "SimpleNamespace"
+          ]
+        },
+        {
+          "source": "cv2",
+          "specifiers": [
+            "cv2"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "soccer_homography.appState",
+          "specifiers": [
+            "AppState"
+          ]
+        },
+        {
+          "source": "soccer_homography.data",
+          "specifiers": [
+            "BoundingBox",
+            "Point2D",
+            "Track",
+            "TrackSegment",
+            "VideoData"
+          ]
+        },
+        {
+          "source": "soccer_homography.db",
+          "specifiers": [
+            "Camera",
+            "Match",
+            "Video",
+            "initDB",
+            "listClips",
+            "upsertCamera",
+            "upsertMatch",
+            "upsertVideo"
+          ]
+        },
+        {
+          "source": "soccer_homography.web",
+          "specifiers": [
+            "create_app"
+          ]
+        },
+        {
+          "source": "soccer_homography.web",
+          "specifiers": [
+            "jobs"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.jobs",
+          "specifiers": [
+            "ActiveJobError",
+            "WebJobManager"
+          ]
+        },
+        {
+          "source": "soccer_homography.workspace",
+          "specifiers": [
+            "ApplicationWorkspace"
+          ]
+        }
+      ],
+      "exports": [
+        "web_app",
+        "https_client",
+        "login",
+        "test_web_app_requires_password_and_signing_key",
+        "test_web_loopback_session_can_use_http",
+        "test_web_state_includes_pitch_landmarks_and_processed_ranges",
+        "test_homepage_serves_vue_bundle_from_flask_static_files",
+        "test_frame_state_api_returns_current_track_positions_and_checks_bounds",
+        "test_workspace_snapshot_projects_and_clips_field_lines_to_video_dimensions",
+        "test_workspace_sequential_frame_reads_only_seek_on_discontinuity",
+        "test_workspace_retries_a_failed_sequential_frame_after_seeking",
+        "test_web_export_job_encodes_double_resolution_frames_and_releases_capture",
+        "test_clip_load_serializes_numpy_track_positions",
+        "test_web_api_requires_login_and_csrf_for_workspace_mutations",
+        "test_web_rejects_non_finite_calibration_points",
+        "test_starting_a_second_job_does_not_clear_detections",
+        "test_workspace_calibration_mutations_keep_image_and_pitch_points_paired",
+        "test_track_plot_api_includes_position_and_velocity_components",
+        "test_web_logs_return_new_application_messages",
+        "test_web_job_can_be_cancelled_through_api",
+        "test_maintenance_supports_multi_add_order_and_protected_video_removal"
+      ],
+      "totalLines": 525,
+      "hasStructuralAnalysis": true
+    },
+    "tmp_verify.py": {
+      "filePath": "tmp_verify.py",
+      "contentHash": "1b392c015ddee22aa270aa1c1a0d10b2df8126555c6345df656be813d4430bf8",
+      "functions": [
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 30
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "queue",
+          "specifiers": [
+            "queue"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "werkzeug.test",
+          "specifiers": [
+            "Client"
+          ]
+        },
+        {
+          "source": "soccer_homography.web.app",
+          "specifiers": [
+            "app_module"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 57,
+      "hasStructuralAnalysis": true
+    },
+    "track_custom.yaml": {
+      "filePath": "track_custom.yaml",
+      "contentHash": "7c16d284efb264ac1aea6ee69b673be9038d3f037a16b2c62ad4a4fa72451654",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": false
+    }
+  }
+}
