@@ -1,34 +1,14 @@
 """Integration tests for the FastAPI maintenance router (parallel stack during migration).
 
-Mirrors Flask's routes/maintenance.py contracts using conftest fixtures for DB records.
+Mirrors the maintenance route contracts using conftest fixtures for DB records.
 """
 
-import pytest
 from fastapi.testclient import TestClient
 
 from soccer_homography.core.state import AppState
 from soccer_homography.db.persist import ensureGenericPersons, listMatches, upsertCamera, upsertVideo
 from soccer_homography.web.app import create_app
 from soccer_homography.core.workspace import ApplicationWorkspace
-
-
-@pytest.fixture
-def auth_client(conn):
-  """Authenticated FastAPI client bound to the conftest test database."""
-  workspace = ApplicationWorkspace( state=AppState(), db=conn )
-  app = create_app( workspace, password="web-password", secret_key="test-secret" )
-
-  with TestClient( app ) as client:
-    login_resp = client.post( "/login", data={ "password": "web-password" }, follow_redirects=False )
-    assert login_resp.status_code == 303
-    state_resp = client.get( "/api/state" )
-    csrf_token = state_resp.json().get( "csrf_token", "" )
-
-    yield {
-        "client": client,
-        "workspace": workspace,
-        "headers": { "x-csrf-token": csrf_token },
-    }
 
 
 def test_maintenance_returns_shape(auth_client):

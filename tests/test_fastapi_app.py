@@ -13,30 +13,21 @@ from soccer_homography.web.app import create_app
 from soccer_homography.core.workspace import ApplicationWorkspace
 
 
-@pytest.fixture
-def fastapi_client():
-  db = initDB( ":memory:" )
-  workspace = ApplicationWorkspace( state=AppState(), db=db )
-  app = create_app( workspace, password="web-password", secret_key="test-secret" )
-  yield TestClient( app ), workspace
-  workspace.close()
-
-
-def test_login_page_is_served_without_auth(fastapi_client):
-  client, _ = fastapi_client
+def test_login_page_is_served_without_auth(web_app):
+  client, _ = web_app
   response = client.get( "/login" )
   assert response.status_code == 200
   assert "The password was not accepted." not in response.text
 
 
-def test_wrong_password_rejected(fastapi_client):
-  client, _ = fastapi_client
+def test_wrong_password_rejected(web_app):
+  client, _ = web_app
   response = client.post( "/login", data={ "password": "wrong" }, follow_redirects=False )
   assert response.status_code == 401
 
 
-def test_login_sets_session_cookie_and_index_authenticates(fastapi_client):
-  client, _ = fastapi_client
+def test_login_sets_session_cookie_and_index_authenticates(web_app):
+  client, _ = web_app
   response = client.post( "/login", data={ "password": "web-password" }, follow_redirects=False )
   assert response.status_code == 303
   assert response.headers["location"] == "/"
@@ -46,8 +37,8 @@ def test_login_sets_session_cookie_and_index_authenticates(fastapi_client):
   assert index.status_code == 200
 
 
-def test_unauthenticated_index_redirects_to_login(fastapi_client):
-  client, _ = fastapi_client
+def test_unauthenticated_index_redirects_to_login(web_app):
+  client, _ = web_app
   response = client.get( "/", follow_redirects=False )
   assert response.status_code == 303
   assert response.headers["location"] == "/login"

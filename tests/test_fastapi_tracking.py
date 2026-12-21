@@ -1,38 +1,16 @@
 """Integration tests for the FastAPI tracking router (parallel stack during migration).
 
-Mirrors Flask's routes/tracking.py contracts: status codes and JSON shapes, without driving
+Mirrors the tracking route contracts: status codes and JSON shapes, without driving
 the heavy detection/tracking pipeline. Job endpoints are exercised through validation errors
 and read-only state endpoints.
 """
 
-import pytest
 from fastapi.testclient import TestClient
 
 from soccer_homography.core.state import AppState
 from soccer_homography.db import initDB
 from soccer_homography.web.app import create_app
 from soccer_homography.core.workspace import ApplicationWorkspace
-
-
-@pytest.fixture
-def auth_client():
-  db = initDB( ":memory:" )
-  workspace = ApplicationWorkspace( state=AppState(), db=db )
-  app = create_app( workspace, password="web-password", secret_key="test-secret" )
-
-  with TestClient( app ) as client:
-    login_resp = client.post( "/login", data={ "password": "web-password" }, follow_redirects=False )
-    assert login_resp.status_code == 303
-    state_resp = client.get( "/api/state" )
-    csrf_token = state_resp.json().get( "csrf_token", "" )
-
-    yield {
-        "client": client,
-        "workspace": workspace,
-        "headers": { "x-csrf-token": csrf_token },
-    }
-
-  workspace.close()
 
 
 def test_job_status_shape(auth_client):

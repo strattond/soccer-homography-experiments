@@ -6,7 +6,6 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
 
 from soccer_homography.core.state import AppState
 from soccer_homography.data import BoundingBox, Point2D, Track, TrackSegment, VideoData
@@ -24,19 +23,6 @@ from soccer_homography.core import jobs as core_jobs
 from soccer_homography.web.app import create_app
 from soccer_homography.core.jobs import ActiveJobError, WebJobManager
 from soccer_homography.core.workspace import ApplicationWorkspace
-
-
-@pytest.fixture
-def web_app(monkeypatch):
-  # Keep the factory free of ambient env requirements for these tests.
-  monkeypatch.setenv("SOCCER_HOMOGRAPHY_WEB_PASSWORD", "web-password")
-  monkeypatch.setenv("SOCCER_HOMOGRAPHY_WEB_SECRET_KEY", "test-secret")
-  db = initDB(":memory:")
-  workspace = ApplicationWorkspace(state=AppState(), db=db)
-  app = create_app(workspace, password="web-password", secret_key="test-secret")
-  with TestClient(app) as client:
-    yield client, workspace
-  workspace.close()
 
 
 def login(client):

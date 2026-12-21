@@ -15,31 +15,6 @@ from soccer_homography.web.app import create_app
 from soccer_homography.core.workspace import ApplicationWorkspace
 
 
-@pytest.fixture
-def auth_client():
-  """Authenticates a client and extracts CSRF token for API requests."""
-  db = initDB(":memory:")
-  workspace = ApplicationWorkspace(state=AppState(), db=db)
-  app = create_app(workspace, password="web-password", secret_key="test-secret")
-
-  with TestClient(app) as client:
-    # Login to set session cookie
-    login_resp = client.post("/login", data={"password": "web-password"}, follow_redirects=False)
-    assert login_resp.status_code == 303
-
-    # Get CSRF token from state endpoint (authenticated after cookie set)
-    state_resp = client.get("/api/state")
-    csrf_token = state_resp.json().get("csrf_token", "")
-
-    yield {
-      "client": client,
-      "workspace": workspace,
-      "headers": {"Cookie": f"sh_session={login_resp.cookies.get('sh_session')}", "x-csrf-token": csrf_token}
-    }
-
-  workspace.close()
-
-
 def test_unauthenticated_state_returns_401():
   """Unauthenticated /api/state returns 401 (not redirect)."""
   workspace = ApplicationWorkspace(state=AppState(), db=initDB(":memory:"))
