@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import queue
 import threading
 import uuid
@@ -10,40 +11,40 @@ from typing import Any
 import cv2
 from PIL import Image
 
-from soccer_homography.crop_worker import (
-    CropCache,
-    CropExtractionWorker,
-    CropJobMessage,
-    deleteTrackCrops,
-)
+from soccer_homography.core.workspace import ApplicationWorkspace
 from soccer_homography.data import CHUNK_SIZE, BoundingBox, Track, TrackSegment
 from soccer_homography.db import (
-    deleteTrackingChunks,
-    deleteTrackSegments,
-    writeBatchDetections,
-    writeBatchTracking,
-)
-from soccer_homography.encoder import GifEncoder, Mp4Encoder
-from soccer_homography.homography_frames import (
-    HomographyFrameRenderer,
-    HomographyFrameSource,
+  deleteTrackingChunks,
+  deleteTrackSegments,
+  writeBatchDetections,
+  writeBatchTracking,
 )
 from soccer_homography.inference.clip_model import ClipRoleClassifier
 from soccer_homography.inference.crop_inference import (
-    CropInferenceJobMessage,
-    CropInferenceWorker,
+  CropInferenceJobMessage,
+  CropInferenceWorker,
 )
 from soccer_homography.inference.vlm_model import MoondreamVLM
 from soccer_homography.log import logger
-from soccer_homography.SportsTracker import (
-    Command,
-    CommandType,
-    FrameResult,
-    Output,
-    OutputType,
-    SportsTracker,
+from soccer_homography.pipeline.crop_worker import (
+  CropCache,
+  CropExtractionWorker,
+  CropJobMessage,
+  deleteTrackCrops,
 )
-from soccer_homography.workspace import ApplicationWorkspace
+from soccer_homography.pipeline.export_encoders import GifEncoder, Mp4Encoder
+from soccer_homography.pipeline.frame_renderer import (
+  HomographyFrameRenderer,
+  HomographyFrameSource,
+)
+from soccer_homography.pipeline.tracking import (
+  Command,
+  CommandType,
+  FrameResult,
+  Output,
+  OutputType,
+  SportsTracker,
+)
 
 
 def _is_json_safe( value: Any ) -> bool:
@@ -612,21 +613,19 @@ class WebJobManager:
 
           votes = roleVoteCounts( answers )
           role = mostLikelyRole( votes )
-          self._update(
-              job_id,
-              result={
-                  "track_id": track_id,
-                  "segment_start": segment_start,
-                  "role": role,
-                  "votes": votes,
-                  "answers": [ {
-                      "frame": answer.frame_number,
-                      "role": answer.role,
-                      "confidence": getattr( answer, "confidence", None ),
-                  } for answer in answers ],
-              },
-          )
-          return
+          # _run_job stores the returned value as the job result; returning it here
+          # (instead of an inline _update) keeps the aggregate in the completion snapshot.
+          return {
+              "track_id": track_id,
+              "segment_start": segment_start,
+              "role": role,
+              "votes": votes,
+              "answers": [ {
+                  "frame": answer.frame_number,
+                  "role": answer.role,
+                  "confidence": getattr( answer, "confidence", None ),
+              } for answer in answers ],
+          }
       self._check_cancelled( job_id )
       raise RuntimeError( "Identification ended without a completion result." )
     finally:

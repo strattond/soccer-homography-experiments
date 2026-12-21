@@ -357,18 +357,6 @@ def upsertClip( conn: duckdb.DuckDBPyConnection, clip: ClipDB ) -> ClipDB:
   return clip
 
 
-def getClip( conn: duckdb.DuckDBPyConnection, video_id: int, match_id: int, camera_id: int, sequence: int ) -> ClipDB | None:
-  row = conn.execute(
-      "SELECT id, video_id, match_id, camera_id, sequence FROM clips WHERE video_id = ? AND match_id = ? AND camera_id = ? AND sequence = ?",
-      [ video_id, match_id, camera_id, sequence ],
-  ).fetchone()
-
-  if row is None:
-    return None
-
-  return ClipDB( id=int( row[ 0 ] ), video_id=int( row[ 1 ] ), match_id=int( row[ 2 ] ), camera_id=int( row[ 3 ] ), sequence=int( row[ 4 ] ) )
-
-
 def getClipByID( conn: duckdb.DuckDBPyConnection, clip_id: int ) -> ClipDB | None:
   row = conn.execute(
       "SELECT id, video_id, match_id, camera_id, sequence FROM clips WHERE id = ?",
@@ -872,19 +860,3 @@ def getCameraByID( conn: duckdb.DuckDBPyConnection, camera_id: int ) -> Camera |
     return None
   return Camera( id=int( row[ 0 ] ), name=str( row[ 1 ] ) )
 
-
-def readTrackingForClip( conn: duckdb.DuckDBPyConnection, parquet_path: str | Path, clip: ClipDB ) -> duckdb.DuckDBPyRelation:
-  """Read the tracking rows for a clip by joining the compound clip identity to a parquet dataset."""
-  result: duckdb.DuckDBPyRelation = conn.sql(
-      """
-      SELECT t.*
-      FROM read_parquet(?) AS t
-      WHERE t.video_id = ?
-        AND t.match_id = ?
-        AND t.camera_id = ?
-        AND t.sequence = ?
-      ORDER BY t.frame
-      """,
-      params=[ str( parquet_path ), clip.video_id, clip.match_id, clip.camera_id, clip.sequence ],
-  )
-  return result

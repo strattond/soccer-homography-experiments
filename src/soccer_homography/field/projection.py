@@ -2,7 +2,7 @@ from itertools import pairwise
 
 import numpy as np
 
-from soccer_homography.pitch import SoccerPitchConfiguration
+from soccer_homography.field.pitch import SoccerPitchConfiguration
 
 ProjectedSegment = tuple[ tuple[ float, float ], tuple[ float, float ] ]
 

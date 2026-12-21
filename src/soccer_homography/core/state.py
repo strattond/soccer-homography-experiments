@@ -13,7 +13,7 @@ from soccer_homography.data import (
     heatmap,
     roles,
 )
-from soccer_homography.pitch import (
+from soccer_homography.field.pitch import (
     SoccerPitchColors,
     SoccerPitchConfiguration,
     SoccerPitchImage,

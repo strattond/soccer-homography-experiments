@@ -10,7 +10,7 @@ from soccer_homography.db import (
   upsertMatch,
   upsertVideo,
 )
-from soccer_homography.workspace import ApplicationWorkspace
+from soccer_homography.core.workspace import ApplicationWorkspace
 
 
 def test_add_generic_people_to_current_clip_assigns_them_to_clip_match( conn ):

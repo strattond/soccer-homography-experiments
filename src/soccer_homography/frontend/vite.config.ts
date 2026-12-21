@@ -10,7 +10,8 @@ export default defineConfig({
     "process.env.NODE_ENV": JSON.stringify("production"),
   },
   build: {
-    outDir: "../static/frontend",
+    // Flask/FastAPI static bundle consumed by src/soccer_homography/web/templates.
+    outDir: "../web/static/frontend",
     emptyOutDir: true,
     sourcemap: false,
     lib: {
