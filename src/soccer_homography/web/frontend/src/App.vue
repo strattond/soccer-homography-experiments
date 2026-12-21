@@ -786,7 +786,7 @@
     showNotice( `${ friendly( finished.kind ) } completed.` );
     const next = await fetchAppState();
     applyAppSnapshot( next );
-    if ( finished.kind === "crops" && appState.selection.selectedTrackId !== null ) {
+    if ( [ "crops", "identification" ].includes( finished.kind ) && appState.selection.selectedTrackId !== null ) {
       const result = await requestJson<{ crops: CropItem[] }>( `/api/crops?track_id=${ appState.selection.selectedTrackId }` );
       crops.value = result.crops;
     }

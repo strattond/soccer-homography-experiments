@@ -29,7 +29,8 @@ def _parse_event_frame(frame: str) -> dict | None:
   """
   event_name = None
   data_lines: list[str] = []
-  comment_only = True
+  raw_json_lines: list[str] = []
+  has_payload_line = False
 
   for line in frame.splitlines():
     stripped = line.strip()
@@ -40,27 +41,35 @@ def _parse_event_frame(frame: str) -> dict | None:
       continue
     if stripped.startswith("event:"):
       event_name = stripped[len("event:"):].strip() or None
+      has_payload_line = True
       continue
     if stripped.startswith("data:"):
       data_lines.append(stripped[len("data:"):].strip())
-      comment_only = False
+      has_payload_line = True
       continue
+    # Non-comment, non-event line: treated as bare JSON (e.g. the raw job-snapshot
+    # frames replayed at connect time) rather than being discarded like comments.
+    raw_json_lines.append(stripped)
+    has_payload_line = True
 
-  if comment_only:
+  if not has_payload_line and raw_json_lines == [] and data_lines == []:
     return None
 
-  payload: dict
-  if data_lines:
+  payload: dict | None = None
+  candidates = [data_lines] if data_lines else [raw_json_lines]
+  for lines in candidates:
     try:
-      parsed = json.loads("\n".join(data_lines))
+      parsed = json.loads("\n".join(lines))
     except json.JSONDecodeError:
-      return {"event": event_name or "message", "data": "\n".join(data_lines)}
-    if isinstance(parsed, dict):
-      payload = parsed
-    else:
-      payload = {"event": event_name or "message", "data": parsed}
-  else:
-    payload = {"event": event_name or "message"}
+      continue
+    payload = parsed if isinstance(parsed, dict) else {"event": event_name or "message", "data": parsed}
+    break
+
+  if payload is None:
+    return {
+      "event": event_name or "message",
+      "data": "\n".join(data_lines or raw_json_lines),
+    }
 
   # Prefer the explicit event line over any embedded key.
   if event_name is not None:
@@ -119,6 +128,23 @@ async def ws_jobs(websocket: WebSocket):
       loop.call_soon_threadsafe(_offer, _STOP)
 
   threading.Thread(target=_pump, daemon=True, name="ws-jobs-pump").start()
+
+  async def _watch_disconnect():
+    """Exit as soon as the peer disconnects or the server closes this socket.
+
+    Uvicorn queues a ``websocket.disconnect`` event during graceful shutdown; without
+    someone draining it, the send loop below stays blocked on the internal queue until
+    the task-cancel grace period expires (and cancels mid-flight).
+    """
+    try:
+      while True:
+        await websocket.receive_text()
+    except Exception:  # includes WebSocketDisconnect and post-close transport errors
+      pass
+    finally:
+      loop.call_soon_threadsafe(_offer, _STOP)
+
+  watcher = asyncio.create_task(_watch_disconnect())
   try:
     while True:
       item = await queue.get()
@@ -129,3 +155,4 @@ async def ws_jobs(websocket: WebSocket):
     pass
   finally:
     stop.set()
+    watcher.cancel()

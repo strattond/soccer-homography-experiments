@@ -51,3 +51,34 @@ def test_unauthenticated_index_redirects_to_login(fastapi_client):
   response = client.get( "/", follow_redirects=False )
   assert response.status_code == 303
   assert response.headers["location"] == "/login"
+
+
+def test_ws_jobs_replays_snapshot_and_delivers_job_events():
+  # Regression: the /ws/jobs handler must forward hub events to clients and exit cleanly
+  # on disconnect (shutdown watcher), not block until task cancellation.
+  db = initDB( ":memory:" )
+  workspace = ApplicationWorkspace( state=AppState(), db=db )
+  app = create_app( workspace, password="web-password", secret_key="test-secret" )
+  manager = app.state.jobs
+  manager.job = {
+      "id": "identify",
+      "kind": "crop_inference",
+      "status": "running",
+      "completed": 0,
+      "total": 6,
+      "error": None,
+      "result": None,
+  }
+
+  client = TestClient( app )
+  client.post( "/login", data={ "password": "web-password" }, follow_redirects=False )
+  headers = { "cookie": f"sh_session={client.cookies.get( 'sh_session' )}" }
+  with client.websocket_connect( "/ws/jobs", headers=headers ) as socket:
+    replayed = socket.receive_json()
+    assert replayed["event"] == "job"
+    assert replayed["job"]["kind"] == "crop_inference"
+
+    manager._update( "identify", completed=3 )
+    live = socket.receive_json()
+    assert live["job"]["completed"] == 3
+  workspace.close()

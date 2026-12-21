@@ -358,6 +358,38 @@ def test_starting_a_second_job_does_not_clear_detections(tmp_path):
   workspace.close()
 
 
+def test_completed_job_keeps_work_return_value_in_snapshot(tmp_path):
+  # Regression: identification aggregates must flow into job["result"] via the worker's
+  # return value; previously _run_identification returned None and nulled the aggregate.
+  state = AppState()
+  workspace = ApplicationWorkspace(db=initDB(tmp_path / "web.db"), state=state)
+  manager = WebJobManager(workspace)
+  manager.job = {
+      "id": "identify",
+      "kind": "crop_inference",
+      "status": "running",
+      "completed": 0,
+      "total": 6,
+  }
+
+  manager._run_job("identify", lambda job_id: {
+      "track_id": 4,
+      "segment_start": 0,
+      "role": "home_player",
+      "votes": {"home_player": 4},
+  })
+
+  status = manager.status()
+  assert status["status"] == "completed"
+  assert status["result"] == {
+      "track_id": 4,
+      "segment_start": 0,
+      "role": "home_player",
+      "votes": {"home_player": 4},
+  }
+  workspace.close()
+
+
 def test_job_snapshot_sanitizes_non_json_safe_result_values(tmp_path):
   # Regression: role-aggregate results carry values like numpy scalars or domain objects;
   # status()/_notify_job must sanitize them without raising (json import + _is_json_safe).

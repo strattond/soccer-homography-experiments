@@ -613,21 +613,19 @@ class WebJobManager:
 
           votes = roleVoteCounts( answers )
           role = mostLikelyRole( votes )
-          self._update(
-              job_id,
-              result={
-                  "track_id": track_id,
-                  "segment_start": segment_start,
-                  "role": role,
-                  "votes": votes,
-                  "answers": [ {
-                      "frame": answer.frame_number,
-                      "role": answer.role,
-                      "confidence": getattr( answer, "confidence", None ),
-                  } for answer in answers ],
-              },
-          )
-          return
+          # _run_job stores the returned value as the job result; returning it here
+          # (instead of an inline _update) keeps the aggregate in the completion snapshot.
+          return {
+              "track_id": track_id,
+              "segment_start": segment_start,
+              "role": role,
+              "votes": votes,
+              "answers": [ {
+                  "frame": answer.frame_number,
+                  "role": answer.role,
+                  "confidence": getattr( answer, "confidence", None ),
+              } for answer in answers ],
+          }
       self._check_cancelled( job_id )
       raise RuntimeError( "Identification ended without a completion result." )
     finally:
