@@ -1,0 +1,1862 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-16T17:07:12.098950+00:00",
+  "files": {
+    ".github/copilot-instructions.md": {
+      "overview": "Repository-wide Copilot instruction sheet covering setup with uv, the Flask/Vue entry point, queue-based tracking contracts, state ownership rules, and persistence conventions.",
+      "sections": []
+    },
+    ".github/instructions/tracking-ui.instructions.md": {
+      "overview": "Scoped agent instructions for tracking-pipeline and Flask-UI work: investigation order from workspace/appState through routes and SportsTracker, plus safe-editing and validation patterns.",
+      "sections": []
+    },
+    ".python-version": {
+      "overview": "Python version pin consumed by uv to select the interpreter (project targets Python 3.12+).",
+      "sections": []
+    },
+    "AGENTS.md": {
+      "overview": "Agent-facing guide describing the project layout, uv-based setup/run commands, Flask web app data-flow investigation order, and safe editing/validation conventions for the tracking pipeline.",
+      "sections": []
+    },
+    "README.md": {
+      "overview": "The project's front door: a narrative pitch for the soccer homography experiment app followed by practical setup and usage notes. It explains what the tool does (projected pitch overlay clipped to footage, calibration workflow, tracking experiments), how to install and run it with uv, and key domain conventions such as tracker IDs being motion tracks rather than identities. As tour order 1, it frames everything that later steps unpack in code.",
+      "sections": [
+        {
+          "title": "Project pitch and scope",
+          "lineRange": [
+            1,
+            14
+          ],
+          "explanation": "Opens with the project's purpose: tinkering with homography for soccer analysis, coaching presentations, and later automated tracking and people classification. It previews the main capabilities shown in the UI — a video canvas with an optional projected pitch overlay and a pitch map with landmark candidates used for calibration.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Environment setup with uv",
+          "lineRange": [
+            15,
+            38
+          ],
+          "explanation": "Lists prerequisites (Python 3.12+, uv, Windows/Linux) and gives the two-command setup: create a virtual environment with `uv venv create .venv` plus an activation script, then install everything via `uv sync`. This mirrors the exact flow documented in pyproject.toml's dev configuration.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Running the web app",
+          "lineRange": [
+            39,
+            69
+          ],
+          "explanation": "Documents launching the Flask entry point `uv run soccer-homography` with the required `SOCCER_HOMOGRAPHY_WEB_PASSWORD` and `SOCCER_HOMOGRAPHY_WEB_SECRET_KEY` environment variables. Notes the default 127.0.0.1:5000 listener, TLS requirements for non-loopback binding via cert/key flags or env vars, and that frontend assets are static files rebuilt with npm ci / typecheck / build (not served by Node at runtime).",
+          "tourOrder": 1
+        },
+        {
+          "title": "Domain workflows and DB API",
+          "lineRange": [
+            70,
+            113
+          ],
+          "explanation": "Covers day-to-day usage: importing Squadi match details through Data Maintenance, the identity-vs-track distinction (IDs are short-term motion tracks), TrackSegment assignment/split semantics with `{track_id}_{segment_start}_{frame}.png` crop cache keys, and a short Python snippet showing the db package functions (`TrackSegmentDB`, `createPlaceholderParticipation`, `listTrackSegments`, `replaceTrackSegments`). Ends noting pluggable smoothers — KalmanSmoother rejecting implied speeds over 10 m/s.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "autoannotate.ps1": {
+      "overview": "PowerShell helper for offline annotation workflows, separate from the Flask app (tour step 12). It runs a YOLO model over a folder of images and emits auto-labels plus prediction metadata under an output folder name.",
+      "sections": [
+        {
+          "title": "Script parameters",
+          "lineRange": [
+            1,
+            6
+          ],
+          "explanation": "`Param(...)` block declares mandatory `$inputPath` and optional `$model` (defaulting to `models/yolo26x.pt`), `$outputFolderName` ('autoLabels'), and `$extension` ('.png'). Defaults encode the repo's standard model location used by exportannotate.ps1."
+        },
+        {
+          "title": "YOLO predict invocation",
+          "lineRange": [
+            8,
+            8
+          ],
+          "explanation": "A single `& yolo predict` call passes save/save_txt with conf off and restricts classes to '0,32' — the two COCO ids corresponding to person and soccer ball, matching what the annotation export expects."
+        }
+      ]
+    },
+    "cookies.txt": {
+      "overview": "Scratch Netscape-format cookie jar generated by libcurl holding a local development session cookie for 127.0.0.1; not source code.",
+      "sections": []
+    },
+    "doIt.ps1": {
+      "overview": "Convenience build-and-run script that sets web password/secret-key env vars, builds the Vue frontend (npm ci, typecheck, build), then launches the Flask app via the uv project entry point.",
+      "sections": []
+    },
+    "docker-compose.yml": {
+      "overview": "Compose definition running a standalone OpenCode agent container with named volumes persisting its config and cache; unrelated to the Python app's runtime.",
+      "sections": []
+    },
+    "exportannotate.ps1": {
+      "overview": "Companion PowerShell script converting auto-generated labels into a CVAT/YOLO-style dataset layout (tour step 12). It rebuilds a dataset folder from extracted frames plus matching label files, writes class and data manifests, and prunes images lacking annotation text files.",
+      "sections": [
+        {
+          "title": "Script parameters",
+          "lineRange": [
+            1,
+            6
+          ],
+          "explanation": "`Param(...)` takes mandatory `$inputPath` (source frames) and `$labelsFolderName` ('autoLabels', the output folder from autoannotate.ps1), with optional dataset folder ('cvatDataset') and image extension (.png)."
+        },
+        {
+          "title": "Guards and scaffold copy",
+          "lineRange": [
+            8,
+            19
+          ],
+          "explanation": "Fails fast if `labelsFolderName\\labels` is missing, deletes any pre-existing dataset folder for a clean rebuild, creates the `cvatDataset/obj_train_data` structure, then copies source images and their `.txt` label files into it."
+        },
+        {
+          "title": "COCO class list",
+          "lineRange": [
+            21,
+            102
+          ],
+          "explanation": "An inline array of the standard 80 COCO class names in order; these become line entries of obj.names and fix class-index mapping for YOLO label parsing (index i = line i+1).",
+          "tourOrder": 12
+        },
+        {
+          "title": "Manifest emission",
+          "lineRange": [
+            103,
+            113
+          ],
+          "explanation": "`$cocoClasses | Set-Content obj.names` writes the class list, then a small `$obj_data` array (names/train references) becomes `obj.data`, mimicking YOLO's expected dataset descriptor files.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Train list and pruning",
+          "lineRange": [
+            114,
+            125
+          ],
+          "explanation": "Iterates copied images, adding each one's relative path to train.txt only when its matching `.txt` label exists; otherwise it reports the mismatch and removes the orphaned image so the dataset never contains unlabeled frames."
+        }
+      ]
+    },
+    "genDeadCode.ps1": {
+      "overview": "One-line helper that runs a jscpd dead-code scan over the repository and emits an HTML report.",
+      "sections": []
+    },
+    "genDupeCode.ps1": {
+      "overview": "One-line helper that runs a jscpd duplicate-code scan over the repository, ignoring tests and data files, with an HTML report.",
+      "sections": []
+    },
+    "pyproject.toml": {
+      "overview": "Declares the distribution: package metadata, tightly pinned ML dependencies (notably CUDA-specific torch/torchvision via an explicit uv index), the `soccer-homography` console script entry point, build backend, formatter configuration, and dev tooling. It is authoritative for how the project installs and runs — tour order 1 relies on it for the setup story that README narrates.",
+      "sections": [
+        {
+          "title": "Package metadata and pins",
+          "lineRange": [
+            1,
+            26
+          ],
+          "explanation": "Defines name/version, Python >=3.12, and the dependency list: Flask, DuckDB, OpenCV, polars/pyarrow, boxmot/ultralytics/supervision/tensorrt/nvidia-modelopt for detection and tracking, and exact `torch==2.15.0+cu132` / `torchvision==0.29.2+cu132`. The local editable `squadi-data-explorer` is sourced from git via `[tool.uv.sources]`, never a sys.path hack.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Entry point and build backend",
+          "lineRange": [
+            28,
+            33
+          ],
+          "explanation": "`[project.scripts]` maps `soccer-homography = \"soccer_homography:main\"`, which is why the app runs via `uv run soccer-homography` — there is no standalone gui.py. The build uses uv_build>=0.13.6 as the backend, matching the uv-only tooling policy.",
+          "tourOrder": 2
+        },
+        {
+          "title": "CUDA index and platform guards",
+          "lineRange": [
+            35,
+            56
+          ],
+          "explanation": "Registers an explicit `pytorch-cu132` index and pins torch/torchvision to it only on linux/win AMD64 environments; `[tool.uv]` restricts those environments and overrides `onnxruntime-gpu`. This is the mechanism that keeps the heavy ML stack coherent — do not upgrade individual packages.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Formatting and dev group",
+          "lineRange": [
+            58,
+            82
+          ],
+          "explanation": "The yapf config enforces 2-space indent and a 192-column limit with aligned-comment styles — the visual style seen throughout `src/`. The dev dependency group brings in pytest and pytest-cov; coverage flags live in pytest.ini rather than here.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "pytest.ini": {
+      "overview": "Minimal pytest configuration pinning coverage output so every run writes htmlcov reports.",
+      "sections": [
+        {
+          "title": "Test runner configuration",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Hardcodes the addopts coverage flags for pytest runs, which is why every invocation produces an htmlcov/ directory — artifacts that are never committed. Test discovery lives under tests/.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "requirements.txt": {
+      "overview": "Legacy pip requirements list pinned against the PyTorch CUDA 13.0 wheel index, overlapping with the dependency management now carried by pyproject.toml.",
+      "sections": []
+    },
+    "src/soccer_homography/LineDetector.py": {
+      "overview": "Hough/LSD-based line suggestion to assist manual calibration (tour step 8). Given a grayscale image and ImageOptions toggles, the pipeline optionally masks sky, blurs, CLAHE-enhances, extracts edges (Canny or Scharr), and then fits lines with probabilistic Hough or the Line Segment Detector. It complements pitch.py: detected straight lines help users place calibration correspondences on field markings.",
+      "sections": [
+        {
+          "title": "Preprocessing steps",
+          "lineRange": [
+            1,
+            47
+          ],
+          "explanation": "The class holds ImageOptions and implements each stage as a small cv2 wrapper: Otsu-threshold sky masking by largest external contour (`getSkyMask`), bilateral blur, CLAHE enhancement, Canny/Scharr edge extraction (Scharr uses gradient magnitude + adaptive thresholding), and morphological close for rebuilding edges."
+        },
+        {
+          "title": "Pipeline assembly",
+          "lineRange": [
+            49,
+            91
+          ],
+          "explanation": "`getLines()` chains stages according to ImageOptions flags using Python `match` on edgeType/lineType — unknown values fall back to Canny+Hough. When `closeEdges` is on it does a second pass: draw detected lines onto a mask, morph-close it, re-detect — a common trick to densify line coverage before LSD. `processForLines()` switches between `cv2.HoughLinesP` (threshold 80, min length 50) and the LSD detector.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "src/soccer_homography/SportsTracker.py": {
+      "overview": "The core detection-and-tracking engine (tour step 6). `SportsTracker` is a dataclass wrapping a daemon worker thread: commands arrive on `in_queue` (`SET_CLIP_ID` → mode command → `RESUME`) and results leave on `out_queue` as `FRAME_BATCH`/`COMPLETED` messages consumed by the job manager. It supports two modes — batched YOLO detection (RUN_BBOX) and OccluBoost multi-object tracking fed by externally supplied detections (RUN_TRACK) — which is why boxes stay in source-frame coordinates and downstream crops/overlays agree.",
+      "sections": [
+        {
+          "title": "Imports and command enums",
+          "lineRange": [
+            1,
+            62
+          ],
+          "explanation": "Heavy pinned imports (cv2, boxmot's OccluBoost, ultralytics YOLO) are eager here because this module is only instantiated for tracking runs. `CommandType`/`OutputType` enumerate the queue protocol: PAUSE/RESUME/STOP/SEEK controls plus RUN_BBOX/RUN_TRACK/SET_CLIP_ID/FEED_BBOX work commands; outputs are batched (`FRAME_BATCH`) or terminal (`COMPLETED`, `STOP`).",
+          "tourOrder": 6
+        },
+        {
+          "title": "Message dataclasses",
+          "lineRange": [
+            43,
+            65
+          ],
+          "explanation": "`Command` carries a type plus optional start/end frame range and an opaque payload (e.g. the FEED_BBOX dict of per-frame boxes). `FrameResult` bundles one frame's boxes/tracks with the mode that produced them; `Output` is the out_queue envelope. Note `TRACK_OUTPUT_BATCH_SIZE = 8` — tracking results are flushed every 8 frames to keep queue traffic bounded.",
+          "tourOrder": 6
+        },
+        {
+          "title": "SportsTracker state fields",
+          "lineRange": [
+            68,
+            97
+          ],
+          "explanation": "The tracker is a `@dataclass` with aligned columns (yapf-disabled block). Model/tracker/cap are `init=False` — created lazily by commands, not the constructor. The queues plus `paused`/`stopped` flags form the thread's control surface; `__post_init__` opens the VideoCapture and creates the daemon thread but does not start it until `start()` is called."
+        },
+        {
+          "title": "Command processing loop",
+          "lineRange": [
+            116,
+            164
+          ],
+          "explanation": "`processCommands()` drains the queue non-blockingly (catching `queue.Empty`) so control messages are checked between frame batches. RUN_BBOX clamps the end frame to the video length, snapshots model options via `replace()`, constructs a fresh YOLO, and seeks; RUN_TRACK instantiates OccluBoost without re-ID embeddings. FEED_BBOX simply replaces `inBoxes` — external detections must be queued before RESUME per the queue contract."
+        },
+        {
+          "title": "Detection results and completion",
+          "lineRange": [
+            166,
+            194
+          ],
+          "explanation": "`processResults()` adapts Ultralytics results through `DetectionAdapter`, masks to class 0 (players only — hence `PLAYER_CLASS_ID`), builds integer-coordinate `BoundingBox` records stamped with the source frame index, and emits one FRAME_BATCH per model.predict call. `checkCompletion()` fires COMPLETED and stops once the frame index passes the run's end."
+        },
+        {
+          "title": "Main worker loop",
+          "lineRange": [
+            196,
+            243
+          ],
+          "explanation": "`run()` is the thread body: it polls commands each iteration, idles in a sleep(0.5) loop while paused (so pause/resume responds promptly), and dispatches by mode. RUN_BBOX reads batchSize frames per `model.predict` batch; RUN_TRACK processes one frame at a time through `processTracking`, flushing every 8 frames or on completion. A `finally` block guarantees any partial tracking batch is flushed before resources are released."
+        },
+        {
+          "title": "Tracking, flushing, cleanup",
+          "lineRange": [
+            245,
+            286
+          ],
+          "explanation": "`processTracking()` converts current-frame detections to boxmot's 6-column array (or an empty array when no boxes were fed) and maps tracker outputs into `TrackData` keyed by clip id and track id. `releaseResources()` drops the capture/model/tracker references, collects garbage, and — via a late import — frees CUDA cache only when available, following the project's lazy-import policy.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "src/soccer_homography/__init__.py": {
+      "overview": "Package root re-exporting create_app and main from soccer_homography.web.",
+      "sections": []
+    },
+    "src/soccer_homography/__main__.py": {
+      "overview": "The module invocation shim: makes `python -m soccer_homography` (and, via the same `main`, the installed script) reach the package entry point. It is intentionally three lines because all startup logic lives in `app.py`.",
+      "sections": [
+        {
+          "title": "Package main import",
+          "lineRange": [
+            1,
+            2
+          ],
+          "explanation": "Imports `main` from the package root (`from . import main`). This re-export is what `[project.scripts] soccer-homography = \"soccer_homography:main\"` resolves to.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Run guard",
+          "lineRange": [
+            3,
+            4
+          ],
+          "explanation": "The `if __name__ == \"__main__\": main()` guard invokes the same entry point when the module is executed directly. All behavior — argument parsing, TLS checks, threaded server run — lives in `main()`, keeping this file a pure launcher.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "src/soccer_homography/appState.py": {
+      "overview": "Defines the plain dataclasses that make up shared application state: `AppState` plus its option groups `ImageOptions` and `ModelOptions`. These are passive structures mutated exclusively through `ApplicationWorkspace` — worker threads never write them. Tour order 3 shows this file as the shape behind workspace.snapshot().",
+      "sections": [
+        {
+          "title": "Import options",
+          "lineRange": [
+            1,
+            41
+          ],
+          "explanation": "After imports (cv2, duckdb, domain types), `ImageOptions` is a dataclass of UI toggles — Hough display, projected-field visibility (default True), `fitAllHomographyPoints` (default False, the opt-in least-squares switch), edge-processing flags, and edge/line detector type strings. `to_dict`/`to_json` serialize via `asdict`; `# yapf: disable` keeps the aligned checkbox-style field layout intact.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Model options",
+          "lineRange": [
+            42,
+            56
+          ],
+          "explanation": "`ModelOptions` holds detector configuration: `withReID`, model size ('x'), input size tuple (1280,1280), engine mode ('engine' TensorRT vs 'pt'), and batchSize. Same asdict-based serialization pattern as ImageOptions.",
+          "tourOrder": 3
+        },
+        {
+          "title": "AppState fields",
+          "lineRange": [
+            57,
+            101
+          ],
+          "explanation": "`AppState` groups selection points, the current Homography (default_factory), pitch configuration/colors/image, capture handle and video file path, tracks/boxes dicts keyed by frame index, processing counters, `curClipID=-1`, the DB connection, and per-role heatmaps. `__post_init__` builds the `SoccerPitchImage` and initializes one heatmap per participation role from the pitch config.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "src/soccer_homography/crop_worker.py": {
+      "overview": "Background crop extraction used by all front ends (tour step 6). Given tracks and their per-frame boxes, `planCropFrames()` selects well-spread frames for up to N crops per track segment, then `CropExtractionWorker` (a daemon Thread) pulls those frames from the video, saves PNGs under `crops/{clip_id}/{track_id}_{segment_start}_{frame}.png`, and streams progress/done/error messages back on a results queue. Caching on disk means re-runs skip video reads for already-extracted crops.",
+      "sections": [
+        {
+          "title": "Type aliases",
+          "lineRange": [
+            1,
+            22
+          ],
+          "explanation": "Module docstring plus aliases describing the crop domain: `TrackSegmentKey = (track_id, segment_start)` pairs a motion track with one appearance segment — matching the project's rule that identity attaches at segment level. The cache maps each segment key to its list of `(frame, image)` crops."
+        },
+        {
+          "title": "Legacy normalization and crop deletion",
+          "lineRange": [
+            25,
+            51
+          ],
+          "explanation": "`normalizeTrackBoxes()` upgrades old two-tuple track entries by inferring segment start from the minimum box frame — defensive compatibility for caches written before segments existed. `deleteTrackCrops()` parses filenames (accepting both 3-part and legacy 2-part stems), matching on decimal validation, to unlink a subset of a clip's cached crops without touching unrelated files."
+        },
+        {
+          "title": "Message dataclasses",
+          "lineRange": [
+            54,
+            68
+          ],
+          "explanation": "`CropJobMessage` carries generation/kind (`progress`, `done`, `error`), counters, and an optional final cache — the `generation` field lets stale workers' messages be ignored after cancellation. `PlannedCropFrame` is an immutable pairing of a frame number with its per-segment boxes."
+        },
+        {
+          "title": "Crop frame planning",
+          "lineRange": [
+            71,
+            144
+          ],
+          "explanation": "`planCropFrames()` spreads selections across each segment's timeline. It scores frames by how many segments still need crops, then greedily picks the frame maximizing score, distance-from-already-selected (via bisect), and closeness to the temporal center as a tiebreaker; picking a frame decrements segment budgets and propagates the decrement to that segment's other candidate frames (`frameScores`). Checkpoints `cancel_event` so an in-flight cancellation aborts planning. Remaining pending frames sort after selected ones, guaranteeing a deterministic full plan.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Extraction worker setup",
+          "lineRange": [
+            147,
+            189
+          ],
+          "explanation": "`CropExtractionWorker` subclasses Thread with its own cancel Event (the queue-based STOP path also sets this). `run()` first builds the plan, seeds a cache for every segment key, then `loadCachedCrops()` warms it from disk before any video decoding — announcing `progress` with stage text so the UI can report planning vs frame extraction phases."
+        },
+        {
+          "title": "Frame loop and caching",
+          "lineRange": [
+            190,
+            236
+          ],
+          "explanation": "The main loop iterates planned frames: segments at max crops are skipped, existing PNGs are loaded from disk (`getUncachedSegmentsFromDisk`), and the VideoCapture is opened lazily only if uncached crops remain — seeking with CAP_PROP_POS_FRAMES per frame. After each frame it decrements pending counters and stops early when every segment hit its crop budget. Exceptions are converted into an error message unless cancellation was intentional; capture release happens in `finally`. Note RGB-vs-BGR conversions at both load and save sites."
+        },
+        {
+          "title": "Path helpers and extraction",
+          "lineRange": [
+            238,
+            303
+          ],
+          "explanation": "`cropPath()` fixes the `{track_id}_{segment_start}_{frame}.png` cache key convention; `persistCrop()` writes RGB crops back as BGR for cv2.imwrite and appends to the cache. `loadCachedCrops()` globs a segment's prefix and keeps the earliest max_crops frames present in that segment (sorted by frame). `cropFromFrame()` clamps coordinates to image bounds, returns None for degenerate boxes, and downsizes crops only when they exceed 100x150 px — never upscaling.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "src/soccer_homography/data/__init__.py": {
+      "overview": "Barrel re-exporting the data package surface: domain types (Track, BoundingBox, Homography, …), heatmap, and smoother classes with an explicit __all__.",
+      "sections": []
+    },
+    "src/soccer_homography/data/constants.py": {
+      "overview": "Single shared constant CHUNK_SIZE (250) controlling persistence chunk batching.",
+      "sections": []
+    },
+    "src/soccer_homography/data/dataTypes.py": {
+      "overview": "The domain-type foundation (tour step 7). Everything downstream — tracking, persistence, projection, and the UI snapshots — speaks these classes: `Point2D`, `BoundingBox`, `Track`/`TrackData`/`TrackSegment`, and `Homography`. The file also owns the two core geometric operations of the app: fitting a homography with cv2.findHomography (RANSAC by default) and refreshing per-track world positions through the pluggable position smoother. Track.id here is motion identity; permanent person assignment lives on segments.",
+      "sections": [
+        {
+          "title": "Point2D vector class",
+          "lineRange": [
+            1,
+            45
+          ],
+          "explanation": "`Point2D` is a slots dataclass with arithmetic (`__add__`/`__sub__` returning NotImplemented for foreign types), iteration over (x, y), NumPy conversion as float32, and magnitude — the tiny value type used across velocity math and UI coordinates. `SelectionPoint` wraps an optional index plus a point, which is how calibration correspondences are stored."
+        },
+        {
+          "title": "Video view transforms",
+          "lineRange": [
+            48,
+            97
+          ],
+          "explanation": "`VideoData` snapshots cv2.VideoCapture properties (width, fps, frame count). `ViewTransform` captures display scale/offset and converts between image and display coordinates — `toImage`/`toDisplay` are the inverse pan-zoom pair used when calibration points picked on a scaled viewer must be mapped back to source pixels before homography fitting."
+        },
+        {
+          "title": "Homography model",
+          "lineRange": [
+            100,
+            179
+          ],
+          "explanation": "`Homography` stores image/world `SelectionPoint` pairs plus the fitted 4K-resolution matrix. `compute()` requires at least 4 matched pairs and calls cv2.findHomography with RANSAC by default — bad correspondences get inlier-filtered automatically; least-squares is opt-in because inconsistent pairs distort the whole field map. Persistence uses JSON (to_dict/to_json/save/load) tolerating both dict-form and list-form coords, and `shazam()` applies cv2.perspectiveTransform to raw positions.",
+          "tourOrder": 7
+        },
+        {
+          "title": "People and roles",
+          "lineRange": [
+            182,
+            218
+          ],
+          "explanation": "`Person` is a minimal id/name record. `ParticipationRole` (a Literal) plus the `roles` tuple enumerate home/away player-goalkeeper, referee, unknown — the role vocabulary shared with inference wrappers and rendering. `BoundingBox.to_boxmot()` emits the 6-column detection array boxmot expects; boxes carry source-frame coordinates by construction."
+        },
+        {
+          "title": "TrackData and TrackSegment",
+          "lineRange": [
+            221,
+            250
+          ],
+          "explanation": "`TrackData` binds a clip id + motion track id to one frame's box (used in tracking results). `TrackSegment` is the appearance-range record `[frame_start, frame_end]` with an optional assigned person_id — the level at which identity attaches per project convention.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Track segment management",
+          "lineRange": [
+            253,
+            304
+          ],
+          "explanation": "`Track` holds boxes, raw/filtered positions and velocities, segments, and a default `KalmanSmoother`. `refreshSegments()` derives contiguous-frame segments from box frames when none are saved — saved segments override these auto-derived ranges. `addBox()` merges a new frame into an adjacent segment (extending previous/following) or opens a single-frame segment, keeping the list sorted; `segmentAt`/`roleAt` resolve a frame's role through person mappings.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Homography refresh",
+          "lineRange": [
+            306,
+            393
+          ],
+          "explanation": "`forExport()` clips boxes and segments to a range for export. `refreshHomography()` is the redraw trigger when homography changes: it takes each box's bottom-center ('feet'), maps them with the fitted transform, computes raw velocity from frame deltas divided by fps, resets the smoother at segment boundaries (positions across disjoint track appearances must not blend), and feeds filtered estimates into the pluggable smoother. It raises on non-positive fps or non-increasing frames — silent dt=0 would corrupt velocity.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "src/soccer_homography/data/heatmap.py": {
+      "overview": "Accumulates track positions into a display-ready heatmap image with reset and accumulate operations.",
+      "sections": []
+    },
+    "src/soccer_homography/data/smoothing.py": {
+      "overview": "Pluggable position smoothers for projected track positions (tour step 7). The `PositionSmoother` protocol (reset/update) lets Track swap smoothing strategies; two implementations live here: a lightweight exponential smoother with a dead zone, and a Kalman filter that gating-rejects implausible measurements. The default `KalmanSmoother` rejects implied speeds above ~10 m/s — bad detections would otherwise smear positions across the pitch map.",
+      "sections": [
+        {
+          "title": "Constants and estimate record",
+          "lineRange": [
+            1,
+            15
+          ],
+          "explanation": "`CHI_SQUARED_2D_99_PERCENT = 9.21` is the chi-squared threshold for 2-D measurement gating; `MAX_CONSECUTIVE_REJECTIONS = 3` bounds how long outliers may be suppressed before reseeding. `PositionEstimate` is a frozen (position, velocity) tuple record returned by every smoother update."
+        },
+        {
+          "title": "Smoother protocol",
+          "lineRange": [
+            18,
+            24
+          ],
+          "explanation": "`PositionSmoother` is a typing.Protocol with reset/update stubs — structural typing, so Track holds it as the default factory without inheriting from an ABC. update takes (x, y) plus elapsed seconds dt, which is how frame-rate gaps are handled explicitly.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Exponential smoother",
+          "lineRange": [
+            27,
+            61
+          ],
+          "explanation": "`ExponentialSmoother` blends alpha toward the new measurement, seeded with the first observation and reporting zero velocity. The `dead_zone` returns the previous position (zero velocity) when movement is smaller than noise amplitude — suppressing jitter for near-stationary players without dragging real motion.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Kalman smoother",
+          "lineRange": [
+            64,
+            135
+          ],
+          "explanation": "`KalmanSmoother` keeps a constant-velocity filterpy KalmanFilter (state [x, y, vx, vy]). On first update it reseeds state directly with zero velocity; afterwards it rebuilds F and a continuous-acceleration Q from dt each call. Measurements are gated by squared Mahalanobis distance against the 99% chi-squared bound; rejected measurements are skipped for at most 3 consecutive frames before the filter resets to that position outright. Finally, estimated speed is hard-clamped to `max_speed` (10 m/s default), which is what filters out teleporting detections from bad homography or misassociations.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "src/soccer_homography/db/__init__.py": {
+      "overview": "Public re-export surface for the db package: chunked Parquet writers, batch readers, and DuckDB persistence helpers.",
+      "sections": []
+    },
+    "src/soccer_homography/db/chunk_writer.py": {
+      "overview": "AsyncChunkWriter[T] is a generic fire-and-forget writer front-end: one-thread parquet writes submitted via a ThreadPoolExecutor, exception reaping through scheduled polls with an error callback, and draining/shutdown helpers.",
+      "sections": [
+        {
+          "title": "Single-worker executor",
+          "lineRange": [
+            1,
+            34
+          ],
+          "explanation": "__init__ takes a name, the writeChunk callable, and an on_error callback; it builds a ThreadPoolExecutor with max_workers=1 named '{name}-parquet', serializing chunk writes so only one disk-writing operation is ever in flight. A tuple of pending futures and a timer handle future polling.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Submit and write",
+          "lineRange": [
+            35,
+            47
+          ],
+          "explanation": "submit enqueues (clip_id, chunk_id, records) via executor.submit to the user-provided writeChunk function; each submitted future is tracked so errors can surface later without blocking callers.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Polling and error reaping",
+          "lineRange": [
+            48,
+            65
+          ],
+          "explanation": "schedulePoll arms a repeating timer; poll() checks completed futures with future.result(), forwarding any exception to on_error, then reschedules while work remains. This converts write failures into callbacks instead of raising in the caller's thread.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Drain and shutdown",
+          "lineRange": [
+            66,
+            80
+          ],
+          "explanation": "waitForPending cancels further polling, wait()s on the tracked futures, then runs one final poll to surface errors. shutdown marks the writer closed, cancels the timer, calls executor.shutdown(wait=True), and polls once more — guaranteeing every queued chunk is either written or reported before the object goes away.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "src/soccer_homography/db/io.py": {
+      "overview": "Arrow/pyarrow IO layer for detection and tracking chunks: explicit schemas, batch writers on zstd-compressed parquet files under tracking/, chunk-file discovery and deletion helpers, and readers that reconstruct BoundingBox/Track objects grouped by frame or track.",
+      "sections": [
+        {
+          "title": "Schemas and row conversion",
+          "lineRange": [
+            1,
+            65
+          ],
+          "explanation": "BBOX_SCHEMA and TRACK_SCHEMA are fixed pyarrow schemas: int32 clip/frame/cls columns, float32 coordinates and confidence, with tracks adding centroid_x/y. boxToRow flattens a BoundingBox into such a dict; tracksToArrow/boxesToArrow build pa.Tables from lists of Track or frame→box mappings, so chunk files always carry the same column types.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Chunk paths and batch writes",
+          "lineRange": [
+            67,
+            94
+          ],
+          "explanation": "fileFromClipChunk names chunks deterministically as tracking/chunk_{type}_{clipID}_{chunkID}.parquet. writeBatchDetections/writeBatchTracking convert records to Arrow tables and write them with zstd compression. getChunkFiles globs and sorts existing chunk files for a clip/data type; deleteTrackingChunks removes all tracking chunks for a clip, returning the count — keeping parquet as the source of truth while DuckDB metadata stays separate.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Chunk readers",
+          "lineRange": [
+            96,
+            163
+          ],
+          "explanation": "getBoundingBoxFromRow reconstructs a BoundingBox from a parquet row dict. readDetectionChunks groups rows by frame into dicts of box lists; readTrackingChunks groups tracking rows back into Track objects keyed by track id, sorting per-frame positions and refreshing derived fields like segments — the read side counterpart to tracksToArrow.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "src/soccer_homography/db/persist.py": {
+      "overview": "The DuckDB metadata layer: typed dataclasses for videos/matches/cameras/clips/persons/participations/track segments/homographies, schema creation with id sequences, transactional upsert and query helpers, generic-person defaults, Squadi division import, clip reordering, and a parquet bridge for tracking reads. This is the source of metadata only — box data lives in parquet chunks.",
+      "sections": [
+        {
+          "title": "fixedTZ helper and schema dataclasses",
+          "lineRange": [
+            17,
+            20
+          ],
+          "explanation": "fixedTZ normalizes timezone-aware datetimes to naive timestamps so DuckDB values round-trip consistently. The module defines the DB row classes consumed everywhere: Video, Match, MatchImportResult (import counters), Camera, ClipDB, TrackSegmentDB, ClipHomographyDB (JSON payload), Person, and PersonParticipationDB — each mirroring a table in initDB.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Business wrappers and generic person definitions",
+          "lineRange": [
+            96,
+            125
+          ],
+          "explanation": "Clip and PersonParticipation are higher-level wrappers pairing DB rows with domain meaning. GENERIC_PERSON_DEFINITIONS enumerates the conventional roster slots — two referees, plus keepers and players 1–20 for each side — used when seeding placeholder participants so every clip can be filled out without per-import configuration.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Connection and schema bootstrap",
+          "lineRange": [
+            127,
+            233
+          ],
+          "explanation": "getConn opens a DuckDB connection; initDB creates id sequences plus CREATE TABLE IF NOT EXISTS statements for videos, matches, cameras, clips (UNIQUE on video/match/camera/sequence), Person and PersonParticipation with a role CHECK constraint, TrackSegment, Homographies (JSON payload column), and ClipHomography. Because there are no migrations, schema changes mean DB recreation. A transaction() contextmanager wraps BEGIN/COMMIT for multi-statement operations.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Date parsing and basic entity CRUD",
+          "lineRange": [
+            235,
+            335
+          ],
+          "explanation": "parseMatchDate parses common date formats but rejects values carrying tz offsets (matching fixedTZ's naive-timestamp policy). upsertVideo/upsertMatch/upsertCamera use ON CONFLICT style inserts keyed on natural/sequence ids, with list* functions returning typed rows filtered by optional match/camera arguments.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Clip lifecycle and participants",
+          "lineRange": [
+            337,
+            421
+          ],
+          "explanation": "upsertClip creates or updates clip rows within a (video, match, camera) group. getClip/getClipByID resolve clips by keys and ids; listClipParticipants JOINs participation rows against persons so a UI can show who is attached to a clip without separate round-trips.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Track segment integrity rules",
+          "lineRange": [
+            422,
+            527
+          ],
+          "explanation": "upsertTrackSegment validates that the referenced participant exists and checks the new segment does not overlap existing ones, then upserts on conflict. replaceTrackSegments rewrites a clip's segments inside an explicit BEGIN/DELETE/re-insert/COMMIT transaction after sorting pairs for the overlap check; deleteTrackSegments removes them wholesale. These guards keep motion-identity segments consistent with participant assignment.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Homography persistence",
+          "lineRange": [
+            529,
+            603
+          ],
+          "explanation": "getClipHomography reads the newest row per clip (ORDER BY homography_id DESC LIMIT 1), casting JSON columns to VARCHAR then json.loads-ing the payload. saveClipHomography inserts the JSON point payloads plus their associations, or updates when one already exists — transactional so partial state is impossible.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Clips listing and person management",
+          "lineRange": [
+            605,
+            739
+          ],
+          "explanation": "listClips builds a parameterized query from whichever filter clauses apply. upsertPerson dedupes by id first, then name. createPlaceholderParticipation inserts an 'Unknown opponent' placeholder and can later rename it to 'Player {id}' — the mechanism behind generic roster slots.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Squadi import and clip ordering",
+          "lineRange": [
+            740,
+            847
+          ],
+          "explanation": "importSquadiDivision walks a loaded Squadi season, importing matches per-match inside try/except so one bad record can't abort the run, accumulating counts into MatchImportResult. reorderClips re-sequences clips within a group using negative sequence numbers first to avoid UNIQUE-constraint collisions during permutation.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Getters and parquet bridge",
+          "lineRange": [
+            848,
+            890
+          ],
+          "explanation": "Small accessor functions read video/match/camera rows by id. readTrackingForClip registers a file with DuckDB's read_parquet table function, letting metadata-side code query tracking parquet files directly through SQL — bridging the persistence split where parquet is source of truth and DuckDB holds only metadata.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "src/soccer_homography/detectionadapter.py": {
+      "overview": "DetectionAdapter normalizes detection outputs from YOLO and RFDetr into supervision format rows for downstream consumption.",
+      "sections": []
+    },
+    "src/soccer_homography/encoder.py": {
+      "overview": "Video encoder abstractions: BaseVideoEncoder interface plus MP4 (OpenCV/ImageIO) and GIF writers sharing frame-buffer logic.",
+      "sections": []
+    },
+    "src/soccer_homography/field_projection.py": {
+      "overview": "Turns a calibrated homography into drawable field lines (tour step 8). Given the pitch configuration, it inverts the homography to map FIFA-dimension vertices back into camera-image coordinates, guards against points landing behind the camera plane, and line-clips each segment to the source image. The result is the list of segments the UI overlays when homography changes.",
+      "sections": [
+        {
+          "title": "Point projection",
+          "lineRange": [
+            1,
+            17
+          ],
+          "explanation": "`project_point()` multiplies an inverse-transformed homogeneous coordinate and normalizes by w, but first rejects non-finite results or near-zero denominators (|w| below a scaled epsilon) — those indicate points behind/infinitely far from the camera perspective, which cannot be drawn.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Segment clipping",
+          "lineRange": [
+            20,
+            52
+          ],
+          "explanation": "`clip_to_image()` implements Cohen–Sutherland-style parametric clipping: it maintains [lower, upper] in parameter space per rectangle edge; zero-slope parallel-outside cases return None early. The final endpoint clamp to [0, width-1]/[0, height-1] is a belt-and-braces guard for numeric drift.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Field line projection",
+          "lineRange": [
+            55,
+            83
+          ],
+          "explanation": "`project_field_lines()` builds all pitch segments from `SoccerPitchConfiguration.vertices`/`edges`, appends the centre circle as a 96-point polyline when radius > 0, then for each segment checks the inverse homography's third-row denominators at both endpoints: when their product is ≤ 0 the segment straddles the camera plane and is skipped wholesale (projected sub-parts would be meaningless). Surviving segments are projected and clipped.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "src/soccer_homography/homography_frames.py": {
+      "overview": "Models for one rendered moment of the pitch map (tour step 7). `HomographyFrameSource` projects all tracks onto per-frame marker/heatmap data in world coordinates; `HomographyFrameRenderer` turns that into a PIL image compositing the empty pitch drawing, an accumulated heatmap, and role-colored markers. This is part of what redraws the map view whenever homography changes.",
+      "sections": [
+        {
+          "title": "Role colors and frame records",
+          "lineRange": [
+            1,
+            32
+          ],
+          "explanation": "`role_colors` maps each ParticipationRole to a display hex color (used by both the renderer and downstream styling). `HomographyMarker`/`HomographyFrame` are frozen slots dataclasses: markers carry role, world point, and a `smoothed` flag distinguishing raw from Kalman-filtered positions; frames bundle markers plus heatmap points per frame number.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Frame source iteration",
+          "lineRange": [
+            35,
+            60
+          ],
+          "explanation": "`HomographyFrameSource.iterFrames()` walks a frame range, skipping tracks lacking that frame or lacking projected positions yet (raw_position/filtered_position may lag boxes right after tracking). For each visible track it emits two markers — raw and smoothed — plus one heatmap point from the smoothed position. Role lookup reuses `Track.roleAt` with person-role mappings copied in at construction."
+        },
+        {
+          "title": "Renderer scaling and setup",
+          "lineRange": [
+            63,
+            96
+          ],
+          "explanation": "`HomographyFrameRenderer` validates a positive integer scale, then either borrows the pitch image (scale 1) or copies and multiplies width/height/padding/line thickness so `makeEmptyPitch()` regenerates at higher resolution. Heatmap geometry keeps a scaled margin so overlay compositing stays inside canvas bounds.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Render composition",
+          "lineRange": [
+            98,
+            139
+          ],
+          "explanation": "`render()` starts from the precomputed empty pitch array, accumulates heatmap points into a supervision-style density map (resized with cubic interpolation), then draws unsmoothed markers as semi-transparent outlines on a separate overlay before drawing solid smoothed markers directly — two passes keep raw positions visually subordinate to filtered ones. World-to-pixel mapping applies `get_pitch_scale` plus padding.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "src/soccer_homography/inference/__init__.py": {
+      "overview": "Package marker for the inference subpackage that hosts lazy model wrappers (clip_model, crop_inference, vlm_model).",
+      "sections": []
+    },
+    "src/soccer_homography/inference/abstractions.py": {
+      "overview": "The contract and helpers for all player-identification models (tour step 9). It defines the result records returned by role classification (`IdentificationImageResult`, `IdentificationResult`) and the `AbstractInferenceModel` interface every wrapper implements — query/loadModel/processResponse. Most importantly, `selectModelDevice()` centralizes the GPU-vs-CPU decision: each model declares a minimum free VRAM, and CUDA is only chosen when that budget is available, so heavy models degrade to CPU gracefully on machines with insufficient memory.",
+      "sections": [
+        {
+          "title": "Result records",
+          "lineRange": [
+            1,
+            20
+          ],
+          "explanation": "`IdentificationImageResult` pairs a frame number with an optional role and confidence — what per-image inference produces. `IdentificationResult` is the same without frame context (raw model output). Both default to unknown-ish None fields so partial answers stay representable.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Model interface",
+          "lineRange": [
+            23,
+            43
+          ],
+          "explanation": "`AbstractInferenceModel` declares query (image + prompt → role answer), loadModel (returns the underlying model handle; heavy imports happen inside implementations), and processResponse (attach a frame number to a response). `selectModelDevice()` checks `cuda.mem_get_info` against the caller's minBytes and returns 'cuda:0' or 'cpu'.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "src/soccer_homography/inference/clip_model.py": {
+      "overview": "The CLIP role classifier wrapper (tour step 9). It scores a crop against multiple text prompts per ParticipationRole, averages prompt scores per role, renormalizes across roles, and reports the winner unless confidence falls below 0.5. The heavy transformers/torch imports happen inside query/loadModel — the lazy-import pattern that keeps app startup cheap despite pinned ML dependencies.",
+      "sections": [
+        {
+          "title": "Model constants and prompts",
+          "lineRange": [
+            1,
+            56
+          ],
+          "explanation": "`CLIP_MODEL_NAME` (openai/clip-vit-base-patch32) needs only 1 GiB of GPU memory (`MIN_CLIP_GPU_MEMORY_BYTES`). `CLIP_ROLES`/`ROLE_PROMPTS` give each role 3-5 natural-language descriptions; classification is zero-shot prompt matching, so wording diversity directly affects accuracy.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Response records",
+          "lineRange": [
+            59,
+            66
+          ],
+          "explanation": "`ClipResponse`/`ClipImageResult` subclass the abstraction records with no extra fields — they exist so downstream code can isinstance-distinguish CLIP results.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Query scoring",
+          "lineRange": [
+            69,
+            115
+          ],
+          "explanation": "`ClipRoleClassifier.query()` flattens ROLE_PROMPTS into parallel lists, runs the CLIP forward pass under `torch.inference_mode()`, takes softmax logits per prompt, averages per role, then renormalizes so total confidence sums to 1. Confidences below 0.5 collapse the role to 'unknown' — an explicit abstention threshold rather than forcing a wrong label.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Lazy model loading",
+          "lineRange": [
+            117,
+            139
+          ],
+          "explanation": "`loadModel()` uses double-checked locking (loadLock) so concurrent callers load once; torch/transformers are imported inside the lock, device chosen via selectModelDevice with the CLIP memory budget. `processResponse()` simply stamps the frame number onto a ClipImageResult.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "src/soccer_homography/inference/crop_inference.py": {
+      "overview": "Lazy VLM wrapper for track identification: a daemon thread worker that queries a vision-language model per crop image, emits structured job messages (answers/progress/done/error) onto an output queue, and helpers that convert per-image role votes into a single suggested participation role.",
+      "sections": [
+        {
+          "title": "Prompt file handling",
+          "lineRange": [
+            15,
+            39
+          ],
+          "explanation": "IDENTIFICATION_PROMPT_PATH resolves to identificationPrompt.txt four levels above the module (repo root), with DEFAULT_IDENTIFICATION_PROMPT as fallback text. loadIdentificationPrompt returns the saved prompt or the default when the file is missing/unreadable; saveIdentificationPrompt writes user-edited prompts back to disk, giving the UI an editable identification prompt without embedding it in code.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Job message contract",
+          "lineRange": [
+            41,
+            53
+          ],
+          "explanation": "CropInferenceJobMessage is a dataclass carrying kind ('answer' | 'progress' | 'done' | 'error') plus per-message payload fields (track_id, clip_id, completed/total counts for progress, answers and role/vote_counts for results, error text). This is the queue message shape the crop-inference job uses to report to the web layer — consistent with the app's queue-based contract.",
+          "tourOrder": 9
+        },
+        {
+          "title": "CropInferenceWorker thread",
+          "lineRange": [
+            55,
+            124
+          ],
+          "explanation": "threading.Thread subclass marked daemon. run() iterates the crop images handed to it, calls model.query per crop (lazy-imported VLM so importing this module never loads torch/VLM models), emits 'answer' messages as results arrive and periodic 'progress' messages with completed/total counts, then a final 'done' message carrying role vote counts. If cancelled mid-iteration it exits quietly; any exception becomes an 'error' message rather than crashing the job. cancel() sets a cancellation event.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Role aggregation helpers",
+          "lineRange": [
+            126,
+            141
+          ],
+          "explanation": "roleVoteCounts tallies IdentificationImageResult role choices across all images into a dict keyed by ParticipationRole. mostLikelyRole reduces those counts to one label, returning None on ties or when no votes exist — deliberately conservative so the UI only auto-suggests a role when the VLM clearly agrees.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "src/soccer_homography/inference/vlm_model.py": {
+      "overview": "The Moondream VLM wrapper (tour step 9). Unlike CLIP's fixed prompt scoring, this asks an open-ended question and parses free-text answers into a ParticipationRole via regex guessing. It follows the same lazy-load discipline (imports inside loadModel, double-checked lock) and needs a larger GPU budget (6 GiB) given its size.",
+      "sections": [
+        {
+          "title": "Constants and response records",
+          "lineRange": [
+            1,
+            28
+          ],
+          "explanation": "`VLM_MODEL_NAME` is vikhyatk/moondream2 with `MIN_VLM_GPU_MEMORY_BYTES = 6 GiB`. `VLMResponse`/`VLMImageResult` add a raw `answer` string on top of the abstraction records so guessed roles and text remain inspectable.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Query and loading",
+          "lineRange": [
+            31,
+            63
+          ],
+          "explanation": "`query()` sends image + prompt to model.query(), normalizes dict responses, and maps an exact answer match against the `roles` tuple into the role field. `loadModel()` loads a causal-LM with trust_remote_code=True on whichever device selectModelDevice picks — single-device placement keeps tensors consistent.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Role guessing",
+          "lineRange": [
+            65,
+            97
+          ],
+          "explanation": "`processResponse()` falls back to `guessRole()` when the answer didn't match a known role exactly. `guessRole()` applies ordered word-boundary regex patterns (goalkeeper phrasing checked before generic player) and returns a unique top-count winner — ambiguous or zero-match ties return None rather than guessing arbitrarily.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "src/soccer_homography/log.py": {
+      "overview": "Defines the shared 'SportsTracker' logger instance imported across modules for consistent log output.",
+      "sections": []
+    },
+    "src/soccer_homography/pitch.py": {
+      "overview": "The soccer pitch renderer and calibration geometry source (tour step 8). `SoccerPitchConfiguration` stores FIFA-centimetre dimensions (68 m x 105 m) with a hand-built vertex/edge table adapted from roboflow's sports configs 'with modifications for size accuracy'. `SoccerPitchImage` rasterizes the pitch drawing (line thickness, penalty arcs, centre circle) used as the map-view canvas and supplies scale/padding math for placing projected points. Note the pitch is drawn 'on its side' — width maps to length scale in places, a legacy quirk worth knowing when editing.",
+      "sections": [
+        {
+          "title": "FIFA configuration",
+          "lineRange": [
+            1,
+            68
+          ],
+          "explanation": "`SoccerPitchConfiguration` declares penalty/goal box sizes converted from yards to FIFA cm (e.g. penalty box width 40.23 m from 44 yards), then a `vertices` property computing all 34 landmark coordinates in metres — each indexed comment matches the edges/labels tables below.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Edges, labels, colors",
+          "lineRange": [
+            70,
+            109
+          ],
+          "explanation": "`edges` is a list of 1-based vertex-index pairs forming the drawable line set; `labels`/`colors` carry per-vertex display metadata (some colors duplicate across regions — note vertices 31/32 reuse '#00BFFF'). STD_PITCH_LENGTH/WIDTH properties alias the raw dimensions.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Pitch colors",
+          "lineRange": [
+            112,
+            121
+          ],
+          "explanation": "`SoccerPitchColors` wraps supervision `sv.Color` values for background (forest green), white lines, and highlight/hover/sel accents used by calibration UIs.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Pitch image geometry",
+          "lineRange": [
+            124,
+            170
+          ],
+          "explanation": "`SoccerPitchImage` exposes `get_pitch_scale` (pixel-per-metre ratios) and `get_pitch_centre`, then `makeEmptyPitch()` rasterizes the background with all edge lines, the centre circle, penalty spots, and their partial arcs. This empty array is what renderers crop/composite — regenerated whenever dimensions or scale change."
+        },
+        {
+          "title": "Point placement helpers",
+          "lineRange": [
+            172,
+            200
+          ],
+          "explanation": "`calcPointOffset()` maps a world point into padded pixel space; `nearestFieldPoint()` finds the closest configuration vertex by squared pixel distance for calibration snapping — index 0 is special-cased as the initial best so the loop always seeds valid state.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "src/soccer_homography/web/__init__.py": {
+      "overview": "Package barrel re-exporting create_app and main from web.app for the soccer-homography entry point.",
+      "sections": []
+    },
+    "src/soccer_homography/web/app.py": {
+      "overview": "The Flask factory and process entry point. `create_app()` builds the app object, wires authentication/CSRF middleware, security headers, error handlers, and registers route blueprints; `main()` parses CLI arguments and runs the threaded server with optional TLS. Tour order 2 uses this file to explain how requests traverse auth, CSRF checks, job-blocking middleware, and routes before reaching any business logic.",
+      "sections": [
+        {
+          "title": "App factory wiring",
+          "lineRange": [
+            1,
+            55
+          ],
+          "explanation": "`create_app(workspace=None, *, password, secret_key, session_cookie_secure=True)` builds the Flask app from env vars (`SOCCER_HOMOGRAPHY_WEB_PASSWORD` / `..._SECRET_KEY`, raising ValueError if missing), sets config including a 16MB upload cap, stores the workspace/EventHub/WebJobManager in `app.extensions`, and attaches a `web_log_handler` to the \"SportsTracker\" logger. It then registers blueprints and installs the before/after request hooks defined below.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Authentication middleware",
+          "lineRange": [
+            56,
+            76
+          ],
+          "explanation": "`require_authentication` runs as a before_request handler: it skips static files and login endpoints, returns 401 JSON for /api/ paths but redirects browser navigations otherwise. For unsafe methods it validates the `X-CSRF-Token` header against the session token using `hmac.compare_digest` (constant-time comparison) and rejects mismatches with 400.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Hardening and error mapping",
+          "lineRange": [
+            77,
+            108
+          ],
+          "explanation": "`set_security_headers` adds nosniff, X-Frame-Options, Referrer-Policy, and CSP on every response. The registered error handlers translate exceptions into HTTP status codes: ValueError→400, ActiveJobError→409 (the middleware returns 409 while a job is active unless logout/cancel), duckdb.Error→500, OSError→400 — mapping framework-agnostic failures to explicit client-facing semantics.",
+          "tourOrder": 2
+        },
+        {
+          "title": "CLI entry and TLS enforcement",
+          "lineRange": [
+            110,
+            140
+          ],
+          "explanation": "`main()` parses --host/--port/--db/--cert/--key with env-backed defaults (127.0.0.1:5000), validates that password/secret are present, and requires cert+key together when binding a non-loopback address. It runs the app with `debug=False`, `use_reloader=False`, `threaded=True`, and an ssl_context pair — never debug mode in production contexts.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "src/soccer_homography/web/constants.py": {
+      "overview": "Web-layer constants: participation role values, detector profiles keyed by quality preset, and unsafe HTTP methods for CSRF checks.",
+      "sections": []
+    },
+    "src/soccer_homography/web/context.py": {
+      "overview": "Request-scoped LocalProxy accessors exposing the workspace, job manager and event hub from Flask app extensions.",
+      "sections": []
+    },
+    "src/soccer_homography/web/events.py": {
+      "overview": "The push channel for the browser: an `EventHub` of Server-Sent-Events subscribers, each backed by a small bounded queue that drops frames when full. Tour order 4 pairs it with jobs.py — job state changes flow through here so the SPA updates without polling.",
+      "sections": [
+        {
+          "title": "Subscriber state",
+          "lineRange": [
+            1,
+            30
+          ],
+          "explanation": "Module constants set an idle timeout and keep-alive interval; `_Subscriber` holds a bounded queue (maxsize 64) with an inbox list of frames. The queue design is deliberate: slow browsers get dropped frames instead of unbounded memory growth.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Publish and frame delivery",
+          "lineRange": [
+            31,
+            69
+          ],
+          "explanation": "`publish` fans a payload dict out to subscriber queues; `publish_frames` pushes batches of pre-rendered frames; `next_frame` blocks on queue.get with the idle timeout instead of spinning, emitting SSE comment frames for keep-alive. Drops-when-full keeps latency bounded for lagging clients.",
+          "tourOrder": 4
+        },
+        {
+          "title": "EventHub and subscribe",
+          "lineRange": [
+            71,
+            144
+          ],
+          "explanation": "`EventHub.publish`/`_is_active` fan out to live subscribers and prune dead ones; `subscribe(initial_frames=...)` is the Flask streaming generator. Comments explain a subtle race: the subscriber registers eagerly so frames published immediately after (re)subscribing are not lost, and initial frames close that publish-window gap. A module-level singleton `event_hub = EventHub()` lets routes and jobs share one hub.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/soccer_homography/web/frontend/package.json": {
+      "overview": "npm manifest for the Vue 3 + Vite frontend declaring dependencies and typecheck/build scripts that emit into web/static/frontend.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/App.vue": {
+      "overview": "Root component of the migrated Vue SPA: composes the dashboard (clip selector, playback controls, job panel, frame viewer/timeline/calibration/radar column, track list/settings/participants/plots column, maintenance panel) and owns all interaction logic — snapshot application, job streaming via EventSource, frame waiting with timeouts, calibration pairing, person assignment, VLM identification, homography export/playback, and incremental log polling.",
+      "sections": [
+        {
+          "title": "Template layout",
+          "lineRange": [
+            1,
+            90
+          ],
+          "explanation": "Markup wires child components into the dashboard grid: topbar with ClipSelector and PlaybackControls emitting typed events; JobPanel driven by job status computed properties; a visual column of FrameViewer/Timeline/CalibrationPanel/RadarView; and a data column of TrackList/SettingsPanel/ParticipantList/PlotPanel plus MaintenancePanel. The div is #vue-migration-root, matching main.ts's mount target.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Script setup: status derivation",
+          "lineRange": [
+            92,
+            198
+          ],
+          "explanation": "The script-setup block imports state/api providers and defines the JobStatus interface and role list, then computed views over appState (snapshot/video/maxFrame/selectedTrack/videoLabel), a heatmap URL with version-based cache busting, jobIsActive/jobStatusText derivations, plus refs for settings drafts and the frameWaiters map used by frame-pacing logic.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Watchers and snapshot application",
+          "lineRange": [
+            200,
+            281
+          ],
+          "explanation": "Three watchers: track selection triggers detail loading; a debounced plot reload (120ms); and hough-line fetches using AbortController to cancel superseded requests. friendly/showNotice surface user messages, while perform/applySnapshot/syncSettings map snake_case server payloads onto camelCase state (e.g., model.size 'x' → quality label).",
+          "tourOrder": 11
+        },
+        {
+          "title": "Job streaming and dedupe",
+          "lineRange": [
+            282,
+            347
+          ],
+          "explanation": "initialize opens the EventSource stream at /api/jobs/events listening for 'job' messages; handleJobUpdate dedupes via lastHandledJobId and finalizes clip-load jobs by invoking finalizeLoadedClip (fire-and-forget 202 dispatch from loadSelectedClip, completed asynchronously). refreshState re-pulls app state after job completion.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Frame request machinery",
+          "lineRange": [
+            348,
+            405
+          ],
+          "explanation": "clampFrame and debounced seekFrame coordinate playback position; the wait machinery pairs each requested frame with a resolver stored in frameWaiters — waitForFrame enforces a 15s timeout, onFrameLoaded/onFrameLoadError resolve or reject waiters — giving components synchronous-style frame guarantees over async fetches.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Calibration pairing and homography math",
+          "lineRange": [
+            408,
+            505
+          ],
+          "explanation": "selectImagePoint stores a pending image point (Escape cancels it); submitting pairs POSTs image+world points together; PATCH/DELETE by index mutate individual calibration entries. computeHomography triggers the fit, and save/import/export flows round-trip calibration payloads with the server.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Track details and person assignment",
+          "lineRange": [
+            510,
+            610
+          ],
+          "explanation": "loadTrackDetails/loadPlot fetch per-track plot data; assignment ops POST a person at the current frame, split segments (carrying participants into both halves), navigate between segments containing the current frame, PATCH participant roles, and add generic roster placeholders.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Identification jobs",
+          "lineRange": [
+            614,
+            700
+          ],
+          "explanation": "identifyTrack starts /api/jobs/identification with CLIP/VLM choice plus prompt; applySuggestedRole POSTs the identify-role endpoint. saveOptions serializes drafts to the server's snake_case shape and syncSettings maps them back; startJob resets lastHandledJobId/exportUrl before dispatching detection, tracking, crop collection, or heatmap jobs.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Playback export and result handling",
+          "lineRange": [
+            683,
+            805
+          ],
+          "explanation": "playHomography loops at the video fps with an AbortController, using waitForFrame plus performance.now for pacing; stopPlayback rejects all waiters with AbortError. exportHomography dispatches /api/jobs/export (mp4/gif); handleFinishedJob converts failures/cancellations into notices, extracts identification results, refetches crops, bumps heatmapVersion to bust cached map URLs, and rewrites exported filenames to /api/exports/{id}. refreshLogs pulls only new lines via /api/logs?after= capped at 300 records.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Lifecycle hooks",
+          "lineRange": [
+            795,
+            822
+          ],
+          "explanation": "onMounted runs initialize, registers a keydown listener (Escape cancels the pending calibration image point), and starts a 1s log polling interval; onBeforeUnmount tears down listeners/timers. signOut clears the session for logout.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "src/soccer_homography/web/frontend/src/api.ts": {
+      "overview": "Thin typed JSON client over fetch: CSRF-aware requestJson plus the few endpoints the SPA needs — clips, app state, and clip-load job dispatch.",
+      "sections": [
+        {
+          "title": "CSRF token capture",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "The module reads the csrf-token meta tag rendered into index.html once at load time, making the token available to every subsequent request without repeated DOM lookups.",
+          "tourOrder": 11
+        },
+        {
+          "title": "requestJson core",
+          "lineRange": [
+            5,
+            34
+          ],
+          "explanation": "requestJson<T> attaches X-CSRF-Token for non-GET methods (throwing if the token is missing), sets JSON Content-Type when sending a body, parses responses by content type, and turns any non-ok response into an Error carrying server-provided detail — one choke point for all API interaction.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Endpoint wrappers",
+          "lineRange": [
+            36,
+            47
+          ],
+          "explanation": "fetchClips and fetchAppState are GET shortcuts; startLoadClip POSTs /api/clips/load, following the app's 202-style job pattern where starting long work returns a job rather than blocking on completion.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "src/soccer_homography/web/frontend/src/components/CalibrationPanel.vue": {
+      "overview": "Control panel emitting homography recompute/save/export/import actions alongside the pitch map view.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/ClipSelector.vue": {
+      "overview": "Select-and-load control for registered clips sourced from Squadi metadata.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/FrameViewer.vue": {
+      "overview": "Canvas video frame viewer with pointer pan, wheel zoom and detection/pitch overlay rendering.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/JobPanel.vue": {
+      "overview": "Job status line with progress bar, cancel button and expandable application-log viewer driven by server events.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/LoginApp.vue": {
+      "overview": "Password login form posting credentials and surfacing server-side errors read from meta tags in the rendered document.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/MaintenancePanel.vue": {
+      "overview": "Large maintenance UI for registering source videos, organizing matches/cameras and managing clips and people.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/ParticipantList.vue": {
+      "overview": "Table listing clip participants with role assignment and update controls tied to PersonParticipation state.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/PitchView.vue": {
+      "overview": "Interactive canvas for placing, dragging and removing pitch calibration points used for homography fitting.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/PlaybackControls.vue": {
+      "overview": "Frame seek toolbar with numeric/range inputs emitting frame seeks bounded by video length.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/PlotPanel.vue": {
+      "overview": "Canvas panel plotting track position and velocity series for the selected track from PlotFrame payloads.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/RadarView.vue": {
+      "overview": "Bird's-eye tracking preview canvas rendering role-colored markers with an optional selected-role heatmap overlay.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/SettingsPanel.vue": {
+      "overview": "Options grid exposing image options, detector profiles and identification-model settings bound to app state.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/Timeline.vue": {
+      "overview": "Track-segment minimap timeline with click-to-seek plus segment navigation and split actions.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/components/TrackList.vue": {
+      "overview": "Vue 3 SFC rendering the Tracks panel: track table, participant/person assignment selects, CLIP/VLM role-suggestion controls, segment-aware identification results and crop gallery.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/frameProvider.ts": {
+      "overview": "Fetches sequential JPEG frames from the backend as object URLs for canvas video rendering, with retry/seek on failure.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/main.ts": {
+      "overview": "SPA entry point: declares the window bridge type used by Flask-side scripts, listens for app-state CustomEvents to push snapshots into reactive state, and mounts either the login screen or the main Vue app depending on server-rendered page metadata.",
+      "sections": [
+        {
+          "title": "Frontend bridge typing",
+          "lineRange": [
+            1,
+            24
+          ],
+          "explanation": "The FrontendBridge interface describes window.soccerHomographyFrontend, and a declare global block types it onto the Window scope so inline scripts can call into the bundle with type safety without reaching for 'any'.",
+          "tourOrder": 11
+        },
+        {
+          "title": "App-state event listener",
+          "lineRange": [
+            26,
+            40
+          ],
+          "explanation": "The module registers a listener for 'soccer:app-state-updated' CustomEvents; each event's snapshot is validated (keys such as video_info and homography) and routed into applyAppSnapshot from state.ts — the mechanism by which server-driven events refresh reactive UI between API polls.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Bootstrap",
+          "lineRange": [
+            26,
+            35
+          ],
+          "explanation": "async main() inspects body.dataset.page: when it is 'login' the bundle mounts LoginApp, otherwise it awaits initializeFrontend() (clips + state fetch) and mounts App at #vue-migration-root, then dispatches 'soccer:frontend-ready' so external scripts know bootstrapping finished. The file ends with void main() to fire-and-forget startup.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "src/soccer_homography/web/frontend/src/state.ts": {
+      "overview": "Single reactive() app state object shared by all components, plus the mutation helpers that merge server snapshots into it: full snapshot application, frame-level track merging, clip refresh, and frontend initialization.",
+      "sections": [
+        {
+          "title": "Reactive state shape",
+          "lineRange": [
+            1,
+            62
+          ],
+          "explanation": "appState is one reactive() object covering the whole UI model: snapshot, application, playback, videoMetadata, tracks, participants, homography, calibration (including pendingImagePoint), options, visualization (pitch plus projectedFieldLines), selection, clips, and status. Components read this directly instead of prop-drilling.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Snapshot application",
+          "lineRange": [
+            64,
+            87
+          ],
+          "explanation": "applyAppSnapshot copies fields from an AppSnapshot payload onto appState wholesale, keeping reactive state synchronized whenever the server sends a fresh state document.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Frame-level merge",
+          "lineRange": [
+            89,
+            104
+          ],
+          "explanation": "applyFrameSnapshot merges FrameSnapshot tracks over any previous Track objects, tolerating partial frame payloads by defaulting missing counts/segments to empty values, then re-applies the merged map — how per-frame API responses update track rendering incrementally.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Initialization and errors",
+          "lineRange": [
+            106,
+            123
+          ],
+          "explanation": "refreshClips re-fetches the clip list; initializeFrontend issues parallel fetches for clips and app state via api.ts, setting status to ready or error. errorMessage normalizes unknown thrown values into display strings.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "src/soccer_homography/web/frontend/src/styles/base.css": {
+      "overview": "Global dark-theme stylesheet defining neon-green/cyan design tokens, panels, forms, canvases and responsive breakpoints for the SPA.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/src/types.ts": {
+      "overview": "TypeScript type definitions shared across the frontend: track snapshots, participants, calibration points and API payload shapes.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/tsconfig.json": {
+      "overview": "TypeScript compiler configuration for the frontend with strict settings and path aliases consumed by vue-tsc typecheck.",
+      "sections": []
+    },
+    "src/soccer_homography/web/frontend/vite.config.ts": {
+      "overview": "Vite build configuration emitting the bundled assets into web/static/frontend with emptyOutDir for clean rebuilds.",
+      "sections": []
+    },
+    "src/soccer_homography/web/jobs.py": {
+      "overview": "The job backbone: `WebJobManager` runs every long-running operation (detection, tracking, crops, identification, heatmap, export) in daemon threads with cancellation events and strict single-writer guarding. It implements the queue contract with SportsTracker (commands in via SET_CLIP_ID/RESUME, results back as FRAME_BATCH/COMPLETED). Tour order 4 explains why exactly one job may run at a time and how cancel paths keep every worker responsive.",
+      "sections": [
+        {
+          "title": "Helpers and exception types",
+          "lineRange": [
+            1,
+            63
+          ],
+          "explanation": "Imports queue/queue-related helpers plus lazy-import-capable model wrappers. `_is_json_safe` normalizes payloads for event publishing; `ActiveJobError` signals single-writer violations (mapped to HTTP 409 by app.py), and `JobCancelled` marks cooperative cancellations inside workers.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Job state and notifications",
+          "lineRange": [
+            65,
+            112
+          ],
+          "explanation": "`WebJobManager.__init__` keeps a single current-job dict, a `cancel_event`, handles to the active tracker/crop/inference workers, and a crop cache keyed `(track_id, segment_start)` → {frame: image}. `status()`, `_job_snapshot()`, and `_notify_job()` publish state changes through EventHub so browsers see progress without polling.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Job launchers",
+          "lineRange": [
+            113,
+            253
+          ],
+          "explanation": "`start_detection`, `start_tracking`, `start_crops`, `start_identification`, `start_heatmap`, and `start_export` each validate arguments under the workspace lock (ranges must match loaded clips) before handing work to `_start()`, which spawns a daemon thread running `_run_job`. Start methods fail fast with ActiveJobError when another job is active, enforcing the single-writer rule.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Result accessors",
+          "lineRange": [
+            255,
+            328
+          ],
+          "explanation": "`export_path` exposes the current export file location, `crops()` serves cached crop images from the worker cache, and `_run_export` implements the export worker itself — serializing snapshots and writing the requested artifact format.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Idle guards and cancellation",
+          "lineRange": [
+            329,
+            387
+          ],
+          "explanation": "`ensure_idle`/`_ensure_idle` raise ActiveJobError unless the manager is idle; `load_clip`/`start_clip_load` queue the clip-load job through the same guard. `cancel()` sets the cancel event and enqueues STOP to SportsTracker's in_queue (or cancels crop/inference workers), while `delete_tracks` removes track state directly under the lock.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Job thread machinery",
+          "lineRange": [
+            388,
+            443
+          ],
+          "explanation": "`_start()` spawns the daemon worker; `_run_job` wraps it with error handling that always updates status and notifies EventHub. `_cancel_requested()`/`_check_cancelled()` give cooperative cancellation checkpoints so long loops exit on the cancel event instead of blocking indefinitely.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Tracker runner",
+          "lineRange": [
+            444,
+            541
+          ],
+          "explanation": "`_run_tracker` implements the queue contract verbatim: enqueue SET_CLIP_ID → mode command (with FEED_BBOX before RUN_TRACK for external detections) → RESUME, then consume out_queue messages FRAME_BATCH/COMPLETED/STOP with short timeouts. State writes happen under the workspace lock each batch; `_persist_job_chunks` commits detection/tracking chunks via `writeBatchDetections`/`writeBatchTracking`, and tracks are recomputed after RUN_TRACK completes.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Crop and identification runners",
+          "lineRange": [
+            542,
+            636
+          ],
+          "explanation": "`_run_crops` extracts track crops through a message queue yielding progress/error/done messages into the crop cache. `_run_identification` runs model inference over cached crops per role candidate (lazy CLIP/VLM imports), tallying role votes with `mostLikelyRole`/`roleVoteCounts` so the UI can propose an assignment without mutating identity state directly.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Heatmap and image helpers",
+          "lineRange": [
+            637,
+            692
+          ],
+          "explanation": "`_run_heatmap` recomputes per-role heatmaps from tracks; `heatmap_png`/`crop_png` serve encoded images to routes. The tail helpers `_validate_range` (clips loaded? frame in range?) and `_update` (thread-safe status mutation) keep all job state transitions consistent.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/soccer_homography/web/log_buffer.py": {
+      "overview": "A tiny in-memory log ring so the UI can replay server logs over HTTP. `WebLogHandler` captures SportsTracker logging output into a bounded deque that routes poll via monotonically increasing record ids. Tour order 4 uses it to explain how browser-visible diagnostics reach job progress views without tailing files.",
+      "sections": [
+        {
+          "title": "Ring-buffer handler",
+          "lineRange": [
+            1,
+            28
+          ],
+          "explanation": "`WebLogHandler(logging.Handler)` keeps the last `_WEB_LOG_BUFFER_SIZE` records in a deque and assigns monotonic ids under a lock. app.py attaches one instance to the \"SportsTracker\" logger alongside normal StreamHandlers.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Polling replay API",
+          "lineRange": [
+            29,
+            37
+          ],
+          "explanation": "`after(record_id)` returns records newer than the given id plus the latest id, letting clients poll incrementally. A singleton `web_log_handler` backs the module-level state shared by routes.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/soccer_homography/web/request_utils.py": {
+      "overview": "Shared validation helpers for the Flask route modules (tour step 5). Routes receive loosely-typed JSON payloads from the Vue frontend, and these small functions coerce/validate them into trusted Python types before any workspace mutation happens. Keeping this logic in one place means every route fails fast with the same ValueError semantics rather than smuggling bad data into the tracking pipeline or DB.",
+      "sections": [
+        {
+          "title": "JSON object payload parsing",
+          "lineRange": [
+            1,
+            15
+          ],
+          "explanation": "Imports plus `object_payload()`, which reads the request body and rejects anything that is not a JSON dict. This is the common first step of every POST/PUT route handler; raising ValueError here becomes a clean API rejection at the boundary."
+        },
+        {
+          "title": "Scalar coercion helpers",
+          "lineRange": [
+            18,
+            49
+          ],
+          "explanation": "`integer()` enforces a minimum bound and explicitly rejects `bool` — since Python's bool is a subclass of int, `isinstance(True, int)` would otherwise let booleans slip through. `required_string()` trims and demands non-empty text; `optional_string()` normalizes None/\"\" to None while still rejecting wrong types.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Point validation and serialization",
+          "lineRange": [
+            52,
+            60
+          ],
+          "explanation": "`point_value()` parses an `{x, y}` dict into a domain `Point2D`, checking numeric-ness the same bool-safe way. `as_point()` is the inverse direction used when sending snapshots back to the browser — it returns None for out-of-range indices instead of raising, which suits optional calibration points that may be unassigned."
+        }
+      ]
+    },
+    "src/soccer_homography/web/routes/__init__.py": {
+      "overview": "Routes package entry point registering the pages, workspace, tracking and maintenance blueprints on the Flask app.",
+      "sections": []
+    },
+    "src/soccer_homography/web/routes/maintenance.py": {
+      "overview": "The `maintenance_api` blueprint: CRUD for videos, matches, cameras, and clips, generic-person setup, and Squadi division import. Tour order 5 covers it as the data-management surface — every endpoint reads under the workspace lock with id→row maps and enforces referential integrity before mutation.",
+      "sections": [
+        {
+          "title": "Maintenance listing",
+          "lineRange": [
+            1,
+            84
+          ],
+          "explanation": "`api_maintenance` lists videos/matches/cameras/clips/persons in one response under the lock, building id→row maps so the SPA can cross-reference entities without extra round-trips.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Video and camera CRUD",
+          "lineRange": [
+            85,
+            153
+          ],
+          "explanation": "`api_add_video` verifies the file opens with OpenCV before upserting; `api_delete_video` rejects with a 409 ConstraintException when clips still reference it. `api_save_match` parses dates via parseMatchDate (Squadi-style YYYYMMDDHHmm), and `api_save_camera` handles rename collisions through `_rename_referenced_camera`.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Clip management",
+          "lineRange": [
+            154,
+            223
+          ],
+          "explanation": "`api_add_clip` supports multiple video_ids with dedup and existence validation inside a transactional sequence assignment; `api_reorder_clips` requires exact set equality of the filtered clip ids (no partial reorders); `api_ensure_generic` tops up placeholder participants.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Squadi import and renaming",
+          "lineRange": [
+            224,
+            327
+          ],
+          "explanation": "`api_import_squadi` uploads matchDetails.json (plus optional results.json) into a temporary directory, calls `loadDivisionData`, maps fixture ids to home/away names by matching division id, and returns import counts from `importSquadiDivision`. `_rename_referenced_camera` implements transactional sequence renumbering with nested rollback restore when camera ids must shift.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "src/soccer_homography/web/routes/pages.py": {
+      "overview": "Pages blueprint serving the login page (GET/POST with password check), logout and the SPA index template.",
+      "sections": []
+    },
+    "src/soccer_homography/web/routes/tracking.py": {
+      "overview": "The `tracking_api` blueprint: launches jobs, exposes job status/events/cancel and log polling, serves heatmap/crop images, and performs participant-level operations (assignment, splitting, role application). Tour order 5 shows the SSE events route building initial frames from a snapshot to close publish races, plus how cancel flows back into WebJobManager.",
+      "sections": [
+        {
+          "title": "Job launch endpoints",
+          "lineRange": [
+            1,
+            37
+          ],
+          "explanation": "Blueprint imports; `api_detection` and `api_tracking` validate payloads then call jobs.start_* — every job-start route answers 202 Accepted with the job snapshot rather than blocking on completion.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Crops, identification, heatmap/export starts",
+          "lineRange": [
+            38,
+            75
+          ],
+          "explanation": "`api_collect_crops`, `api_identification`, and `api_save_identification_prompt` queue the respective workers; `api_heatmap`/`api_export` launch those jobs similarly with argument checks routed through jobs.py.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Export download and status",
+          "lineRange": [
+            76,
+            112
+          ],
+          "explanation": "`api_download_export(job_id)` validates the id with `isalnum()` before send_file (path-injection defense), and `api_job_status` returns current job state.",
+          "tourOrder": 5
+        },
+        {
+          "title": "SSE events and cancel",
+          "lineRange": [
+            113,
+            160
+          ],
+          "explanation": "`_wire_snapshot` drops non-serializable result fields before publishing; `api_job_events` builds initial_frames from the current snapshot so late subscribers don't miss frames between subscribe calls (the race documented in events.py). `api_cancel_job` and `api_logs` delegate to WebJobManager.cancel and `web_log_handler.after`.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Image serving",
+          "lineRange": [
+            161,
+            180
+          ],
+          "explanation": "`api_heatmap_image(role)` checks ROLE_VALUES before serving `<role>.png`; `api_crop_image` serves cached crops by (track_id, segment_start, frame); `api_crops` lists available crops.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Participant operations",
+          "lineRange": [
+            181,
+            239
+          ],
+          "explanation": "`api_assign_person`, `api_split_segment`, `api_delete_tracks`, and `api_add_generic`/`api_update_participant` route participant/segment mutations through workspace methods. `api_apply_identified_role` applies an identification vote to participants via the helper below.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Track plot and role helper",
+          "lineRange": [
+            240,
+            294
+          ],
+          "explanation": "`api_track_plot(track_id)` returns raw plus filtered positions/velocities per box for the SPA's charts. `_apply_identified_role` picks an unassigned placeholder participant matching the identified role (for player/goalkeeper roles, excluding already-assigned ids) or updates an existing participant's role — keeping identity assignment at participant level.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "src/soccer_homography/web/routes/workspace.py": {
+      "overview": "The `workspace_api` blueprint: reads and edits to the calibration/option state that the SPA drives — frame/state endpoints, clip loading, calibration CRUD with immediate recomputation, options updates with heavy validation, Hough-line detection, and calibration save/export/import. Tour order 5 explains how these routes delegate mutations to `ApplicationWorkspace` and jobs.",
+      "sections": [
+        {
+          "title": "State endpoint",
+          "lineRange": [
+            1,
+            36
+          ],
+          "explanation": "Blueprint imports define the `workspace_api` prefix. `api_state()` returns the workspace snapshot for the current frame and appends the CSRF token plus job status so the SPA's state refresh is self-contained.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Frames, clips, calibration CRUD",
+          "lineRange": [
+            37,
+            96
+          ],
+          "explanation": "`api_frame_state`, `api_clips` (kick off a load via jobs.start_clip_load returning 202), the frame JPEG endpoint, and pitch.png serve visuals. Calibration point POST/PATCH/DELETE each mutate via workspace methods and return a fresh snapshot after every change, keeping derived homography consistent.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Compute toggle and options",
+          "lineRange": [
+            97,
+            168
+          ],
+          "explanation": "`api_compute_calibration` toggles `fitAllHomographyPoints` (RANSAC vs least-squares) then computes. `api_update_options` is the heavy validator: it whitelists image boolean/string fields, expands DETECTOR_PROFILES into mdlOpts, bounds crops_per_segment to 1–50, checks identification_model against CLIP/VLM, and saves the prompt.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Auxiliary endpoints",
+          "lineRange": [
+            169,
+            216
+          ],
+          "explanation": "`api_hough_lines` runs LineDetector on a decoded frame; `api_get_identification_prompt` returns the saved prompt. The file closes with calibration save/export (JSON attachment response) and import routes.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "src/soccer_homography/web/templates/index.html": {
+      "overview": "Jinja template Flask renders as the SPA shell: CSRF meta tag, compiled stylesheet link, module script for the Vue bundle, and the mount-point div.",
+      "sections": [
+        {
+          "title": "SPA shell document",
+          "lineRange": [
+            1,
+            14
+          ],
+          "explanation": "The head renders a csrf-token meta element (read by api.ts) and links the built frontend stylesheet; the body carries dataset.page hints consumed by main.ts, loads vue-app.js as a module script, and defines #vue-migration-root for Vue's mount. This is the only HTML Flask serves — static/frontend assets are committed build output.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "src/soccer_homography/web/templates/login.html": {
+      "overview": "Flask template shell for the login page passing an optional error message and loading the Vue bundle module.",
+      "sections": []
+    },
+    "src/soccer_homography/workspace.py": {
+      "overview": "The `ApplicationWorkspace` class is the application's single source of truth for synchronized state: it wraps an AppState behind one RLock and owns all calibration, clip loading, segment/participant operations, and the JSON snapshot that APIs serve. Tour order 3 explains why every mutation routes through here — worker threads never touch appState directly, and heavy I/O happens outside the lock before swapping state in.",
+      "sections": [
+        {
+          "title": "Module context and imports",
+          "lineRange": [
+            1,
+            46
+          ],
+          "explanation": "Imports domain types (Homography, Point2D, TrackSegment, ParticipationRole), persistence helpers from `db/`, pitch configuration, and smoothing classes. The module exists so the Flask routes and job manager can share one lock-guarded state object instead of mutating ad-hoc globals.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Construction and lifecycle",
+          "lineRange": [
+            47,
+            103
+          ],
+          "explanation": "`__init__` accepts an optional injected DB connection, otherwise opens DuckDB via `initDB`, sets smoother defaults (KalmanSmoother), crops_per_segment=6, and identification_model=\"CLIP\". `close()` releases resources, and the `clips` property returns clip rows for listing under the lock.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Clip loading",
+          "lineRange": [
+            104,
+            171
+          ],
+          "explanation": "`load_clip(clip_id)` performs heavy I/O — opening `cv2.VideoCapture` and reading detection/tracking chunks, plus listing track segments — outside the lock, then swaps the resulting state inside it. This ordering avoids holding the workspace lock during expensive reads while still guaranteeing a consistent swap for readers.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Frame access",
+          "lineRange": [
+            172,
+            218
+          ],
+          "explanation": "`frame_jpeg(frame_index)` decodes and encodes a single frame as JPEG bytes for the video stream endpoint; `frame_snapshot()` builds a lightweight per-frame state dict consumed by event/API responses.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Calibration operations",
+          "lineRange": [
+            219,
+            281
+          ],
+          "explanation": "`add_calibration_pair`, `update_calibration_point`, and `delete_calibration_point` each mutate the selection points then trigger homography recomputation. `compute_homography` delegates to `fit_homography`, which uses RANSAC by default and least-squares-over-all-pairs only when `ImageOptions.fitAllHomographyPoints` is enabled (opt-in, because bad correspondences distort field mapping). `recompute_tracks` refreshes every track's homography afterwards; `save_homography` persists it.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Segments and participants",
+          "lineRange": [
+            282,
+            367
+          ],
+          "explanation": "`assign_person`, `split_segment`, and `persist_segments` implement TrackSegment assignment/splitting at the participant level (a split carries the participant into both halves), persisting via `replaceTrackSegments`. `update_participant_role` upserts `PersonParticipationDB`; `add_generic_people` creates placeholder participants; `participants()` exposes them for API listing.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Snapshot serialization",
+          "lineRange": [
+            368,
+            472
+          ],
+          "explanation": "`snapshot()` assembles the full state JSON dict — processed ranges, projected field lines (via `project_field_lines`), participants, options, and pitch geometry — that the Vue SPA consumes. `connection()`/`connection_participants()` expose DB accessors, and the static `validate_point` rejects non-finite coordinates before calibration edits.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "tests/conftest.py": {
+      "overview": "Shared pytest fixtures wiring in-memory SQLite/DuckDB metadata and domain objects so tests never build DB records by hand.",
+      "sections": [
+        {
+          "title": "conn, video, and match fixtures",
+          "lineRange": [
+            1,
+            46
+          ],
+          "explanation": "The conn fixture provides a fresh initialized in-memory database connection; video and match fixtures seed representative Video/Match rows through the same upsert helpers the app uses. Tests consume these instead of hand-crafting DB records, per the project's testing convention.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "tests/test_chunk_writer.py": {
+      "overview": "Tests for async parquet chunk writers: serialized submissions, separate detection/tracking chunks, pending-flush waits and clip-scoped delete.",
+      "sections": []
+    },
+    "tests/test_db.py": {
+      "overview": "Unit tests for DuckDB upsert/read layer covering videos, matches, cameras, clips, participants, track segments and clip homographies.",
+      "sections": []
+    },
+    "tests/test_generic_people.py": {
+      "overview": "Verifies adding generic people to the current clip assigns them to that clip's match with generic roles.",
+      "sections": []
+    },
+    "tests/test_match_import.py": {
+      "overview": "Tests for Squadi match import: transaction semantics, nullable unique squadi ids, division import, participant updates, invalid-player handling and generic people dedup.",
+      "sections": []
+    },
+    "tests/test_web_app.py": {
+      "overview": "Web-app regression tests exercising create_app end-to-end via Flask's test client: auth/CSRF enforcement, state and frame-state API shapes, Vue bundle serving, workspace frame-reading behavior, job lifecycle (export, cancel, ActiveJobError), calibration pairing/validation, plot components, logs, clip loading, and maintenance CRUD.",
+      "sections": [
+        {
+          "title": "web_app fixture and helpers",
+          "lineRange": [
+            28,
+            51
+          ],
+          "explanation": "The web_app fixture builds initDB(':memory:'), an ApplicationWorkspace over AppState(), and create_app with fixed password/secret, yielding (app, workspace). https_client pins a localhost base_url for secure cookies; login() posts the password, asserts 302, and returns the CSRF token from /api/state — every mutating test routes through it.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Configuration requirements",
+          "lineRange": [
+            53,
+            76
+          ],
+          "explanation": "test_web_app_requires_password_and_signing_key deletes the env vars and asserts create_app raises ValueError naming each missing variable. test_web_loopback_session_can_use_http downgrades SESSION_COOKIE_SECURE for loopback use, verifying login works over plain HTTP.",
+          "tourOrder": 12
+        },
+        {
+          "title": "State and static asset serving",
+          "lineRange": [
+            77,
+            145
+          ],
+          "explanation": "test_web_state_includes_pitch_landmarks_and_processed_ranges asserts /api/state carries 34 pitch vertex/label pairs and processed_ranges derived from boxes. test_homepage_serves_vue_bundle_from_flask_static_files checks the page embeds #vue-migration-root and script URLs, CSP headers are present ('script-src self'), the bundle and CSS serve with expected content (clip-select markup, soccer:frontend-ready event, no NODE_ENV dev references) — guarding the committed frontend build.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Frame-state and projection APIs",
+          "lineRange": [
+            147,
+            201
+          ],
+          "explanation": "test_frame_state_api_returns_current_track_positions_and_checks_bounds stubs VideoMetadata, puts a Track with segments/roles into workspace state, and asserts /api/frame-state/0 returns raw/filtered positions plus person id and role while an out-of-bounds frame yields 400. test_workspace_snapshot_projects_and_clips_field_lines_to_video_dimensions verifies snapshot projected_field_lines count (edges + 96 per-frame extras) and projected coordinates against the identity homography.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Sequential frame reading",
+          "lineRange": [
+            202,
+            241
+          ],
+          "explanation": "Fake Capture objects record seek calls: test_workspace_sequential_frame_reads_only_seek_on_discontinuity proves consecutive frame_jpeg reads seek only once (seek_frames == [0]); test_workspace_retries_a_failed_sequential_frame_after_seeking forces one failed read and verifies the retry seeks back to index 1, restoring capture_frame_index.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Export job behavior",
+          "lineRange": [
+            242,
+            313
+          ],
+          "explanation": "test_web_export_job_encodes_double_resolution_frames_and_releases_capture monkeypatches cv2.VideoCapture and Mp4Encoder with recorders, invokes manager._run_export directly, then asserts encoded frame size (880, 584 = double the canvas), output path under web_exports named export123.mp4, returned filename, and capture release. test_clip_load_serializes_numpy_track_positions uses float32 Point2D values and monkeypatched workspace.load_clip to verify /api/clips/load serializes numpy coords as plain JSON numbers.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Security enforcement",
+          "lineRange": [
+            315,
+            354
+          ],
+          "explanation": "test_web_api_requires_login_and_csrf_for_workspace_mutations asserts /api/state is 401 before login, a calibration POST without the CSRF header is 400 yet succeeds with it (point stored), and security headers include X-Frame-Options DENY and an img-src CSP. test_web_rejects_non_finite_calibration_points confirms NaN coordinates yield 400 and store nothing.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Job manager guardrails",
+          "lineRange": [
+            356,
+            390
+          ],
+          "explanation": "test_starting_a_second_job_does_not_clear_detections pre-loads a running job and asserts start_detection raises ActiveJobError while leaving boxes untouched. test_workspace_calibration_mutations_keep_image_and_pitch_points_paired exercises add/update/delete on ApplicationWorkspace, keeping image and world point lists synchronized.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Plots and logs",
+          "lineRange": [
+            391,
+            460
+          ],
+          "explanation": "test_track_plot_api_includes_position_and_velocity_components fills a Track with raw/filtered position and velocity arrays, then asserts /api/plots/7 echoes the second-frame values. test_web_logs_return_new_application_messages logs through the SportsTracker logger and verifies /api/logs?after=0 surfaces the marker with latest_id, while after=invalid is rejected 400.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Cancellation and maintenance",
+          "lineRange": [
+            462,
+            524
+          ],
+          "explanation": "test_web_job_can_be_cancelled_through_api starts a cooperative job via manager._start that waits on cancel_event; POST /api/jobs/cancel returns 202 'cancelling' and the manager eventually reports cancelled. test_maintenance_supports_multi_add_order_and_protected_video_removal creates videos/match/camera, adds clips in bulk (order preserved), shows a repeated add is skipped, reorders via PUT, updates match/camera, and confirms deleting a video referenced by clips returns 409 mentioning 'clips'.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "tmp_verify.py": {
+      "overview": "Throwaway end-to-end verification script for the web app's job/SSE flow. Boots the Flask app with test credentials via werkzeug.test.Client, logs in, fetches the CSRF token from /api/state, and probes the /api/jobs endpoint for reachability.",
+      "sections": []
+    },
+    "track_custom.yaml": {
+      "overview": "Tracker hyperparameter configuration for the ByteTrack-style pipeline: assignment thresholds, IoU/ReID/confidence/angle weights, penalty coefficients, and global motion compensation method tuned for soccer tracking.",
+      "sections": []
+    }
+  }
+}
