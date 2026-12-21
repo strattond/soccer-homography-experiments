@@ -11,40 +11,40 @@ from typing import Any
 import cv2
 from PIL import Image
 
-from soccer_homography.pipeline.crop_worker import (
-    CropCache,
-    CropExtractionWorker,
-    CropJobMessage,
-    deleteTrackCrops,
-)
+from soccer_homography.core.workspace import ApplicationWorkspace
 from soccer_homography.data import CHUNK_SIZE, BoundingBox, Track, TrackSegment
 from soccer_homography.db import (
-    deleteTrackingChunks,
-    deleteTrackSegments,
-    writeBatchDetections,
-    writeBatchTracking,
-)
-from soccer_homography.pipeline.export_encoders import GifEncoder, Mp4Encoder
-from soccer_homography.pipeline.frame_renderer import (
-    HomographyFrameRenderer,
-    HomographyFrameSource,
+  deleteTrackingChunks,
+  deleteTrackSegments,
+  writeBatchDetections,
+  writeBatchTracking,
 )
 from soccer_homography.inference.clip_model import ClipRoleClassifier
 from soccer_homography.inference.crop_inference import (
-    CropInferenceJobMessage,
-    CropInferenceWorker,
+  CropInferenceJobMessage,
+  CropInferenceWorker,
 )
 from soccer_homography.inference.vlm_model import MoondreamVLM
 from soccer_homography.log import logger
-from soccer_homography.pipeline.tracking import (
-    Command,
-    CommandType,
-    FrameResult,
-    Output,
-    OutputType,
-    SportsTracker,
+from soccer_homography.pipeline.crop_worker import (
+  CropCache,
+  CropExtractionWorker,
+  CropJobMessage,
+  deleteTrackCrops,
 )
-from soccer_homography.core.workspace import ApplicationWorkspace
+from soccer_homography.pipeline.export_encoders import GifEncoder, Mp4Encoder
+from soccer_homography.pipeline.frame_renderer import (
+  HomographyFrameRenderer,
+  HomographyFrameSource,
+)
+from soccer_homography.pipeline.tracking import (
+  Command,
+  CommandType,
+  FrameResult,
+  Output,
+  OutputType,
+  SportsTracker,
+)
 
 
 def _is_json_safe( value: Any ) -> bool:
