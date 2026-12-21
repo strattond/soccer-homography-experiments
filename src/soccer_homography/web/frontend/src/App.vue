@@ -187,7 +187,7 @@
   const noticeText = ref( "" );
   const noticeKind = ref<"success" | "error">( "success" );
   let noticeTimer = 0;
-  let jobEventSource: EventSource | null = null;
+  let jobSocket: WebSocket | null = null;
   let logPollTimer = 0;
   let houghController: AbortController | null = null;
   let seekTimer = 0;
@@ -292,12 +292,24 @@
   }
 
   function openJobStream(): void {
-    jobEventSource?.close();
-    jobEventSource = new EventSource( "/api/jobs/events" );
-    jobEventSource.addEventListener( "job", ( event: MessageEvent ) => {
-      const payload = JSON.parse( event.data ) as { job: JobStatus };
-      void handleJobUpdate( payload.job );
-    } );
+    jobSocket?.close();
+    const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    const socket = new WebSocket( `${ protocol }//${ location.host }/ws/jobs` );
+    jobSocket = null;
+    socket.onmessage = ( event: MessageEvent ) => {
+      let payload: unknown;
+      try {
+        payload = JSON.parse( event.data );
+      } catch {
+        return;
+      }
+      if ( payload && typeof payload === "object" && "job" in payload ) {
+        void handleJobUpdate( ( payload as { job: JobStatus } ).job ?? null );
+      }
+    };
+    // Reconnect when the server restarts so the UI keeps receiving job updates.
+    socket.onclose = () => window.setTimeout( openJobStream, 2000 );
+    socket.onerror = () => socket.close();
   }
 
   async function handleJobUpdate( next: JobStatus | null ): Promise<void> {
@@ -804,7 +816,7 @@
 
   onBeforeUnmount( () => {
     window.removeEventListener( "keydown", onKeyDown );
-    jobEventSource?.close();
+    jobSocket?.close();
     window.clearInterval( logPollTimer );
     window.clearTimeout( noticeTimer );
     window.clearTimeout( seekTimer );
