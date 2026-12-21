@@ -2,7 +2,7 @@
 
 ## Project overview
 
-This repository is a Python research app for soccer homography and tracking experiments. The interactive UI is a FastAPI web app ([src/soccer_homography/web](src/soccer_homography/web)) served by Uvicorn that serves a Vue 3 SPA (built from the top-level `frontend/` package); detection and tracking run in daemon threads with queue-based communication, streamed to the browser over WebSockets. It's an experimental project: there's no CI, but real (minimal) pytest coverage exists under `tests/`.
+This repository is a Python research app for soccer homography and tracking experiments. The interactive UI is a FastAPI web app ([src/soccer_homography/web](src/soccer_homography/web)) served by Uvicorn that serves a Vue 3 SPA (built from [src/soccer_homography/frontend](src/soccer_homography/frontend)); detection and tracking run in daemon threads with queue-based communication, streamed to the browser over WebSockets. It's an experimental project: there's no CI, but real (minimal) pytest coverage exists under `tests/`.
 
 Most of the project is in the package under [src/soccer_homography](src/soccer_homography):
 
@@ -60,7 +60,7 @@ Requires `SOCCER_HOMOGRAPHY_WEB_PASSWORD` and `SOCCER_HOMOGRAPHY_WEB_SECRET_KEY`
 - [src/soccer_homography/core/state.py](src/soccer_homography/core/state.py) — application state and dataclasses
 - [src/soccer_homography/core/jobs.py](src/soccer_homography/core/jobs.py) — `WebJobManager`, daemon threads, single-writer rule (`ActiveJobError` → HTTP 409)
 - [src/soccer_homography/pipeline/tracking.py](src/soccer_homography/pipeline/tracking.py) — tracking pipeline and command loop
-- [frontend/src/](frontend/src/) — Vue 3 SPA; rendering state, API client, components under `components/`
+- [src/soccer_homography/frontend/src/](src/soccer_homography/frontend/src/) — Vue 3 SPA; rendering state, API client, components under `components/`
 - [src/soccer_homography/db/](src/soccer_homography/db/) — DuckDB persistence
 
 ## Tracking and UI workflow
@@ -71,7 +71,7 @@ Use this workflow when changing detection, tracking, homography, or UI behavior 
 
 1. Read state first: [src/soccer_homography/core/workspace.py](src/soccer_homography/core/workspace.py) and [src/soccer_homography/core/state.py](src/soccer_homography/core/state.py).
 2. Identify the triggering route or job manager method in [src/soccer_homography/web/routes/](src/soccer_homography/web/routes/) or [src/soccer_homography/core/jobs.py](src/soccer_homography/core/jobs.py).
-3. Follow downstream flow in [src/soccer_homography/pipeline/tracking.py](src/soccer_homography/pipeline/tracking.py); for rendering, inspect the relevant Vue component under [frontend/src/components/](frontend/src/components/).
+3. Follow downstream flow in [src/soccer_homography/pipeline/tracking.py](src/soccer_homography/pipeline/tracking.py); for rendering, inspect the relevant Vue component under [src/soccer_homography/frontend/src/components/](src/soccer_homography/frontend/src/components/).
 
 ### Preferred investigation order
 
@@ -91,7 +91,7 @@ Use this workflow when changing detection, tracking, homography, or UI behavior 
 
 - Run existing pytest tests for Python changes (`uv run pytest`; narrow with e.g. `-k csrf`). Prefer conftest fixtures over building DB records manually.
 - For compile-only checks, `uv run python -m compileall src`.
-- Frontend changes: `npm ci && npm run typecheck` from [frontend](frontend); run `npm run build` too if outputs change and commit rebuilt static assets (`src/soccer_homography/web/static/frontend`). There is no frontend test runner.
+- Frontend changes: `npm ci && npm run typecheck` from [src/soccer_homography/frontend](src/soccer_homography/frontend); run `npm run build` too if outputs change and commit rebuilt static assets (`src/soccer_homography/web/static/frontend`). There is no frontend test runner.
 - For UI or tracking behavior, validate the user-visible path by running the app with the project entry point and confirming the affected interaction still works.
 
 ### Entry point

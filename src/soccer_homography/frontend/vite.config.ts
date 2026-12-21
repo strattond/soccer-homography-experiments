@@ -11,7 +11,7 @@ export default defineConfig({
   },
   build: {
     // Flask/FastAPI static bundle consumed by src/soccer_homography/web/templates.
-    outDir: "../../src/soccer_homography/web/static/frontend",
+    outDir: "../web/static/frontend",
     emptyOutDir: true,
     sourcemap: false,
     lib: {
