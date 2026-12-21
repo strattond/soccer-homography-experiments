@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from soccer_homography.appState import AppState
+from soccer_homography.core.state import AppState
 from soccer_homography.data import BoundingBox, Point2D, Track, TrackSegment, VideoData
 from soccer_homography.db import (
     Camera,
@@ -20,10 +20,10 @@ from soccer_homography.db import (
     upsertMatch,
     upsertVideo,
 )
-from soccer_homography.web import jobs as web_jobs
-from soccer_homography.web.fastapi_app import create_app
-from soccer_homography.web.jobs import ActiveJobError, WebJobManager
-from soccer_homography.workspace import ApplicationWorkspace
+from soccer_homography.core import jobs as core_jobs
+from soccer_homography.web.app import create_app
+from soccer_homography.core.jobs import ActiveJobError, WebJobManager
+from soccer_homography.core.workspace import ApplicationWorkspace
 
 
 @pytest.fixture
@@ -248,7 +248,7 @@ def test_web_export_job_encodes_double_resolution_frames_and_releases_capture(we
       self.released = True
 
   capture = Capture()
-  monkeypatch.setattr(web_jobs.cv2, "VideoCapture", lambda _path: capture)
+  monkeypatch.setattr(core_jobs.cv2, "VideoCapture", lambda _path: capture)
   monkeypatch.chdir(tmp_path)
 
   class RecordingEncoder:
@@ -263,7 +263,7 @@ def test_web_export_job_encodes_double_resolution_frames_and_releases_capture(we
           progress(index + 1)
 
   encoder = RecordingEncoder()
-  monkeypatch.setattr(web_jobs, "Mp4Encoder", lambda: encoder)
+  monkeypatch.setattr(core_jobs, "Mp4Encoder", lambda: encoder)
   manager = WebJobManager(workspace)
 
   result = manager._run_export("export123", 0, 0, "mp4", include_heatmap=False)

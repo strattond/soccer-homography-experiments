@@ -21,7 +21,7 @@ from soccer_homography.inference.crop_inference import (
     loadIdentificationPrompt,
     saveIdentificationPrompt,
 )
-from soccer_homography.LineDetector import LineDetector
+from soccer_homography.field.line_detector import LineDetector
 from soccer_homography.web.constants import DETECTOR_PROFILES
 from soccer_homography.web.session import decode_session
 

@@ -10,7 +10,7 @@ import cv2
 import duckdb
 import pyarrow as pa
 
-from soccer_homography.appState import AppState
+from soccer_homography.core.state import AppState
 from soccer_homography.data import (
     ExponentialSmoother,
     Homography,
@@ -40,7 +40,7 @@ from soccer_homography.db import (
     saveClipHomography,
     upsertPersonParticipation,
 )
-from soccer_homography.field_projection import project_field_lines
+from soccer_homography.field.projection import project_field_lines
 from soccer_homography.log import logger
 
 

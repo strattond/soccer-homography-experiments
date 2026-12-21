@@ -35,7 +35,7 @@ from soccer_homography.db import (
     upsertMatch,
     upsertVideo,
 )
-from soccer_homography.workspace import ApplicationWorkspace
+from soccer_homography.core.workspace import ApplicationWorkspace
 
 from .payload_utils import (
   integer,

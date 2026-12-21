@@ -26,12 +26,12 @@ from fastapi.templating import Jinja2Templates
 
 from soccer_homography.log import logger
 from soccer_homography.web.constants import UNSAFE_METHODS
-from soccer_homography.web.events import EventHub
-from soccer_homography.web.jobs import ActiveJobError, WebJobManager
+from soccer_homography.core.events import EventHub
+from soccer_homography.core.jobs import ActiveJobError, WebJobManager
 from soccer_homography.web.log_buffer import web_log_handler
-from soccer_homography.web.routes_fastapi import maintenance as maintenance_routes, tracking as tracking_routes, workspace as workspace_routes, ws_events as ws_events_routes
+from soccer_homography.web.routes import maintenance as maintenance_routes, tracking as tracking_routes, workspace as workspace_routes, ws_events as ws_events_routes
 from soccer_homography.web.session import decode_session, encode_session
-from soccer_homography.workspace import ApplicationWorkspace
+from soccer_homography.core.workspace import ApplicationWorkspace
 
 _TEMPLATE_DIR = os.path.join( os.path.dirname( __file__ ), "templates" )
 

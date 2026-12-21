@@ -11,7 +11,7 @@ from typing import Any
 import cv2
 from PIL import Image
 
-from soccer_homography.crop_worker import (
+from soccer_homography.pipeline.crop_worker import (
     CropCache,
     CropExtractionWorker,
     CropJobMessage,
@@ -24,8 +24,8 @@ from soccer_homography.db import (
     writeBatchDetections,
     writeBatchTracking,
 )
-from soccer_homography.encoder import GifEncoder, Mp4Encoder
-from soccer_homography.homography_frames import (
+from soccer_homography.pipeline.export_encoders import GifEncoder, Mp4Encoder
+from soccer_homography.pipeline.frame_renderer import (
     HomographyFrameRenderer,
     HomographyFrameSource,
 )
@@ -36,7 +36,7 @@ from soccer_homography.inference.crop_inference import (
 )
 from soccer_homography.inference.vlm_model import MoondreamVLM
 from soccer_homography.log import logger
-from soccer_homography.SportsTracker import (
+from soccer_homography.pipeline.tracking import (
     Command,
     CommandType,
     FrameResult,
@@ -44,7 +44,7 @@ from soccer_homography.SportsTracker import (
     OutputType,
     SportsTracker,
 )
-from soccer_homography.workspace import ApplicationWorkspace
+from soccer_homography.core.workspace import ApplicationWorkspace
 
 
 def _is_json_safe( value: Any ) -> bool:

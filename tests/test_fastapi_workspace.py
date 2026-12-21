@@ -9,10 +9,10 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-from soccer_homography.appState import AppState
+from soccer_homography.core.state import AppState
 from soccer_homography.db import initDB
-from soccer_homography.web.fastapi_app import create_app
-from soccer_homography.workspace import ApplicationWorkspace
+from soccer_homography.web.app import create_app
+from soccer_homography.core.workspace import ApplicationWorkspace
 
 
 @pytest.fixture

@@ -6,7 +6,7 @@ import cv2
 from PIL import Image, ImageDraw
 
 from soccer_homography.data import ParticipationRole, Point2D, Track, heatmap
-from soccer_homography.pitch import SoccerPitchImage
+from soccer_homography.field.pitch import SoccerPitchImage
 
 role_colors: dict[ ParticipationRole, str ] = {
     "home_player": "#ff0000",

@@ -12,9 +12,9 @@ from boxmot import OccluBoost
 from boxmot.trackers import Tracker
 from ultralytics import YOLO
 
-from soccer_homography.appState import ModelOptions
+from soccer_homography.core.state import ModelOptions
 from soccer_homography.data import BoundingBox, Homography, TrackData
-from soccer_homography.detectionadapter import DetectionAdapter
+from soccer_homography.pipeline.detection import DetectionAdapter
 from soccer_homography.log import logger
 
 PLAYER_CLASS_ID = 0

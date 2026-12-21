@@ -1,6 +1,6 @@
 """Server-Sent Events hub for pushing job state changes to browser clients.
 
-Publishers (such as :class:`soccer_homography.web.jobs.WebJobManager`) call
+Publishers (such as :class:`soccer_homography.core.jobs.WebJobManager`) call
 :meth:`EventHub.publish` from any thread; each connected SSE stream drains its
 own queue, so publishing is non-blocking and never back-pressures producers.
 Subscribers that have been idle for a while are pruned to keep the server

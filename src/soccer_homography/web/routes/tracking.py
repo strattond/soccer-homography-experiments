@@ -12,7 +12,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response
 
 from soccer_homography.web.constants import ROLE_VALUES
 from soccer_homography.web.log_buffer import web_log_handler
-from soccer_homography.workspace import ApplicationWorkspace
+from soccer_homography.core.workspace import ApplicationWorkspace
 
 from .payload_utils import (
   as_point,
