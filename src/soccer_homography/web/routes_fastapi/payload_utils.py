@@ -79,7 +79,3 @@ async def json_object(request: Request) -> dict[str, Any]:
     raise ValueError("A JSON object is required.")
   return payload
 
-
-def json_dumps_safe(obj: Any) -> str:
-  """Compact JSON serialization matching Flask's separators for SSE frames."""
-  return json.dumps(obj, separators=(", ", ":"))
