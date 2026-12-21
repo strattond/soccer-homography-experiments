@@ -358,6 +358,31 @@ def test_starting_a_second_job_does_not_clear_detections(tmp_path):
   workspace.close()
 
 
+def test_job_snapshot_sanitizes_non_json_safe_result_values(tmp_path):
+  # Regression: role-aggregate results carry values like numpy scalars or domain objects;
+  # status()/_notify_job must sanitize them without raising (json import + _is_json_safe).
+  state = AppState()
+  workspace = ApplicationWorkspace(db=initDB(tmp_path / "web.db"), state=state)
+  events: list[dict] = []
+  manager = WebJobManager(workspace, on_event=events.append)
+  manager.job = {
+      "id": "roles",
+      "kind": "crop_inference",
+      "status": "completed",
+      "completed": 1,
+      "total": 1,
+      "error": None,
+      "result": {"aggregate": 0.1847, "boxes": BoundingBox(1, 2, 3, 4, 0.9, 0, 2)},
+  }
+
+  status = manager.status()
+  assert status["result"] == {"aggregate": 0.1847}
+
+  manager._notify_job()
+  assert events[0]["job"]["result"] == {"aggregate": 0.1847}
+  workspace.close()
+
+
 def test_workspace_calibration_mutations_keep_image_and_pitch_points_paired():
   workspace = ApplicationWorkspace(db=initDB(":memory:"))
   index = workspace.add_calibration_pair(Point2D(1, 2), Point2D(3, 4))

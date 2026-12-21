@@ -237,7 +237,10 @@ def main() -> None:
 
   logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s")
 
-  uvicorn_config = { "host": args.host, "port": args.port, "ssl_certfile": ssl_certfile, "ssl_keyfile": ssl_keyfile }
+  # Graceful shutdown waits indefinitely for in-flight connections (including long-lived
+  # WebSocket/SSE streams) by default; a single Ctrl-C would hang. Cap the wait so one
+  # interrupt always finishes shutdown, cancelling any straggler tasks afterwards.
+  uvicorn_config = { "host": args.host, "port": args.port, "ssl_certfile": ssl_certfile, "ssl_keyfile": ssl_keyfile, "timeout_graceful_shutdown": 10 }
   app = create_app(ApplicationWorkspace(args.db), session_cookie_secure=not is_loopback)
 
   import uvicorn
